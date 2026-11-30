@@ -5,6 +5,21 @@ All notable changes to MongoScala3Codec will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.1] - 2026-11-30
+
+Dependency maintenance release. No API changes; binary compatible with 1.0.0 (MiMa now checks
+against the 1.0.0 baseline).
+
+### Changed
+- Compiled and published against the native Scala 3 `mongo-scala-bson_3` **5.15.0** (was 5.12.0).
+  The integration suite uses `mongo-scala-driver_3` 5.15.0. 5.12.0 joins the CI driver matrix;
+  the minimum stays 5.7.0.
+- Built with Scala **3.3.9** (3.3 LTS); the artifact still works from any Scala 3.3.1 or later.
+- MiMa baseline moved from 0.0.11 to **1.0.0**, and the two 0.0.11-only exclusions were removed.
+- Test and build tooling: scalacheck 1.20.0, sbt-scalafmt 2.6.2, sbt-scalafix 0.14.10,
+  sbt-ci-release 1.12.1, sbt-pgp 2.3.2, sbt-mima-plugin 1.2.1, sbt-jmh 0.4.9.
+- sbt 1.12.15 (was 1.11.7); sbt-scalafmt 2.6.2 requires sbt 1.12.9+.
+
 ## [1.0.0] - 2026-10-02
 
 The first stable release. The 1.x compatibility promises described below take effect from this

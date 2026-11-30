@@ -38,6 +38,9 @@ jobs:
       - name: Setup sbt
         uses: sbt/setup-sbt@v1
 
+      - name: Resolve dependencies (retried)
+        run: scripts/ci-resolve.sh update
+
       - name: Check formatting (sources + build files)
         run: sbt scalafmtCheckAll scalafmtSbtCheck
 
@@ -50,7 +53,7 @@ jobs:
 
     strategy:
       matrix:
-        scala: [ "3.3.1", "3.3.8", "3.4.2", "3.6.3", "3.7.1", "3.7.4", "3.8.0" ]
+        scala: [ "3.3.1", "3.3.9", "3.4.2", "3.6.3", "3.7.1", "3.7.4", "3.8.0" ]
         java: [ "11", "17", "19", "21" ]
         # Scala 3.8's compiler is built for JDK 17 and cannot run on 11. The
         # published artifact is built with 3.7.x and still targets JVM 11.
@@ -74,6 +77,9 @@ jobs:
       - name: Setup sbt
         uses: sbt/setup-sbt@v1
 
+      - name: Resolve dependencies (retried)
+        run: scripts/ci-resolve.sh ++${{ matrix.scala }} update
+
       - name: Run unit tests
         run: sbt ++${{ matrix.scala }} test
 
@@ -84,9 +90,9 @@ jobs:
   # literals in build.sbt; the empty value is the default build, which must keep
   # working with no property set.
   #
-  # The three cells are the v1.0 support statement: 5.7.0, the first release
+  # The four cells are the v1.0 support statement: 5.7.0, the first release
   # with a native Scala 3 (_3) artifact and so the floor; a mid-line release;
-  # and the empty cell, the compiled-against default (5.12.0).
+  # and the empty cell, the compiled-against default (5.15.0); and 5.12.0, the 1.0.0 default.
   driver-compatibility:
     runs-on: ubuntu-latest
     name: MongoDB Driver ${{ matrix.mongodb || 'default' }}
@@ -95,7 +101,7 @@ jobs:
 
     strategy:
       matrix:
-        mongodb: [ "5.7.0", "", "5.9.2" ]
+        mongodb: [ "5.7.0", "", "5.9.2", "5.12.0" ]
       fail-fast: false
 
     steps:
@@ -111,6 +117,14 @@ jobs:
 
       - name: Setup sbt
         uses: sbt/setup-sbt@v1
+
+      - name: Resolve dependencies (retried)
+        run: |
+          if [[ -n "${{ matrix.mongodb }}" ]]; then
+            scripts/ci-resolve.sh -Dmongodb.version=${{ matrix.mongodb }} update integrationTests/update
+          else
+            scripts/ci-resolve.sh update integrationTests/update
+          fi
 
       - name: Run unit tests
         run: |
@@ -158,6 +172,9 @@ jobs:
       - name: Setup sbt
         uses: sbt/setup-sbt@v1
 
+      - name: Resolve dependencies (retried)
+        run: scripts/ci-resolve.sh integrationTests/update
+
       - name: Run integration tests
         run: sbt integrationTests/test
 
@@ -182,6 +199,9 @@ jobs:
 
       - name: Setup sbt
         uses: sbt/setup-sbt@v1
+
+      - name: Resolve dependencies (retried)
+        run: scripts/ci-resolve.sh benchmarks/update
 
       - name: Compile benchmarks
         run: sbt "benchmarks / Jmh / compile"
@@ -210,6 +230,9 @@ jobs:
       - name: Setup sbt
         uses: sbt/setup-sbt@v1
 
+      - name: Resolve dependencies (retried)
+        run: scripts/ci-resolve.sh update mimaPreviousClassfiles
+
       - name: Check binary compatibility
         run: sbt mimaReportBinaryIssues
 
@@ -233,6 +256,9 @@ jobs:
 
       - name: Setup sbt
         uses: sbt/setup-sbt@v1
+
+      - name: Resolve dependencies (retried)
+        run: scripts/ci-resolve.sh update
 
       # coverageFailOnMinimum in build.sbt enforces the 50% threshold
       - name: Run tests with coverage

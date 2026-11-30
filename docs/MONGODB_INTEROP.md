@@ -31,8 +31,8 @@ Complete guide to using MongoScala3Codec with MongoDB Scala and Java drivers.
 ```scala
 // build.sbt
 libraryDependencies ++= Seq(
-  "io.github.mbannour" %% "mongoscala3codec" % "1.0.0",
-  "org.mongodb.scala" %% "mongo-scala-driver" % "5.12.0"
+  "io.github.mbannour" %% "mongoscala3codec" % "1.0.1",
+  "org.mongodb.scala" %% "mongo-scala-driver" % "5.15.0"
 )
 ```
 
