@@ -38,6 +38,9 @@ jobs:
       - name: Setup sbt
         uses: sbt/setup-sbt@v1
 
+      - name: Resolve dependencies (retried)
+        run: scripts/ci-resolve.sh update
+
       - name: Check formatting (sources + build files)
         run: sbt scalafmtCheckAll scalafmtSbtCheck
 
@@ -73,6 +76,9 @@ jobs:
 
       - name: Setup sbt
         uses: sbt/setup-sbt@v1
+
+      - name: Resolve dependencies (retried)
+        run: scripts/ci-resolve.sh ++${{ matrix.scala }} update
 
       - name: Run unit tests
         run: sbt ++${{ matrix.scala }} test
@@ -111,6 +117,14 @@ jobs:
 
       - name: Setup sbt
         uses: sbt/setup-sbt@v1
+
+      - name: Resolve dependencies (retried)
+        run: |
+          if [[ -n "${{ matrix.mongodb }}" ]]; then
+            scripts/ci-resolve.sh -Dmongodb.version=${{ matrix.mongodb }} update integrationTests/update
+          else
+            scripts/ci-resolve.sh update integrationTests/update
+          fi
 
       - name: Run unit tests
         run: |
@@ -158,6 +172,9 @@ jobs:
       - name: Setup sbt
         uses: sbt/setup-sbt@v1
 
+      - name: Resolve dependencies (retried)
+        run: scripts/ci-resolve.sh integrationTests/update
+
       - name: Run integration tests
         run: sbt integrationTests/test
 
@@ -182,6 +199,9 @@ jobs:
 
       - name: Setup sbt
         uses: sbt/setup-sbt@v1
+
+      - name: Resolve dependencies (retried)
+        run: scripts/ci-resolve.sh benchmarks/update
 
       - name: Compile benchmarks
         run: sbt "benchmarks / Jmh / compile"
@@ -210,6 +230,9 @@ jobs:
       - name: Setup sbt
         uses: sbt/setup-sbt@v1
 
+      - name: Resolve dependencies (retried)
+        run: scripts/ci-resolve.sh update mimaPreviousClassfiles
+
       - name: Check binary compatibility
         run: sbt mimaReportBinaryIssues
 
@@ -233,6 +256,9 @@ jobs:
 
       - name: Setup sbt
         uses: sbt/setup-sbt@v1
+
+      - name: Resolve dependencies (retried)
+        run: scripts/ci-resolve.sh update
 
       # coverageFailOnMinimum in build.sbt enforces the 50% threshold
       - name: Run tests with coverage
