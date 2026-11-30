@@ -8,7 +8,7 @@ at compile time, the stored BSON written down explicitly, and no JSON step in be
 Built on the official MongoDB BSON and codec APIs. **It does not replace the MongoDB driver** — you
 keep using `MongoClient`, `MongoCollection`, `Filters` and the rest exactly as you do today.
 
-![version](https://img.shields.io/badge/release-1.0.0-brightgreen)
+![version](https://img.shields.io/badge/release-1.0.1-brightgreen)
 ![Scala](https://img.shields.io/badge/Scala-3.3.1%2B-blue)
 ![Build Status](https://github.com/mbannour/MongoScala3Codec/workflows/Test%20Scala%20Library/badge.svg)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
@@ -74,15 +74,15 @@ MongoDB codecs; they compose with codecs MongoDB ships and with codecs you write
 Add the library:
 
 ```scala
-libraryDependencies += "io.github.mbannour" %% "mongoscala3codec" % "1.0.0"
+libraryDependencies += "io.github.mbannour" %% "mongoscala3codec" % "1.0.1"
 ```
 
 Together with the official MongoDB Scala driver, which you use for everything else:
 
 ```scala
 libraryDependencies ++= Seq(
-  "io.github.mbannour" %% "mongoscala3codec" % "1.0.0",
-  "org.mongodb.scala" %% "mongo-scala-driver" % "5.12.0"
+  "io.github.mbannour" %% "mongoscala3codec" % "1.0.1",
+  "org.mongodb.scala" %% "mongo-scala-driver" % "5.15.0"
 )
 ```
 
@@ -702,7 +702,7 @@ it is recorded here rather than presented as desirable.
 
 ## Supported Scala versions
 
-**Published artifact: compiled with Scala 3.3.8 (the 3.3 LTS line), so it works from any Scala 3.3.1 or later.**
+**Published artifact: compiled with Scala 3.3.9 (the 3.3 LTS line), so it works from any Scala 3.3.1 or later.**
 
 Scala 3 libraries can be used only by the same or a newer compiler minor version. Building on the LTS
 line is what lets 3.3 to 3.6 users depend on it as well as 3.7 and 3.8 users.
@@ -712,7 +712,7 @@ Tested in CI across JDK 11, 17, 19 and 21:
 | Scala | Status |
 |---|---|
 | 3.3.1 | tested (floor) |
-| 3.3.8 | default — published build |
+| 3.3.9 | default — published build |
 | 3.4.2 | tested |
 | 3.6.3 | tested |
 | 3.7.1 | tested |
@@ -720,7 +720,7 @@ Tested in CI across JDK 11, 17, 19 and 21:
 | 3.8.0 | tested (JDK 17+) |
 
 Scala 3.8 itself requires JDK 17 or later, so that row is not tested on JDK 11. The published
-artifact is built with 3.3.8, targets JVM 11, and is used unchanged from 3.8 on JDK 17+.
+artifact is built with 3.3.9, targets JVM 11, and is used unchanged from 3.8 on JDK 17+.
 
 Scala 3.3.1 is the floor. Versions between the tested ones are expected to work, but only the ones
 listed are tested — we do not claim "all Scala 3 versions".
@@ -729,20 +729,21 @@ listed are tested — we do not claim "all Scala 3 versions".
 
 ## Supported MongoDB driver versions
 
-**Compiled and published against the native Scala 3 `mongo-scala-bson_3` 5.15.0** (`org.mongodb:bson` 5.12.0).
+**Compiled and published against the native Scala 3 `mongo-scala-bson_3` 5.15.0** (`org.mongodb:bson` 5.15.0).
 
 The library uses only the BSON codec layer plus MongoDB's own `@BsonProperty` annotation. It needs
 no part of `mongodb-driver-core`, `mongodb-driver-sync`, `mongodb-driver-reactivestreams` or
 `mongo-scala-driver`, and imports nothing from `com.mongodb`.
 
-Verified on Scala 3.3.8. Each of these versions compiles the library and passes the full suite,
+Verified on Scala 3.3.9. Each of these versions compiles the library and passes the full suite,
 including the golden BSON fixtures, so the encoded bytes are identical:
 
 | Driver version | Status |
 |---|---|
 | 5.7.0 | minimum supported |
 | 5.9.2 | tested |
-| 5.12.0 | default |
+| 5.12.0 | tested |
+| 5.15.0 | default |
 
 **Minimum: 5.7.0.** That is the first release MongoDB published as a native Scala 3 (`_3`)
 artifact, and since 1.0.0 the library depends on the `_3` artifact directly. Before 1.0.0 it

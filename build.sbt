@@ -30,7 +30,7 @@ val scala3Version = "3.3.9"
   */
 val mongoDbVersionOverride = sys.props.get("mongodb.version")
 val mongoScalaBsonVersion = mongoDbVersionOverride.getOrElse("5.15.0")
-val mongoScalaDriverVersion = mongoDbVersionOverride.getOrElse("5.12.0")
+val mongoScalaDriverVersion = mongoDbVersionOverride.getOrElse("5.15.0")
 
 /** The published artifact every build is checked against for binary compatibility.
   *
@@ -40,7 +40,7 @@ val mongoScalaDriverVersion = mongoDbVersionOverride.getOrElse("5.12.0")
   * The promise starts at 1.0.0. Once 1.0.0 is published, change this one value to "1.0.0" and leave it there for the whole 1.x line, so
   * that 1.3.0 is checked against 1.0.0 rather than against 1.2.0 - otherwise a symbol dropped in 1.2 would never be noticed again.
   */
-val binaryCompatibilityBaseline = "0.0.11"
+val binaryCompatibilityBaseline = "1.0.0"
 
 ThisBuild / semanticdbEnabled := true
 ThisBuild / semanticdbVersion := scalafixSemanticdb.revision
@@ -50,7 +50,7 @@ ThisBuild / incOptions := (ThisBuild / incOptions).value.withPipelining(false)
 
 ThisBuild / crossScalaVersions := Seq(
   "3.3.1",
-  "3.3.8",
+  "3.3.9",
   "3.4.2",
   "3.6.3",
   "3.7.1",
@@ -146,14 +146,7 @@ lazy val root = project
     mimaFailOnNoPrevious := true,
     // Deliberately empty. An exclusion here silences a real report, so each one must name the symbol it
     // covers and say why the break is acceptable - never a package-wide or problem-class-wide filter.
-    mimaBinaryIssueFilters := Seq(
-      // 1.0.0: `from` and `newBuilder` gained a `(using CodecConfig)` clause so an in-scope `given CodecConfig` is honoured instead of
-      // silently dropped. Source-compatible (the default argument keeps existing call sites working); binary-breaking against 0.0.11,
-      // which carries no compatibility promise. Remove both once the baseline moves to 1.0.0.
-      ProblemFilters.exclude[DirectMissingMethodProblem]("io.github.mbannour.mongo.codecs.RegistryBuilder#package#RegistryBuilder.from"),
-      ProblemFilters
-        .exclude[DirectMissingMethodProblem]("io.github.mbannour.mongo.codecs.RegistryBuilder#package#RegistryBuilder.newBuilder")
-    )
+    mimaBinaryIssueFilters := Seq.empty
   )
 
 lazy val integrationTests = project
