@@ -18,7 +18,7 @@ against the 1.0.0 baseline).
 - MiMa baseline moved from 0.0.11 to **1.0.0**, and the two 0.0.11-only exclusions were removed.
 - Test and build tooling: scalacheck 1.20.0, sbt-scalafmt 2.6.2, sbt-scalafix 0.14.10,
   sbt-ci-release 1.12.1, sbt-pgp 2.3.2, sbt-mima-plugin 1.2.1, sbt-jmh 0.4.9.
-- sbt 1.12.15 (was 1.11.7); sbt-scalafmt 2.6.2 requires sbt 1.12.9+.
+- sbt 1.13.1 (was 1.11.7); sbt-scalafmt 2.6.2 requires sbt 1.12.9+.
 
 ## [1.0.0] - 2026-10-02
 
