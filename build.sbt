@@ -29,7 +29,7 @@ val scala3Version = "3.3.9"
   * }}}
   */
 val mongoDbVersionOverride = sys.props.get("mongodb.version")
-val mongoScalaBsonVersion = mongoDbVersionOverride.getOrElse("5.15.0")
+val mongoScalaBsonVersion = mongoDbVersionOverride.getOrElse("5.16.0")
 val mongoScalaDriverVersion = mongoDbVersionOverride.getOrElse("5.15.0")
 
 /** The published artifact every build is checked against for binary compatibility.
