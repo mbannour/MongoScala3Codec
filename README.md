@@ -10,8 +10,8 @@ keep using `MongoClient`, `MongoCollection`, `Filters` and the rest exactly as y
 
 | | |
 |---|---|
-| Artifact | `"io.github.mbannour" %% "mongoscala3codec" % "1.0.1"` (Maven Central, `io.github.mbannour:mongoscala3codec_3`) |
-| Latest release | **1.0.1**. 1.0.2 is prepared but not published yet: its changes are listed under `[1.0.2]` in [CHANGELOG.md](CHANGELOG.md) and marked *unreleased* below |
+| Artifact | `"io.github.mbannour" %% "mongoscala3codec" % "1.0.2"` (Maven Central, `io.github.mbannour:mongoscala3codec_3`) |
+| Latest release | **1.0.2** ([CHANGELOG](CHANGELOG.md)). Upgrading from 1.0.1: recompile from clean, because the fixes are in macro-generated code. Changes on `main` that are not released yet are listed under `[Unreleased]` and marked *unreleased* below |
 | Models | case classes (nested, recursive through `Option`), sealed traits and classes, Scala 3 enums |
 | Works with | the official MongoDB Scala / Java driver 5.x (tested 5.7.0 – 5.15.0), Scala 3.3.1 or later |
 | Runtime dependency | `org.mongodb.scala:mongo-scala-bson` only |
@@ -22,7 +22,7 @@ schema-compatibility checks and further verification tooling. Those are **planne
 available** — see [Roadmap](#roadmap). Everything else in this README describes released or
 `main`-branch behavior.
 
-![version](https://img.shields.io/badge/release-1.0.1-brightgreen)
+![version](https://img.shields.io/badge/release-1.0.2-brightgreen)
 ![Scala](https://img.shields.io/badge/Scala-3.3.1%2B-blue)
 ![Build Status](https://github.com/mbannour/MongoScala3Codec/workflows/Test%20Scala%20Library/badge.svg)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
@@ -97,14 +97,14 @@ for unsupported fields, discriminated sealed hierarchies, Scala 3 enum codecs, `
 Add the library:
 
 ```scala
-libraryDependencies += "io.github.mbannour" %% "mongoscala3codec" % "1.0.1"
+libraryDependencies += "io.github.mbannour" %% "mongoscala3codec" % "1.0.2"
 ```
 
 Together with the official MongoDB Scala driver, which you use for everything else:
 
 ```scala
 libraryDependencies ++= Seq(
-  "io.github.mbannour" %% "mongoscala3codec" % "1.0.1",
+  "io.github.mbannour" %% "mongoscala3codec" % "1.0.2",
   "org.mongodb.scala" %% "mongo-scala-driver" % "5.15.0"
 )
 ```
@@ -280,7 +280,7 @@ compiles and then fails on first encode, which is why the table distinguishes th
 
 ¹ **`Float` inside `Option`, a collection or a `Map` value.** In 1.0.1 these positions fail on the
 first encode with `No codec found for type: float`, unless the registry holds a codec for the
-primitive `float` class, which then writes them. *Unreleased (1.0.2):* they are written as a BSON
+primitive `float` class, which then writes them. *Since 1.0.2:* they are written as a BSON
 double, exactly like a direct `Float` field. A registered primitive-`float` codec is still used, as in
 1.0.1, and a registry whose providers fail while looking it up still fails the write, as in 1.0.1.
 A codec registered only for `java.lang.Float` affects nested collections
@@ -311,7 +311,7 @@ mutable collections) compile and encode, but decoding fails with `Error casting 
 ⁴ **Map values next to a same-named field.** In 1.0.1, a map value whose key equals the name of
 another field of the same model (for example a `count: String` field next to a map holding the key
 `"count"`) is decoded with that field's type. The read fails or returns the wrong runtime type.
-*Unreleased (1.0.2):* every value is decoded as the map's value type.
+*Since 1.0.2:* every value is decoded as the map's value type.
 
 ### Supported by delegation to the registry
 

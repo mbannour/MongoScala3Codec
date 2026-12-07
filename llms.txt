@@ -1,9 +1,9 @@
 # MongoScala3Codec
 
-> Native BSON codec derivation and reliable MongoDB integration for Scala 3. MongoScala3Codec derives `org.bson.codecs.Codec[T]` instances for case classes, sealed hierarchies and Scala 3 enums at compile time and returns an ordinary `CodecRegistry` for the official MongoDB driver. Artifact: `"io.github.mbannour" %% "mongoscala3codec" % "1.0.1"` (Maven Central `io.github.mbannour:mongoscala3codec_3`). Apache-2.0.
+> Native BSON codec derivation and reliable MongoDB integration for Scala 3. MongoScala3Codec derives `org.bson.codecs.Codec[T]` instances for case classes, sealed hierarchies and Scala 3 enums at compile time and returns an ordinary `CodecRegistry` for the official MongoDB driver. Artifact: `"io.github.mbannour" %% "mongoscala3codec" % "1.0.2"` (Maven Central `io.github.mbannour:mongoscala3codec_3`). Apache-2.0.
 
-- Latest release: **1.0.1**. Requires Scala 3.3.1+, JDK 11+; tested with MongoDB driver 5.7.0–5.15.0. Its only runtime dependency is `org.mongodb.scala:mongo-scala-bson`.
-- Documentation links below point at the `main` branch. Behavior that changed after 1.0.1 is marked *unreleased* there; the text exactly as released is at the `v1.0.1` tag.
+- Latest release: **1.0.2** (upgrading from 1.0.1: recompile from clean; the fixes are in macro-generated code). Requires Scala 3.3.1+, JDK 11+; tested with MongoDB driver 5.7.0–5.15.0. Its only runtime dependency is `org.mongodb.scala:mongo-scala-bson`.
+- Documentation links below point at the `main` branch. Behavior that changed after 1.0.2 is marked *unreleased* there; the text exactly as released is at the `v1.0.2` tag.
 - `mongoscala3codecs` (with an "s") holds only one early milestone of this project, `0.0.1-M1` (2024). Every other release, and every current one, is `mongoscala3codec`.
 - Planned features (typed filters and updates, schema-compatibility tooling) are not available; the README's Roadmap section labels them.
 - Entry points: `io.github.mbannour.mongo.codecs.RegistryBuilder` (derive and register), `CodecTestKit` (verify BSON), `EnumValueCodecProvider` (enums), `io.github.mbannour.fields.MongoPath` (field paths); annotations `@BsonId`, `@BsonIgnore`, `@BsonDiscriminator` in `io.github.mbannour.bson.macros`, and the driver's `@BsonProperty`.
@@ -27,8 +27,8 @@
 
 ## Releases
 
-- [CHANGELOG](https://raw.githubusercontent.com/mbannour/MongoScala3Codec/main/CHANGELOG.md): release notes; a version newer than the latest release on Maven Central (currently `[1.0.2]`) lists changes on `main` not yet published
-- [README as released in 1.0.1](https://raw.githubusercontent.com/mbannour/MongoScala3Codec/v1.0.1/README.md): the documentation text of the latest release
+- [CHANGELOG](https://raw.githubusercontent.com/mbannour/MongoScala3Codec/main/CHANGELOG.md): release notes; `[Unreleased]` lists changes on `main` not yet published
+- [README as released in 1.0.2](https://raw.githubusercontent.com/mbannour/MongoScala3Codec/v1.0.2/README.md): the documentation text of the latest release
 - [Maven Central versions](https://repo1.maven.org/maven2/io/github/mbannour/mongoscala3codec_3/maven-metadata.xml): published versions
 
 ## Optional

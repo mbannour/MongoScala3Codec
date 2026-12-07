@@ -28,7 +28,7 @@ compatibility matrices.
 Add to your `build.sbt`:
 
 ```scala
-libraryDependencies += "io.github.mbannour" %% "mongoscala3codec" % "1.0.1"
+libraryDependencies += "io.github.mbannour" %% "mongoscala3codec" % "1.0.2"
 libraryDependencies += "org.mongodb.scala" %% "mongo-scala-driver" % "5.15.0"
 ```
 

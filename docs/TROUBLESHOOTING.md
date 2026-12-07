@@ -1,7 +1,7 @@
 # Troubleshooting
 
 Integration failures and the exact messages they produce. Every message below was reproduced
-against the published **1.0.1** artifact and the current `main` branch (JDK 21, Scala 3.3.9,
+against the published **1.0.1** and **1.0.2** artifacts (JDK 21, Scala 3.3.9,
 driver 5.15.0). Where the two differ, both are given. Class names in messages are shortened to
 `…Model`.
 
@@ -210,8 +210,8 @@ case class with an `Option` field.
 
 ### `No codec found for type: float` (1.0.1)
 
-`Float` inside `Option`, a collection or a `Map` value fails on encode in 1.0.1. Fixed on `main`
-(unreleased, planned for 1.0.2): these positions are then written as BSON doubles. On 1.0.1, you
+`Float` inside `Option`, a collection or a `Map` value fails on encode in 1.0.1. Fixed in 1.0.2
+(after a clean recompilation): these positions are then written as BSON doubles. On 1.0.1, you
 can register a codec for the **primitive** `float` class that writes a double. It produces exactly
 the documents 1.0.2 writes by default, so upgrading later does not change them:
 
@@ -247,7 +247,7 @@ holding the key `"count"`:
 BsonInvalidOperationException: readString can only be called when CurrentBSONType is STRING, not when CurrentBSONType is INT32.
 ```
 
-Fixed on `main` (unreleased, planned for 1.0.2). Encoding was never affected, so stored documents
+Fixed in 1.0.2. Encoding was never affected, so stored documents
 are correct and decode once upgraded and the models recompiled (the decoder is generated into your
 code). On 1.0.1, avoid map keys equal to sibling field names.
 
@@ -317,4 +317,4 @@ use `RegistryBuilder`.
 | `conflicting cross-version suffixes` | the build mixes the Scala 2.13 MongoDB artifacts with Scala 3 ones. Use the native Scala 3 driver, `"org.mongodb.scala" %% "mongo-scala-driver"` 5.7.0 or later, with no `CrossVersion.for3Use2_13` |
 | `TASTy signature has wrong version` or similar when compiling | the compiler is older than the one the artifact needs. The published artifact is built with Scala 3.3.9 and is tested from Scala 3.3.1 |
 | Unexpected behavior with an untested driver | tested drivers: 5.7.0, 5.9.2, 5.12.0, 5.15.0. Newer 5.x versions are expected to work but are not claimed |
-| Behavior differs from this page | check the version: this page describes 1.0.1 and `main`; differences are marked |
+| Behavior differs from this page | check the version: this page describes 1.0.1 and 1.0.2; differences are marked |

@@ -1,6 +1,6 @@
 # Integration recipes
 
-All snippets use APIs available in the published **1.0.1** release. Add the imports shown once per
+All snippets use APIs available since **1.0.1** (latest release: **1.0.2**). Add the imports shown once per
 file.
 
 ```scala
@@ -14,12 +14,12 @@ import org.mongodb.scala.MongoClient
 sbt:
 
 ```scala
-libraryDependencies += "io.github.mbannour" %% "mongoscala3codec" % "1.0.1"
+libraryDependencies += "io.github.mbannour" %% "mongoscala3codec" % "1.0.2"
 ```
 
-scala-cli: `//> using dep io.github.mbannour::mongoscala3codec:1.0.1`
+scala-cli: `//> using dep io.github.mbannour::mongoscala3codec:1.0.2`
 
-Maven / Gradle / Mill coordinate: `io.github.mbannour:mongoscala3codec_3:1.0.1`.
+Maven / Gradle / Mill coordinate: `io.github.mbannour:mongoscala3codec_3:1.0.2`.
 
 The library depends only on `org.mongodb.scala:mongo-scala-bson_3`. The application keeps its own
 driver dependency (for example `"org.mongodb.scala" %% "mongo-scala-driver" % "5.15.0"`); a newer
