@@ -1,0 +1,20 @@
+// Scratch build used for the TASK-005 probes (outside the repository; not part of the project build).
+// `repo` points at a checkout of this repository's working tree.
+val repo = file("<path to the MongoScala3Codec working tree>")
+ThisBuild / scalaVersion := "3.3.9"
+
+lazy val lib = project.settings(
+  Compile / unmanagedSourceDirectories := Seq(repo / "src/main/scala"),
+  libraryDependencies += "org.mongodb.scala" %% "mongo-scala-bson" % "5.15.0",
+  scalacOptions ++= Seq("-Yretain-trees", "-Xcheck-macros")
+)
+
+// Probe sources: T5Models.scala, T5Main.scala, T5Kinds.scala (copied next to this file).
+lazy val t5 = project.dependsOn(lib).settings(
+  libraryDependencies += "org.mongodb.scala" %% "mongo-scala-driver" % "5.15.0",
+  fork := true
+)
+
+// Run with JDK 21:
+//   sbt -batch -java-home <JDK 21 home> "t5/run"                    // D-01, D-02, D-03, D-05, D-06, D-07
+//   sbt -batch -java-home <JDK 21 home> "t5/runMain t5.T5Kinds"     // D-04

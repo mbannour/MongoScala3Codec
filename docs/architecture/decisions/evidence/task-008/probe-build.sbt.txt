@@ -1,0 +1,9 @@
+// Isolated consumer: compiles against the library jar given by -Dlib.jar (no publishing involved).
+ThisBuild / scalaVersion := "3.3.9"
+val libJar = file(sys.props("lib.jar"))
+val common = Seq(
+  Compile / unmanagedJars += Attributed.blank(libJar),
+  libraryDependencies += "org.mongodb.scala" %% "mongo-scala-driver" % "5.15.0"
+)
+lazy val models = project.settings(common)
+lazy val app = project.dependsOn(models).settings(common)

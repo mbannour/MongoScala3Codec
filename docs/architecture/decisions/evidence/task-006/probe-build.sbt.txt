@@ -1,0 +1,31 @@
+ThisBuild / scalaVersion := "3.3.9"
+val bsonV = "5.15.0"
+def libFrom(dir: File) = Seq(
+  Compile / unmanagedSourceDirectories := Seq(dir),
+  libraryDependencies += "org.mongodb.scala" %% "mongo-scala-bson" % bsonV,
+  scalacOptions ++= Seq("-Yretain-trees")
+)
+lazy val libV101    = project.in(file("libV101")).settings(libFrom(file("<harness>/libs/v101/src/main/scala")))
+lazy val libPre004  = project.in(file("libPre004")).settings(libFrom(file("<harness>/libs/pre004/scala")))
+lazy val libTask004 = project.in(file("libTask004")).settings(libFrom(file("<harness>/libs/task004/scala")))
+lazy val libCurrent = project.in(file("libCurrent")).settings(libFrom(file("<repo>/src/main/scala")))
+def probeOf(name: String, lib: Option[Project]) = {
+  val p = Project(name, file(name)).settings(
+    Compile / unmanagedSourceDirectories := Seq(file("<harness>/probe/src")),
+    libraryDependencies += "org.mongodb.scala" %% "mongo-scala-driver" % bsonV,
+    fork := true
+  )
+  lib.fold(p.settings(libraryDependencies += "io.github.mbannour" %% "mongoscala3codec" % "1.0.1"))(l => p.dependsOn(l))
+}
+lazy val pPublished101 = probeOf("pPublished101", None)
+lazy val pV101    = probeOf("pV101", Some(libV101))
+lazy val pPre004  = probeOf("pPre004", Some(libPre004))
+lazy val pTask004 = probeOf("pTask004", Some(libTask004))
+lazy val pCurrent = probeOf("pCurrent", Some(libCurrent))
+def specOf(name: String, lib: Project) = Project(name, file(name)).dependsOn(lib).settings(
+  Test / unmanagedSourceDirectories := Seq(file("<harness>/specsrc")),
+  libraryDependencies += "org.scalatest" %% "scalatest" % "3.2.20" % Test
+)
+lazy val tV101    = specOf("tV101", libV101)
+lazy val tTask004 = specOf("tTask004", libTask004)
+lazy val tCurrent = specOf("tCurrent", libCurrent)

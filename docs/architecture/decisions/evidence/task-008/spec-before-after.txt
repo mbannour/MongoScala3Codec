@@ -1,0 +1,21 @@
+# FloatLookupFailureSpec, JDK 21.0.11, Scala 3.3.9, bson 5.15.0.
+# Command: sbt "testOnly io.github.mbannour.mongo.codecs.regression.FloatLookupFailureSpec"
+
+## Against the TASK-006 tree (CachedCodecRegistry.lookupOrNull: CodecConfigurationException = absence, remembered), first 13 tests
+- should fail the write as v1.0.1 did, not write a double *** FAILED ***
+- should fail a Float inside a nested case class the same way *** FAILED ***
+- should keep failing on every later write: the failure is not remembered as absence *** FAILED ***
+- should not affect a direct Float field, which never consults the registry
+- should propagate it unwrapped, as v1.0.1 did
+- should use the codec it provides on a later write *** FAILED ***
+- should write a double on a later write once it reports that it has no codec *** FAILED ***
+- should let every position write a BSON double (F-01)
+- should not have that answer remembered, so a codec it provides later is used, as the driver's registry does *** FAILED ***
+- should have that codec write every position (v1.0.1 behavior)
+- should fail with its own exception, not fall back to a double
+- should each keep their own float answer when used alternately *** FAILED ***
+- should all produce the same document or the same failure *** FAILED ***
+Tests: succeeded 5, failed 8
+
+## Against the final TASK-008 tree (16 tests, three added after the per-field-write change)
+All regression specs (io.github.mbannour.mongo.codecs.regression.*): succeeded 370, failed 0, pending 49

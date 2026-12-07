@@ -1,0 +1,16 @@
+# Characterization only, not a performance claim. JMH 1.37, JDK 21.0.11 (Corretto), Scala 3.3.9, mongo-scala-driver 5.15.0,
+# MongoClient.DEFAULT_CODEC_REGISTRY, WSL2 laptop (noisy). Command, in a scratch project depending on the candidate jar:
+#   sbt -Dlib.jar=<candidate.jar> "Jmh/run -i 5 -wi 3 -f 1 -w 2s -r 2s b.FloatProbeBench"
+# listDouble1000 writes doubles directly (no registry lookup) and is the reference.
+
+## A. Provider-contract probe once per ELEMENT (intermediate TASK-008 design, no negative cache)
+FloatProbeBench.listDouble1000  avgt    5   11.789 ±  0.547  us/op
+FloatProbeBench.listFloat1000   avgt    5  354.740 ± 56.336  us/op
+# => about 340 ns per Float element: one provider sweep of the default registry (19 providers, each 3-17 ns for `float`,
+#    plus nested-registry dispatch). Rejected.
+
+## B. Final: probe once per FIELD WRITE, at the first element (nothing remembered between writes)
+FloatProbeBench.listDouble1000  avgt    5  18.139 ± 6.339  us/op
+FloatProbeBench.listFloat1000   avgt    5  13.831 ± 1.814  us/op
+# => the per-element cost is gone; Float and Double lists are in the same range (differences are within noise).
+# An Option[Float] field still costs one probe (a few hundred ns) per write; v1.0.1 failed in that position.

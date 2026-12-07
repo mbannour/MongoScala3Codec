@@ -1,0 +1,103 @@
+# TASK-007 documentation probes. JDK 21.0.11, Scala 3.3.9, driver 5.15.0. Each block ran on the published
+# mongoscala3codec_3:1.0.1 (project diag101 / qs101) first, then on the working tree (diagCur).
+
+## run
+running (fork) io.github.mbannour.examples.QuickStartExample 
+Encoded: {"_id": {"$oid": "665f1c2e8f1b2a3c4d5e6f70"}, "email_address": "ada@example.com", "address": {"street": "12 Analytical St", "city": "London"}, "tags": ["admin"], "nickname": null}
+QuickStartExample: all BSON assertions passed
+@@ outer registered, inner not: get | OK codec built
+@@ outer registered, inner not: encode | FAIL java.lang.IllegalArgumentException: No codec found for type: t7.M$Inner <- org.bson.codecs.configuration.CodecConfigurationException: Can't find a codec for CodecCacheKey{clazz=class t7.M$Inner, types=null}.
+@@ outer + inner registered: encode | OK {"inner": {"x": 1}}
+@@ model not registered: registry.get | FAIL org.bson.codecs.configuration.CodecConfigurationException: Can't find a codec for CodecCacheKey{clazz=class t7.M$Plain, types=null}.
+@@ enum without provider: encode | FAIL java.lang.IllegalArgumentException: No codec found for sealed trait: t7.M$Level <- org.bson.codecs.configuration.CodecConfigurationException: Can't find a codec for CodecCacheKey{clazz=class t7.M$Level, types=null}.
+@@ enum with forStringEnum: encode | OK {"level": "Hi"}
+@@ direct UUID default registry: encode | OK {"u": "123e4567-e89b-12d3-a456-426614174000"}
+@@ Option[UUID] default registry: encode | FAIL java.lang.IllegalArgumentException: No codec found for type: java.util.UUID <- org.bson.codecs.configuration.CodecConfigurationException: The uuidRepresentation has not been specified, so the UUID cannot be encoded.
+@@ Option[UUID] STANDARD: encode | OK {"u": {"$binary": {"base64": "Ej5FZ+ibEtOkVkJmFBdAAA==", "subType": "04"}}}
+@@ BsonCodec.derived with ObjectId: encode | FAIL java.lang.IllegalArgumentException: No codec found for type: org.bson.types.ObjectId <- org.bson.codecs.configuration.CodecConfigurationException: Can't find a codec for CodecCacheKey{clazz=class org.bson.types.ObjectId, types=null}.
+@@ BsonCodec.derived with Plain: encode | OK {"name": "a", "n": 1}
+@@ IndexedSeq: encode | OK {"v": [1]}
+@@ IndexedSeq: decode | FAIL java.lang.RuntimeException: Error casting field v. Expected: scala.collection.immutable.IndexedSeq[scala.Int], Actual: scala.collection.immutable.$colon$colon <- java.lang.ClassCastException: class scala.collection.immutable.$colon$colon cannot be cast to class scala.collection.immutable.IndexedSeq (scala.collection.immutable.$colon$colon and scala.collection.immutable.IndexedSeq are in unnamed module of loader 'app')
+@@ List[Option[Int]]: encode | FAIL java.lang.IllegalArgumentException: No codec found for sealed trait: scala.Option <- org.bson.codecs.configuration.CodecConfigurationException: Can't find a codec for CodecCacheKey{clazz=class scala.Option, types=null}.
+@@ Option[Float]: encode | FAIL java.lang.IllegalArgumentException: No codec found for type: float <- org.bson.codecs.configuration.CodecConfigurationException: Can't find a codec for CodecCacheKey{clazz=float, types=null}.
+@@ missing required field: decode | FAIL java.lang.RuntimeException: Missing field: n
+@@ wrong BSON type: decode | FAIL org.bson.BsonInvalidOperationException: Invalid numeric type, found: STRING
+@@ null on Int field: decode | OK Req(0,null)
+@@ Option default Some(5), absent: decode | OK OptDef(None,7)
+@@ sealed field via register only: encode | FAIL java.lang.IllegalArgumentException: No codec found for sealed trait: t7.M$Animal <- org.bson.codecs.configuration.CodecConfigurationException: Can't find a codec for CodecCacheKey{clazz=interface t7.M$Animal, types=null}.
+@@ sealed field with registerSealed: encode | OK {"animal": {"_type": "Dog", "name": "Rex"}}
+@@ scala BigDecimal: encode | FAIL java.lang.IllegalArgumentException: No codec found for type: scala.math.BigDecimal <- org.bson.codecs.configuration.CodecConfigurationException: Can't find a codec for CodecCacheKey{clazz=class scala.math.BigDecimal, types=null}.
+@@ compile: Map[Int, String] field | MongoScala3Codec cannot derive a codec for 'MI': field 'm' has an unsupported type: Map keys must be String, but the key type is 'Int'.
+@@ compile: register sealed trait with register | MongoScala3Codec cannot derive a codec for 'Animal': it is a sealed trait, not a case class.
+@@ compile: tuple field | MongoScala3Codec cannot derive a codec for 'TU': field 't' has unsupported type 'Tuple2[Int, String]'.
+@@ outer registered, inner not: get | OK codec built
+@@ outer registered, inner not: encode | FAIL java.lang.IllegalArgumentException: No codec found for type: t7.M$Inner <- org.bson.codecs.configuration.CodecConfigurationException: Can't find a codec for CodecCacheKey{clazz=class t7.M$Inner, types=null}.
+@@ outer + inner registered: encode | OK {"inner": {"x": 1}}
+@@ model not registered: registry.get | FAIL org.bson.codecs.configuration.CodecConfigurationException: Can't find a codec for CodecCacheKey{clazz=class t7.M$Plain, types=null}.
+@@ enum without provider: encode | FAIL java.lang.IllegalArgumentException: No codec found for sealed trait: t7.M$Level <- org.bson.codecs.configuration.CodecConfigurationException: Can't find a codec for CodecCacheKey{clazz=class t7.M$Level, types=null}.
+@@ enum with forStringEnum: encode | OK {"level": "Hi"}
+@@ direct UUID default registry: encode | OK {"u": "123e4567-e89b-12d3-a456-426614174000"}
+@@ Option[UUID] default registry: encode | FAIL java.lang.IllegalArgumentException: No codec found for type: java.util.UUID <- org.bson.codecs.configuration.CodecConfigurationException: The uuidRepresentation has not been specified, so the UUID cannot be encoded.
+@@ Option[UUID] STANDARD: encode | OK {"u": {"$binary": {"base64": "Ej5FZ+ibEtOkVkJmFBdAAA==", "subType": "04"}}}
+@@ BsonCodec.derived with ObjectId: encode | FAIL java.lang.IllegalArgumentException: No codec found for type: org.bson.types.ObjectId <- org.bson.codecs.configuration.CodecConfigurationException: Can't find a codec for CodecCacheKey{clazz=class org.bson.types.ObjectId, types=null}.
+@@ BsonCodec.derived with Plain: encode | OK {"name": "a", "n": 1}
+@@ IndexedSeq: encode | OK {"v": [1]}
+@@ IndexedSeq: decode | FAIL java.lang.RuntimeException: Error casting field v. Expected: scala.collection.immutable.IndexedSeq[scala.Int], Actual: scala.collection.immutable.$colon$colon <- java.lang.ClassCastException: class scala.collection.immutable.$colon$colon cannot be cast to class scala.collection.immutable.IndexedSeq (scala.collection.immutable.$colon$colon and scala.collection.immutable.IndexedSeq are in unnamed module of loader 'app')
+@@ List[Option[Int]]: encode | FAIL java.lang.IllegalArgumentException: No codec found for sealed trait: scala.Option <- org.bson.codecs.configuration.CodecConfigurationException: Can't find a codec for CodecCacheKey{clazz=class scala.Option, types=null}.
+@@ Option[Float]: encode | OK {"f": 1.5}
+@@ missing required field: decode | FAIL java.lang.RuntimeException: Missing field: n
+@@ wrong BSON type: decode | FAIL org.bson.BsonInvalidOperationException: Invalid numeric type, found: STRING
+@@ null on Int field: decode | OK Req(0,null)
+@@ Option default Some(5), absent: decode | OK OptDef(None,7)
+@@ sealed field via register only: encode | FAIL java.lang.IllegalArgumentException: No codec found for sealed trait: t7.M$Animal <- org.bson.codecs.configuration.CodecConfigurationException: Can't find a codec for CodecCacheKey{clazz=interface t7.M$Animal, types=null}.
+@@ sealed field with registerSealed: encode | OK {"animal": {"_type": "Dog", "name": "Rex"}}
+@@ scala BigDecimal: encode | FAIL java.lang.IllegalArgumentException: No codec found for type: scala.math.BigDecimal <- org.bson.codecs.configuration.CodecConfigurationException: Can't find a codec for CodecCacheKey{clazz=class scala.math.BigDecimal, types=null}.
+@@ compile: Map[Int, String] field | MongoScala3Codec cannot derive a codec for 'MI': field 'm' has an unsupported type: Map keys must be String, but the key type is 'Int'.
+@@ compile: register sealed trait with register | MongoScala3Codec cannot derive a codec for 'Animal': it is a sealed trait, not a case class.
+@@ compile: tuple field | MongoScala3Codec cannot derive a codec for 'TU': field 't' has unsupported type 'Tuple2[Int, String]'.
+
+## snip
+@@ snip enum provider | {"level": "H"}
+@@ snip given CodecConfig Ignore | {"name": "n"}
+@@ snip no given (default) | {"name": "n", "nickname": null}
+@@ snip uuid codec in front of base | {"id": "123e4567-e89b-12d3-a456-426614174000", "tags": ["custom:123e4567-e89b-12d3-a456-426614174000"]}
+@@ snip uuid codec via withCodec | Failure(java.lang.IllegalArgumentException: No codec found for type: java.util.UUID)
+@@ snip enum provider | {"level": "H"}
+@@ snip given CodecConfig Ignore | {"name": "n"}
+@@ snip no given (default) | {"name": "n", "nickname": null}
+@@ snip uuid codec in front of base | {"id": "123e4567-e89b-12d3-a456-426614174000", "tags": ["custom:123e4567-e89b-12d3-a456-426614174000"]}
+@@ snip uuid codec via withCodec | Failure(java.lang.IllegalArgumentException: No codec found for type: java.util.UUID)
+
+## snipenum
+@@ ordinal encode NotFound | {"status": 3}
+@@ ordinal decode 404 | Success(ApiResponse(NotFound))
+@@ ordinal decode 3 | Success(ApiResponse(NotFound))
+@@ string encode NotFound | {"status": "NotFound"}
+@@ string + @BsonEnum(code) encode | {"status": "NotFound"}
+@@ byCode encode | {"status": 404} decode ApiResponse(NotFound)
+@@ ordinal encode NotFound | {"status": 3}
+@@ ordinal decode 404 | Success(ApiResponse(NotFound))
+@@ ordinal decode 3 | Success(ApiResponse(NotFound))
+@@ string encode NotFound | {"status": "NotFound"}
+@@ string + @BsonEnum(code) encode | {"status": "NotFound"}
+@@ byCode encode | {"status": 404} decode ApiResponse(NotFound)
+
+## sniptrouble
+@@ FloatAsDouble encode | {"values": [1.5], "last": 0.10000000149011612, "byKey": {"k": 2.25}, "d": 1.5} | roundtrip true
+@@ F-04 decode | Failure(org.bson.BsonInvalidOperationException: readString can only be called when CurrentBSONType is STRING, not when CurrentBSONType is INT32.)
+@@ FAQ filter | {"theme": {"$type": 10}} Update{fieldName='theme', operator='$unset', value=}
+@@ FloatAsDouble encode | {"values": [1.5], "last": 0.10000000149011612, "byKey": {"k": 2.25}, "d": 1.5} | roundtrip true
+@@ F-04 decode | Success(Clash(x,Map(count -> 5)))
+@@ FAQ filter | {"theme": {"$type": 10}} Update{fieldName='theme', operator='$unset', value=}
+
+## skillsnip
+@@ skill verification template | passed
+@@ skill MongoPath | address.city
+@@ skill pet | {"animal": {"_type": "Dog", "name": "Rex"}}
+@@ skill task | {"priority": "High"}
+@@ numeric types compared | false
+@@ skill verification template | passed
+@@ skill MongoPath | address.city
+@@ skill pet | {"animal": {"_type": "Dog", "name": "Rex"}}
+@@ skill task | {"priority": "High"}
+@@ numeric types compared | false
