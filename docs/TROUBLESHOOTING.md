@@ -312,9 +312,10 @@ java.lang.IllegalArgumentException: No codec found for type: org.bson.types.Obje
 ```
 
 `BsonCodec.derived[T]` builds the codec against an empty registry. It works for case classes whose
-fields derivation writes itself (primitives, `String`, `UUID`, and `Option`/collections/maps of
-those). Any field that needs a registry codec (`ObjectId`, `Instant`, `java.math.BigDecimal`,
-enums, other case classes) fails on first encode. Use `RegistryBuilder` for such models. It needs
+fields derivation writes itself (primitives, `String`, a direct `UUID` field, and
+`Option`/collections/maps of primitives and `String`). Any field that needs a registry codec
+(`ObjectId`, `Instant`, `java.math.BigDecimal`, enums, other case classes, and a `UUID` inside an
+`Option`, collection or map) fails on first encode. Use `RegistryBuilder` for such models. It needs
 a `given CodecConfig` in scope; non-case types are rejected at compile time with a suggestion to
 use `RegistryBuilder`.
 

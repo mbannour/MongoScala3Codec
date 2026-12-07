@@ -282,7 +282,7 @@ it is not covered by a frozen representation, and the ordinal takes precedence.
 
 ### Using @BsonEnum Annotation
 
-> **What `@BsonEnum` does (verified against 1.0.1 and `main`).** The annotation is **not read when a
+> **What `@BsonEnum` does (verified against 1.0.1 and 1.0.2).** The annotation is **not read when a
 > field is encoded or decoded through a registry**, with any provider. The stored value comes only
 > from the enum codec in the registry: `forStringEnum` stores the case name, `forOrdinalEnum` the
 > ordinal, and `EnumValueCodecProvider[E, V](toValue, fromValue)` whatever `toValue` returns. To

@@ -69,6 +69,8 @@ object FindingRegressionModels:
   final case class DerivedWithObjectId(_id: ObjectId, name: String)
   final case class DerivedInner(x: Int)
   final case class DerivedOuter(inner: DerivedInner)
+  final case class DerivedUuid(u: UUID)
+  final case class DerivedOptionUuid(u: Option[UUID])
 
   // F-12 — Option field with a non-None default
   final case class OptionWithDefault(o: Option[Int] = Some(5))
