@@ -300,9 +300,11 @@ or an exception), so it never matches a direct field stored as a string; filter 
 `uuid.toString` instead. A single representation for every position is a proposed decision, not
 implemented.
 
-³ **Collections.** Immutable `List`, `Seq`, `Vector` and `Set` round-trip. Other kinds
-(`IndexedSeq`, `ArraySeq`, `LazyList`, `Queue`, sorted or other `Set`s, `TreeMap`/`ListMap`/`SortedMap`,
-mutable collections) compile and encode, but decoding fails with `Error casting field …`.
+³ **Collections.** Immutable `List`, `Seq`, `Vector` and `Set` round-trip (also `Iterable` and
+`collection.Seq`). *Unreleased (1.1.0):* `IndexedSeq` and `collection.IndexedSeq` round-trip too,
+decoding into a `Vector`; in 1.0.2 their decoding fails. Other kinds (`ArraySeq`, `LazyList`,
+`Queue`, sorted or other `Set`s, `TreeMap`/`ListMap`/`SortedMap`, mutable collections) compile and
+encode, but decoding fails with `Error casting field …`.
 `mutable.Map`, `Array[T]` with `T` other than `Byte`, and `java.util.List` fail on encode. An
 `Option` *element* (`List[Option[T]]`, `Map[String, Option[T]]`) fails on encode with
 `No codec found for sealed trait: scala.Option`. Nested collections (`List[List[T]]`,

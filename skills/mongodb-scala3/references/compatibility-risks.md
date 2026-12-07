@@ -43,8 +43,9 @@ describe changes released in 1.0.2. Do not rely on them with 1.0.1.
 ## Collections
 
 - Round-trip: immutable `List`, `Seq`, `Vector`, `Set`, `Iterable`, `Map[String, V]`.
-- Encode but fail on decode (`Error casting field …`): `IndexedSeq`, `ArraySeq`, `LazyList`, `Queue`,
-  sorted/other sets, `TreeMap`/`ListMap`/`SortedMap`, mutable collections.
+- Encode but fail on decode (`Error casting field …`): `ArraySeq`, `LazyList`, `Queue`, sorted/other
+  sets, `TreeMap`/`ListMap`/`SortedMap`, mutable collections; also `IndexedSeq` in 1.0.2
+  (unreleased 1.1.0 decodes `IndexedSeq` into a `Vector`).
 - Fail on encode: `mutable.Map`, `Array[T]` except `Array[Byte]`, `java.util.List`, and `Option`
   elements (`List[Option[T]]`, `Map[String, Option[T]]`: `No codec found for sealed trait:
   scala.Option`).

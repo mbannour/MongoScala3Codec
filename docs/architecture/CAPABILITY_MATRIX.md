@@ -23,7 +23,8 @@
 | Case classes | IMPLEMENTED | `mongo/codecs/CaseClassCodecGenerator.scala`, `bson/macros/CaseClassFactory.scala` | `unit/mongo/codecs/CaseClassCodecGeneratorSpec.scala`, `compat/UserCompatibilitySpec.scala`, `PropertyBasedCodecSpec.scala`, `it/mongo/codecs/CodecProviderIntegrationSpec.scala` | |
 | Nested case classes | IMPLEMENTED | registry delegation `CaseClassCodecGenerator.scala:375` | `compat/NestedCaseClassCompatibilitySpec.scala` | Nested types must be registered. Same simple name as root breaks decode (F-06) |
 | Collections (`List`, `Seq`, `Vector`, `Set`) | IMPLEMENTED | `CaseClassBsonWriter.scala:93-102`; `CaseClassCodecGenerator.scala:344-365` | `compat/CollectionCompatibilitySpec.scala`, `SupportedTypeContractSpec` | `Set` order not preserved |
-| Other `Iterable`s (`IndexedSeq`, `ArraySeq`, mutable, sorted) | PARTIALLY_IMPLEMENTED | same | none | Encode OK, decode fails (F-11) |
+| `IndexedSeq[T]`, `collection.IndexedSeq[T]` | IMPLEMENTED (1.1.0, unreleased) | `regression/IndexedSeqDecodingSpec`, position matrix | ADR-004 | Decodes as `Vector` (F-11 fixed for these two declared types) |
+| Other `Iterable`s (`ArraySeq`, `LazyList`, `Queue`, mutable, sorted) | PARTIALLY_IMPLEMENTED | same | none | Encode OK, decode fails (F-11; unsupported in 1.x) |
 | `Array[T]`, `T ≠ Byte` | NOT_IMPLEMENTED | — | `SupportedTypeContractSpec` ("derive but fail on encode") | |
 | Maps (`Map[String, V]`) | PARTIALLY_IMPLEMENTED | `CaseClassBsonWriter.scala:82-92`; `CaseClassCodecGenerator.scala:368-394` | `compat/CollectionCompatibilitySpec.scala` | Keys colliding with sibling field names decoded wrongly (F-04, fixed in TASK-003, uncommitted); `Option` values fail (F-03) |
 | Non-`String` map keys | NOT_IMPLEMENTED (rejected) | `bson/macros/CaseClassFieldMapper.scala:63-71` | `SupportedTypeContractSpec` ("fail to compile") | Deliberate compile error |

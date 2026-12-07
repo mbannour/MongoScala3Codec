@@ -30,6 +30,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     needed); it does not search nested collections or `Map` values. Then widen the field type or
     repair the data.
 
+### Fixed
+- **`IndexedSeq` fields decode** (F-11, ADR-004). A field declared `IndexedSeq[T]` (or
+  `scala.collection.IndexedSeq[T]`) was encoded as a BSON array but could not be read back:
+  decoding failed with `Error casting field …`, or, nested in `Option`, a collection or a `Map`
+  value, produced a value typed `IndexedSeq` that held a `List` and threw `ClassCastException` on
+  first use. Both now decode into a `Vector`. Encoding is unchanged, so stored documents are
+  unaffected and need no migration. Like the 1.0.2 fixes, this is in macro-generated code and
+  applies after a clean recompilation.
+  - Supported collection fields (decode to a value that conforms to the declared type): `List`,
+    `Seq`, `collection.Seq`, `Iterable`, `Vector`, `IndexedSeq`, `collection.IndexedSeq`,
+    immutable `Set`, `Map[String, V]`, and `Array[Byte]` (by delegation).
+  - Still unsupported, unchanged: `ArraySeq`, `LazyList`, `Queue`, sorted and other `Set` kinds,
+    `TreeMap`/`ListMap`/`SortedMap`, mutable collections (including `mutable.IndexedSeq`),
+    `Array[T]` for `T` other than `Byte`, and `java.util.List`.
+
 ## [1.0.2] - 2026-12-07
 
 > **Upgrading: do a clean recompilation.** The fixes below are in the codec code that the

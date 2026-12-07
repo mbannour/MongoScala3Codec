@@ -1,7 +1,10 @@
 # ADR-004 — Supported collection kinds
 
 * **Identifier:** ADR-004 (decision D-04, finding F-11)
-* **Status:** PROPOSED — not approved; only the maintainer can approve.
+* **Status:** ACCEPTED — option A, approved by the maintainer on 2026-12-07 (TASK-016), **in part**:
+  `IndexedSeq` decoding is implemented for 1.1.0. The unsupported-kind diagnostic is deferred to a
+  separate item, and compile-time rejection stays scheduled for the next major release. See
+  [§ Implementation (TASK-016)](#implementation-task-016).
 * **Date:** 2026-12-06 (TASK-005)
 * **Policy principles applied:** 1, 3, 9 of [BSON_COMPATIBILITY_POLICY.md](../BSON_COMPATIBILITY_POLICY.md)
 
@@ -185,3 +188,44 @@ in the application (`.to(TreeSet)`). Stored data is unchanged.
 `IndexedSeq` and the diagnostic: **patch-eligible** (a decode that always failed now works, or fails
 more clearly). Recommended to ship with the minor read-side release. Compile-time rejection:
 **major**.
+
+## Implementation (TASK-016)
+
+**Decision taken (2026-12-07):** option A. Implemented now: `IndexedSeq` decoding. Deferred by the
+maintainer: the unsupported-kind diagnostic (MSC-P0-08b), compile-time rejection (next major,
+MSC-P3-09), and any further kind (`Array[T]`, `ArraySeq`, mutable, sorted, Java collections).
+
+**Supported collection contract (1.x).** A field may be declared as any of these; it encodes as a
+BSON array (maps: an embedded document) and decodes to a value that conforms to the declared type.
+The concrete class is not promised.
+
+| Declared type | Decoded as (current, not promised) |
+|---|---|
+| `List[T]` (`scala.List` = `immutable.List`) | `List` |
+| `Seq[T]` (`scala.Seq` = `immutable.Seq`), `scala.collection.Seq[T]` | `List` |
+| `Iterable[T]` (`scala.Iterable` = `collection.Iterable`) | `List` |
+| `Vector[T]` | `Vector` |
+| **`IndexedSeq[T]`** (`scala.IndexedSeq` = `immutable.IndexedSeq`), **`scala.collection.IndexedSeq[T]`** | **`Vector`** (new in 1.1.0) |
+| `Set[T]` (`scala.Predef.Set` = `immutable.Set`) | immutable `Set` |
+| `Map[String, V]` (`immutable.Map`) | immutable `Map` |
+| `Array[Byte]` | by delegation to the driver codec (Binary) |
+
+`readArray` recognises the two `IndexedSeq` interface classes by **exact** class match, so concrete
+or mutable `IndexedSeq` kinds (`ArraySeq`, `ArrayBuffer`, `mutable.IndexedSeq`) are not swept in and
+keep failing exactly as before. No encoding changes; the decode path changes only for those two
+declared classes (`elements.toVector`, the construction already used for `Vector`).
+
+**Unsupported, unchanged in 1.x:** `ArraySeq`, `LazyList`, `Queue`, `ListSet`, `TreeSet`,
+`SortedSet`, `HashSet`, `mutable.*` (including `mutable.IndexedSeq`), `TreeMap`, `ListMap`,
+`SortedMap`, `Array[T]` for `T` ≠ `Byte`, `java.util.List`. They compile; most encode and fail on
+decode with "Error casting field …"; `mutable.Map`, `Array[Int]` and `java.util.List` fail on encode.
+Element combinations unsupported elsewhere (for example `IndexedSeq[Option[T]]`, D-03) stay
+unsupported.
+
+**Found while implementing:** nested inside another container (`Option[IndexedSeq[T]]`,
+`List[IndexedSeq[T]]`, `Map[String, IndexedSeq[T]]`), the old `List` was not cast at decode time
+(element types are erased), so the decode *succeeded* with a value typed `IndexedSeq` that held a
+`List` and threw `ClassCastException` on first use. The fix covers those positions too.
+
+The change is in macro-generated code: it applies after a clean recompilation against 1.1.0.
+Evidence: [task-016](evidence/task-016/).

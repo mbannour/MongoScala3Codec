@@ -80,8 +80,8 @@ the probed failure F-11):
 
 | Scalar | `Seq[T]` | `IndexedSeq[T]` |
 |---|---|---|
-| Int | PASS | E: PASS; D, R: KNOWN_FAILURE F-11 |
-| String | PASS | E: PASS; D, R: KNOWN_FAILURE F-11 |
+| Int | PASS | PASS (D, R fixed in TASK-016; formerly KNOWN_FAILURE F-11) |
+| String | PASS | PASS (D, R fixed in TASK-016; formerly KNOWN_FAILURE F-11) |
 
 Nested combinations (justification: each exercises a different reader path — nested arrays, nested
 documents, case classes inside containers). All E/D/R:
@@ -119,7 +119,7 @@ shapes, not re-verified here).
 | F-08 `MongoFieldMapper` | codec and `MongoPath` use `_id` PASS; mapper contains `_id`; cache, both lookup orders | KNOWN_FAILURE (reference PASS) |
 | F-09 named `@BsonProperty` | positional form derives, encodes, paths PASS; named form: `register`, `MongoPath.of`, `MongoFieldMapper.asMap` (via `typeCheckErrors`) | KNOWN_FAILURE (reference PASS) |
 | F-10 `BsonCodec.derived` | ObjectId field, nested case class | DECISION_REQUIRED |
-| F-11 `IndexedSeq` decode | matrix cells (4) | KNOWN_FAILURE |
+| F-11 `IndexedSeq` decode | matrix cells (4); `IndexedSeqDecodingSpec`: empty/single/multiple/duplicates/order, the three declared forms (runtime class `Vector`), `String`/`Float`/case-class elements, `Option`/`List`/`Map` nesting and `IndexedSeq[List]` (inner classes checked), numeric narrowing inside, encodings unchanged, `ArraySeq`/`ArrayBuffer`/`mutable.IndexedSeq` still failing with the old message | **PASS — fixed in TASK-016** (formerly KNOWN_FAILURE; ADR-004 accepted) |
 | F-12 Option default | non-Option default applied PASS; explicit null → None PASS; absent → `Some(5)` | DECISION_REQUIRED (references PASS) |
 | F-13 null String | diagnostic names the model | KNOWN_FAILURE |
 

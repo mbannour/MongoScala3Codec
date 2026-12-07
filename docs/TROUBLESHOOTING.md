@@ -195,12 +195,14 @@ which does not name the field.
 ### `Error casting field …` on read
 
 ```
-java.lang.RuntimeException: Error casting field v. Expected: scala.collection.immutable.IndexedSeq[scala.Int], Actual: scala.collection.immutable.$colon$colon
+java.lang.RuntimeException: Error casting field v. Expected: scala.collection.immutable.ArraySeq[scala.Int], Actual: scala.collection.immutable.$colon$colon
 ```
 
-Only immutable `List`, `Seq`, `Vector`, `Set` (and `Iterable`, `collection.Seq`) round-trip. Other
-kinds encode but cannot be decoded. Declare the field as one of the supported kinds. The stored
-array is the same, so existing documents are unaffected.
+Only immutable `List`, `Seq`, `Vector`, `Set` (and `Iterable`, `collection.Seq`) round-trip; in
+1.0.2 an `IndexedSeq` field fails with this message too (*unreleased, 1.1.0:* `IndexedSeq` and
+`collection.IndexedSeq` decode, into a `Vector`). Other kinds encode but cannot be decoded. Declare
+the field as one of the supported kinds. The stored array is the same, so existing documents are
+unaffected.
 
 ### `No codec found for sealed trait: scala.Option`
 

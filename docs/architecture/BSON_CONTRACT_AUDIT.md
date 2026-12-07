@@ -97,7 +97,7 @@ The library adds no date semantics of its own; all of D-* is the driver's contra
 |---|---|---|---|---|
 | C-1 | `List`/`Seq`/`Vector`/`Set` | BSON array in iteration order; empty → `[]` (never omitted) | DOC+TEST | `compat/CollectionCompatibilitySpec`, `SupportedTypeContractSpec` |
 | C-2 | Decoded collection type | `Set`→`Set`, `Vector`→`Vector`, else `List` | IMPLICIT | `CaseClassCodecGenerator.scala:360-363` |
-| C-3 | Other `Iterable` types | Encode OK, decode fails | UNDEFINED | F-11 |
+| C-3 | Other `Iterable` types | Encode OK, decode fails. Since 1.1.0 `IndexedSeq[T]` / `collection.IndexedSeq[T]` decode (as `Vector`); every other kind still fails | TEST (`IndexedSeq`, 1.1.0); UNSUPPORTED (others) | F-11, D-04; `regression/IndexedSeqDecodingSpec` |
 | C-4 | `Map[String, V]` | Embedded document, keys as field names; empty → `{}` | DOC+TEST | `compat/CollectionCompatibilitySpec` |
 | C-5 | Non-`String` keys | Compile error | DOC+TEST | `SupportedTypeContractSpec` |
 | C-6 | Map keys containing `.` or starting with `$` | Written as-is (no escaping or validation) | IMPLICIT | `CaseClassBsonWriter.scala:85-86`; MongoDB server rules apply on insert |

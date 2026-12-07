@@ -334,3 +334,14 @@ and driver 5.7.0; integration 143 / 1 pending on drivers 5.15.0 and 5.7.0; MiMa 
 `-Werror`, Scaladoc, scalafmt, examples, `QuickStartExample`, JMH compile and `llms-full.txt
 --check` pass. +255 tests (`NumericNarrowingSpec`); the 14 F-05 pending markers became assertions.
 Details: [evidence/task-013](decisions/evidence/task-013/verification-summary.txt).
+
+## TASK-016 verification (F-11 `IndexedSeq` decoding, for 1.1.0)
+
+2026-12-07, JDK 21.0.13 Temurin in an `eclipse-temurin:21` container, on `main` `2108aaf` plus the
+change. The CI coverage command passes with no instrumentation skipped (1251 passed / 31 pending,
+statement 84.87 %, branch 80.04 %); unit 1251 / 31 pending on Scala 3.3.9, 3.3.1, 3.8.0 and driver
+5.7.0; integration 143 / 1 pending on drivers 5.15.0 and 5.7.0; MiMa vs 1.0.0, `-Werror`, Scaladoc,
+examples, `QuickStartExample`, JMH compile and `llms-full.txt --check` pass; scalafmt passes after
+formatting the two new test files. One further contract test was added afterwards (1252 unit tests).
+Before/after: the new and converted tests fail in 22 cases on the unfixed code and pass on the fix.
+Details: [evidence/task-016](decisions/evidence/task-016/verification-summary.txt).

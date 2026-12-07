@@ -134,7 +134,8 @@ Only the kinds in the first row below round-trip. Every other collection kind co
 | Declared type | Encode | Decode |
 |---|---|---|
 | `List`, `Seq`, `collection.Seq`, `Iterable`, `Vector`, immutable `Set` | array | ok |
-| `IndexedSeq`, `ArraySeq`, `LazyList`, `Queue`, `ListSet`, `TreeSet`, `SortedSet`, `HashSet`, `ArrayBuffer`, `mutable.Set` | array | fails: `Error casting field …` |
+| `IndexedSeq`, `collection.IndexedSeq` | array | 1.0.2: fails: `Error casting field …`. *Unreleased (1.1.0):* ok, decoded as a `Vector` |
+| `ArraySeq`, `LazyList`, `Queue`, `ListSet`, `TreeSet`, `SortedSet`, `HashSet`, `ArrayBuffer`, `mutable.Set`, `mutable.IndexedSeq` | array | fails: `Error casting field …` |
 | `mutable.Map[String, V]`, `Array[T]` (`T` ≠ `Byte`), `java.util.List[T]` | fails | fails |
 | `List[Option[T]]`, `Map[String, Option[T]]` | fails: `No codec found for sealed trait: scala.Option` | — |
 

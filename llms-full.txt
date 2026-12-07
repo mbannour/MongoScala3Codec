@@ -321,9 +321,11 @@ or an exception), so it never matches a direct field stored as a string; filter 
 `uuid.toString` instead. A single representation for every position is a proposed decision, not
 implemented.
 
-³ **Collections.** Immutable `List`, `Seq`, `Vector` and `Set` round-trip. Other kinds
-(`IndexedSeq`, `ArraySeq`, `LazyList`, `Queue`, sorted or other `Set`s, `TreeMap`/`ListMap`/`SortedMap`,
-mutable collections) compile and encode, but decoding fails with `Error casting field …`.
+³ **Collections.** Immutable `List`, `Seq`, `Vector` and `Set` round-trip (also `Iterable` and
+`collection.Seq`). *Unreleased (1.1.0):* `IndexedSeq` and `collection.IndexedSeq` round-trip too,
+decoding into a `Vector`; in 1.0.2 their decoding fails. Other kinds (`ArraySeq`, `LazyList`,
+`Queue`, sorted or other `Set`s, `TreeMap`/`ListMap`/`SortedMap`, mutable collections) compile and
+encode, but decoding fails with `Error casting field …`.
 `mutable.Map`, `Array[T]` with `T` other than `Byte`, and `java.util.List` fail on encode. An
 `Option` *element* (`List[Option[T]]`, `Map[String, Option[T]]`) fails on encode with
 `No codec found for sealed trait: scala.Option`. Nested collections (`List[List[T]]`,
@@ -1271,7 +1273,8 @@ Only the kinds in the first row below round-trip. Every other collection kind co
 | Declared type | Encode | Decode |
 |---|---|---|
 | `List`, `Seq`, `collection.Seq`, `Iterable`, `Vector`, immutable `Set` | array | ok |
-| `IndexedSeq`, `ArraySeq`, `LazyList`, `Queue`, `ListSet`, `TreeSet`, `SortedSet`, `HashSet`, `ArrayBuffer`, `mutable.Set` | array | fails: `Error casting field …` |
+| `IndexedSeq`, `collection.IndexedSeq` | array | 1.0.2: fails: `Error casting field …`. *Unreleased (1.1.0):* ok, decoded as a `Vector` |
+| `ArraySeq`, `LazyList`, `Queue`, `ListSet`, `TreeSet`, `SortedSet`, `HashSet`, `ArrayBuffer`, `mutable.Set`, `mutable.IndexedSeq` | array | fails: `Error casting field …` |
 | `mutable.Map[String, V]`, `Array[T]` (`T` ≠ `Byte`), `java.util.List[T]` | fails | fails |
 | `List[Option[T]]`, `Map[String, Option[T]]` | fails: `No codec found for sealed trait: scala.Option` | — |
 
@@ -1629,12 +1632,14 @@ which does not name the field.
 ### `Error casting field …` on read
 
 ```
-java.lang.RuntimeException: Error casting field v. Expected: scala.collection.immutable.IndexedSeq[scala.Int], Actual: scala.collection.immutable.$colon$colon
+java.lang.RuntimeException: Error casting field v. Expected: scala.collection.immutable.ArraySeq[scala.Int], Actual: scala.collection.immutable.$colon$colon
 ```
 
-Only immutable `List`, `Seq`, `Vector`, `Set` (and `Iterable`, `collection.Seq`) round-trip. Other
-kinds encode but cannot be decoded. Declare the field as one of the supported kinds. The stored
-array is the same, so existing documents are unaffected.
+Only immutable `List`, `Seq`, `Vector`, `Set` (and `Iterable`, `collection.Seq`) round-trip; in
+1.0.2 an `IndexedSeq` field fails with this message too (*unreleased, 1.1.0:* `IndexedSeq` and
+`collection.IndexedSeq` decode, into a `Vector`). Other kinds encode but cannot be decoded. Declare
+the field as one of the supported kinds. The stored array is the same, so existing documents are
+unaffected.
 
 ### `No codec found for sealed trait: scala.Option`
 
@@ -1810,6 +1815,21 @@ use `RegistryBuilder`.
     an `Option` or in a top-level `List`/`Vector`/`Set` (use the `Short` or `Char` bounds as
     needed); it does not search nested collections or `Map` values. Then widen the field type or
     repair the data.
+
+### Fixed
+- **`IndexedSeq` fields decode** (F-11, ADR-004). A field declared `IndexedSeq[T]` (or
+  `scala.collection.IndexedSeq[T]`) was encoded as a BSON array but could not be read back:
+  decoding failed with `Error casting field …`, or, nested in `Option`, a collection or a `Map`
+  value, produced a value typed `IndexedSeq` that held a `List` and threw `ClassCastException` on
+  first use. Both now decode into a `Vector`. Encoding is unchanged, so stored documents are
+  unaffected and need no migration. Like the 1.0.2 fixes, this is in macro-generated code and
+  applies after a clean recompilation.
+  - Supported collection fields (decode to a value that conforms to the declared type): `List`,
+    `Seq`, `collection.Seq`, `Iterable`, `Vector`, `IndexedSeq`, `collection.IndexedSeq`,
+    immutable `Set`, `Map[String, V]`, and `Array[Byte]` (by delegation).
+  - Still unsupported, unchanged: `ArraySeq`, `LazyList`, `Queue`, sorted and other `Set` kinds,
+    `TreeMap`/`ListMap`/`SortedMap`, mutable collections (including `mutable.IndexedSeq`),
+    `Array[T]` for `T` other than `Byte`, and `java.util.List`.
 
 ## [1.0.2] - 2026-12-07
 
