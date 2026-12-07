@@ -273,8 +273,35 @@ Use `java.math.BigDecimal` (Decimal128) instead of `scala.math.BigDecimal`; `sca
 case objects as sealed subtypes are not supported. See
 [README § Limitations](../README.md#limitations).
 
-`Byte`, `Short` and `Char` fields truncate out-of-range stored Int32 values on read (`300` → `44`
-for a `Byte`) instead of failing. Do not store values that do not fit.
+`Byte`, `Short` and `Char` fields truncate out-of-range stored Int32 values on read in 1.0.2
+(`300` → `44` for a `Byte`) instead of failing. Do not store values that do not fit.
+
+### `300 can not be converted into a Byte.` (unreleased, 1.1.0)
+
+```
+BsonInvalidOperationException: 300 can not be converted into a Byte.
+```
+
+(or `… into a Short.`, `… into a Char.`). Since 1.1.0 a stored number outside the range of a
+`Byte` (−128…127), `Short` (−32768…32767) or `Char` (0…65535) field is rejected instead of being
+silently wrapped into a different value; the driver already rejected the same number stored as
+Int64, Double or Decimal128 with this message. This library never writes such values, so the
+document was written by another program, edited by hand, or written before the field was narrowed
+(for example from `Int` to `Byte`). The library does not migrate or repair it. Find the affected
+documents, then either widen the field type back or correct the data. For a `Byte` field `b`:
+
+```javascript
+db.coll.find({ $or: [ { b: { $lt: -128 } }, { b: { $gt: 127 } } ] })
+```
+
+Use −32768/32767 for a `Short` field and 0/65535 for a `Char` field. The query finds values stored
+directly, in an `Option`, or as elements of a top-level `List`, `Vector` or `Set` (MongoDB applies
+each comparison to every array element). It does **not** search nested collections
+(`List[List[Byte]]`) or `Map` values; check those in the application, by decoding each document
+and logging the failures.
+
+During a rolling upgrade, instances still running 1.0.x code return the wrapped value for the same
+document while upgraded instances fail on it.
 
 ---
 

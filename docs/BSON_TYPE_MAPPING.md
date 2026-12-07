@@ -80,7 +80,10 @@ case class Scalars(i: Int, l: Long, d: Double, f: Float, b: Boolean, by: Byte, s
 `Int`, `Short` and `Byte` all land on Int32; `Long` on Int64; `Float` widens to Double. Reading is
 slightly more forgiving than writing: a stored Int32 decodes into a `Long` field, and a stored
 Int64 decodes into an `Int` field **if the value fits** — if it does not, decoding fails rather
-than truncating.
+than truncating. `Byte`, `Short` and `Char` read from a stored Int32 are the exception in 1.0.2:
+an out-of-range value is silently wrapped (`300` → `44` for a `Byte`). *Unreleased (1.1.0):* it is
+rejected with `BsonInvalidOperationException` (`300 can not be converted into a Byte.`), in every
+position.
 
 `Double` keeps the awkward values: NaN, both infinities and negative zero all survive a round trip.
 

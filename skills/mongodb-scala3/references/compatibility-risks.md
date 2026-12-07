@@ -74,7 +74,8 @@ describe changes released in 1.0.2. Do not rely on them with 1.0.1.
 
 ## Other limits
 
-- `Byte`/`Short`/`Char` truncate out-of-range stored Int32 values on read; `Char` is stored as Int32.
+- `Byte`/`Short`/`Char` truncate out-of-range stored Int32 values on read in 1.0.2 (`300` → `44`);
+  unreleased 1.1.0 rejects them with `BsonInvalidOperationException`. `Char` is stored as Int32.
 - `scala.math.BigDecimal`, `BigInt`, `Either` have no codec (runtime failure); use
   `java.math.BigDecimal`.
 - Not supported: generic case classes, case objects as sealed subtypes, tuples (compile error),

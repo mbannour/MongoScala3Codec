@@ -1,0 +1,43 @@
+# TASK-013 (F-05, ADR-002): the same tests on the published v1.0.2 sources and on the corrected code.
+# JDK 21.0.13 (eclipse-temurin:21 container), Scala 3.3.9, driver 5.15.0.
+# Tests: regression/NumericNarrowingSpec (new), regression/NumericNarrowingModels (new), regression/FindingRegressionSpec
+# (14 F-05 tests converted from pending markers to assertions). v1.0.2 run: those files copied into a worktree at tag v1.0.2
+# (8aeac90), nothing else changed:  sbt "testOnly *NumericNarrowingSpec *FindingRegressionSpec"
+
+## v1.0.2 sources
+[info] Total number of tests run: 274
+[info] Tests: succeeded 143, failed 131, canceled 0, ignored 0, pending 21
+All 131 failures are 'reject Int32 ...' tests: the out-of-range value decoded without error.
+Every other test (boundaries with leaf runtime classes, Int64/Double/Decimal128/String/null paths, encodings) passed on v1.0.2.
+
+Rejection cases that silently decoded on v1.0.2, by position (NumericNarrowingSpec):
+  Byte : a direct field 6, an Option 6, a List 6, a Vector 6, a Set 6, a Map value 6, a List[List[_]] 6, a Map[String, List[_]] 6, an Option[List[_]] 6
+  Short: a direct field 4, an Option 4, a List 4, a Vector 4, a Set 4, a Map value 4, a List[List[_]] 4, a Map[String, List[_]] 4, an Option[List[_]] 4
+  Char : a direct field 3, an Option 3, a List 3, a Vector 3, a Set 3, a Map value 3, a List[List[_]] 3, a Map[String, List[_]] 3, an Option[List[_]] 3
+  FindingRegressionSpec F-05 [FIXED]: 14 (6 Byte, 4 Short, 3 Char direct fields, 1 List[Byte])
+
+Failure messages on v1.0.2 (sample):
+  [info]   Expected exception org.bson.BsonInvalidOperationException to be thrown, but no exception was thrown (FindingRegressionSpec.scala:220)
+  [info]   Expected exception org.bson.BsonInvalidOperationException to be thrown, but no exception was thrown (FindingRegressionSpec.scala:220)
+  [info]   Expected exception org.bson.BsonInvalidOperationException to be thrown, but no exception was thrown (FindingRegressionSpec.scala:220)
+
+FindingRegressionSpec test names on v1.0.2 record the wrapped value:
+  should reject Int32 128 for a Byte field (1.0.2 silently decoded it to -128)
+  should reject Int32 -129 for a Byte field (1.0.2 silently decoded it to 127)
+  should reject Int32 300 for a Byte field (1.0.2 silently decoded it to 44)
+  should reject Int32 -300 for a Byte field (1.0.2 silently decoded it to -44)
+  should reject Int32 2147483647 for a Byte field (1.0.2 silently decoded it to -1)
+  should reject Int32 -2147483648 for a Byte field (1.0.2 silently decoded it to 0)
+  should reject Int32 32768 for a Short field (1.0.2 silently decoded it to -32768)
+  should reject Int32 -32769 for a Short field (1.0.2 silently decoded it to 32767)
+  should reject Int32 70000 for a Short field (1.0.2 silently decoded it to 4464)
+  should reject Int32 -70000 for a Short field (1.0.2 silently decoded it to -4464)
+  should reject Int32 65536 for a Char field (1.0.2 silently decoded it to code point 0)
+  should reject Int32 -1 for a Char field (1.0.2 silently decoded it to code point 65535)
+  should reject Int32 70000 for a Char field (1.0.2 silently decoded it to code point 4464)
+  should reject Int32 300 inside a List[Byte] (1.0.2 silently decoded it to 44)
+
+## Corrected code (feature/numeric-overflow-safety)
+[info] Total number of tests run: 274
+[info] Tests: succeeded 274, failed 0, canceled 0, ignored 0, pending 21
+Pending 21 = unrelated findings (F-02, F-03, F-06..F-09); no F-05 marker remains.

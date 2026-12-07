@@ -930,8 +930,10 @@ Known and deliberate, rather than hypothetical:
   promise anything about.
 - **UUID, `Option` elements, `Float` in containers and collection kinds** behave as described in
   the footnotes of [Supported model features](#supported-model-features).
-- **`Byte`, `Short` and `Char` fields truncate out-of-range Int32 values on read** (`300` read into
-  a `Byte` gives `44`). `Int` and `Float` reject out-of-range values instead.
+- **`Byte`, `Short` and `Char` fields truncate out-of-range Int32 values on read** in 1.0.2
+  (`300` read into a `Byte` gives `44`). *Unreleased (1.1.0):* such a value is rejected with
+  `BsonInvalidOperationException` (`300 can not be converted into a Byte.`), as `Int` and `Float`
+  already reject out-of-range values. See [Troubleshooting](https://github.com/mbannour/MongoScala3Codec/blob/main/docs/TROUBLESHOOTING.md).
 - **A nested case class with the same simple name as the model that contains it** (for example
   `Item` holding an `Other.Item`) breaks decoding of the outer model (`Missing field: …`). Give the
   types different names.
@@ -1215,7 +1217,10 @@ case class Scalars(i: Int, l: Long, d: Double, f: Float, b: Boolean, by: Byte, s
 `Int`, `Short` and `Byte` all land on Int32; `Long` on Int64; `Float` widens to Double. Reading is
 slightly more forgiving than writing: a stored Int32 decodes into a `Long` field, and a stored
 Int64 decodes into an `Int` field **if the value fits** — if it does not, decoding fails rather
-than truncating.
+than truncating. `Byte`, `Short` and `Char` read from a stored Int32 are the exception in 1.0.2:
+an out-of-range value is silently wrapped (`300` → `44` for a `Byte`). *Unreleased (1.1.0):* it is
+rejected with `BsonInvalidOperationException` (`300 can not be converted into a Byte.`), in every
+position.
 
 `Double` keeps the awkward values: NaN, both infinities and negative zero all survive a round trip.
 
@@ -1702,8 +1707,35 @@ Use `java.math.BigDecimal` (Decimal128) instead of `scala.math.BigDecimal`; `sca
 case objects as sealed subtypes are not supported. See
 [README § Limitations](https://github.com/mbannour/MongoScala3Codec/blob/main/README.md#limitations).
 
-`Byte`, `Short` and `Char` fields truncate out-of-range stored Int32 values on read (`300` → `44`
-for a `Byte`) instead of failing. Do not store values that do not fit.
+`Byte`, `Short` and `Char` fields truncate out-of-range stored Int32 values on read in 1.0.2
+(`300` → `44` for a `Byte`) instead of failing. Do not store values that do not fit.
+
+### `300 can not be converted into a Byte.` (unreleased, 1.1.0)
+
+```
+BsonInvalidOperationException: 300 can not be converted into a Byte.
+```
+
+(or `… into a Short.`, `… into a Char.`). Since 1.1.0 a stored number outside the range of a
+`Byte` (−128…127), `Short` (−32768…32767) or `Char` (0…65535) field is rejected instead of being
+silently wrapped into a different value; the driver already rejected the same number stored as
+Int64, Double or Decimal128 with this message. This library never writes such values, so the
+document was written by another program, edited by hand, or written before the field was narrowed
+(for example from `Int` to `Byte`). The library does not migrate or repair it. Find the affected
+documents, then either widen the field type back or correct the data. For a `Byte` field `b`:
+
+```javascript
+db.coll.find({ $or: [ { b: { $lt: -128 } }, { b: { $gt: 127 } } ] })
+```
+
+Use −32768/32767 for a `Short` field and 0/65535 for a `Char` field. The query finds values stored
+directly, in an `Option`, or as elements of a top-level `List`, `Vector` or `Set` (MongoDB applies
+each comparison to every array element). It does **not** search nested collections
+(`List[List[Byte]]`) or `Map` values; check those in the application, by decoding each document
+and logging the failures.
+
+During a rolling upgrade, instances still running 1.0.x code return the wrapped value for the same
+document while upgraded instances fail on it.
 
 ---
 
@@ -1755,6 +1787,29 @@ use `RegistryBuilder`.
 
 # Changelog
 ## [Unreleased]
+
+> **Upgrading: do a clean recompilation.** As in 1.0.2, the change below is in the codec code that
+> the derivation macros generate into *your* classes; it applies only after a clean rebuild of every
+> module that derives codecs. Code compiled against 1.0.x keeps the old behavior on the new jar.
+
+### Behavior change
+- **Out-of-range numbers no longer decode into `Byte`, `Short` or `Char` fields** (F-05, ADR-002).
+  A stored Int32 outside −128…127 (`Byte`), −32768…32767 (`Short`) or 0…65535 (`Char`) used to be
+  silently wrapped into an unrelated value (`300` read into a `Byte` gave `44`). It is now rejected
+  with `BsonInvalidOperationException("300 can not be converted into a Byte.")`, in every position:
+  a direct field, `Option`, `List`, `Vector`, `Set`, a `Map` value and nested collections. This is
+  the message, and the outcome, the driver already gave for the same number stored as Int64, Double
+  or Decimal128, which are unchanged.
+  - Unchanged: encoding (byte for byte), every in-range value including the boundaries, `Char` from
+    a one-character string, and `null` decoding to the type's default.
+  - Documents written by this library are not affected: it can only write values that fit.
+    Documents holding an out-of-range value in such a field (written by another program, edited by
+    hand, or left by narrowing a field from `Int`) now fail to decode instead of yielding a wrong
+    value. Nothing is migrated or repaired. For a `Byte` field `b`, the query
+    `{ $or: [ { b: { $lt: -128 } }, { b: { $gt: 127 } } ] }` finds such values stored directly, in
+    an `Option` or in a top-level `List`/`Vector`/`Set` (use the `Short` or `Char` bounds as
+    needed); it does not search nested collections or `Map` values. Then widen the field type or
+    repair the data.
 
 ## [1.0.2] - 2026-12-07
 

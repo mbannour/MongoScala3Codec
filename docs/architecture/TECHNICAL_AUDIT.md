@@ -33,7 +33,7 @@ in the repository yet.
 | F-02 | `UUID` representation depends on position; `Option[UUID]`/`List[UUID]` fail on encode with the default registry | probe | High |
 | F-03 | `List[Option[T]]` and `Map[String, Option[T]]` fail on encode | probe | Medium |
 | F-04 | Map entries are decoded with the type of a sibling field that shares the key name — **fixed (TASK-003, uncommitted)** | probe | High |
-| F-05 | `Byte`/`Short`/`Char` silently truncate out-of-range Int32 on decode | probe | Medium |
+| F-05 | `Byte`/`Short`/`Char` silently truncate out-of-range Int32 on decode — **fixed for 1.1.0** (ADR-002, TASK-013) | probe | Medium |
 | F-06 | A nested type with the same simple name as the root breaks decoding | probe | Medium |
 | F-07 | `@BsonEnum(nameField)` has no effect on the codec path | probe | Medium |
 | F-08 | `MongoFieldMapper` ignores `@BsonId` and caches by simple name across packages | probe | Medium |
@@ -201,7 +201,10 @@ in the repository yet.
 
 ### F-05 — Narrow integer types silently truncate on decode (Medium)
 
-* **Decision record (TASK-005):** [ADR-002](decisions/ADR-002-numeric-overflow.md), PROPOSED, not approved.
+* **Status: fixed for 1.1.0 (TASK-013).** [ADR-002](decisions/ADR-002-numeric-overflow.md) option A
+  was approved on 2026-12-07: an out-of-range Int32 is rejected with `BsonInvalidOperationException`
+  (`"300 can not be converted into a Byte."`, the driver's form) in every position; nothing wraps.
+  Up to 1.0.2 the behavior below applies.
 
 * **Where:** `CaseClassCodecGenerator.scala:273-275` — `readInt32().toByte`, `.toShort`, `.toChar`.
 * **Probe:** `{"b": 300}` → `ByteField(44)`; `{"s": 70000}` → `ShortField(4464)`.

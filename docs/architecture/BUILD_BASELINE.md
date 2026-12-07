@@ -322,3 +322,15 @@ MiMa, `-Werror`, Scaladoc, scalafmt, examples, `QuickStartExample`, JMH compile 
 [RELEASE_READINESS_1.0.2.md § Coverage instrumentation](RELEASE_READINESS_1.0.2.md#coverage-instrumentation-regression-task-011)
 and [evidence/task-011](decisions/evidence/task-011/verification-summary.txt). Add the coverage
 command to the local baseline whenever macro implementation code changes.
+
+## TASK-013 verification (F-05 numeric range checks, for 1.1.0)
+
+2026-12-07, JDK 21.0.13 Temurin in an `eclipse-temurin:21` container. Baseline re-measured first on
+`main` (`bd63a3f`) with the CI coverage command: 962 passed / 49 pending, statement 84.87 %,
+branch 80.04 %. After ADR-002 option A (range checks in the generated `readByte`/`readShort`/
+`readChar`): the CI coverage command passes with no instrumentation skipped (1217 passed / 35
+pending, statement 84.87 %, branch 80.04 %); unit 1217 / 35 pending on Scala 3.3.9, 3.3.1, 3.8.0
+and driver 5.7.0; integration 143 / 1 pending on drivers 5.15.0 and 5.7.0; MiMa vs 1.0.0,
+`-Werror`, Scaladoc, scalafmt, examples, `QuickStartExample`, JMH compile and `llms-full.txt
+--check` pass. +255 tests (`NumericNarrowingSpec`); the 14 F-05 pending markers became assertions.
+Details: [evidence/task-013](decisions/evidence/task-013/verification-summary.txt).
