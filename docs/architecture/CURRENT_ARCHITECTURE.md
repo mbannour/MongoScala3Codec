@@ -13,7 +13,7 @@
 
 | Item | Value | Evidence |
 |---|---|---|
-| Build | sbt 1.12.15, single published module + 3 unpublished | `project/build.properties`, `build.sbt` |
+| Build | sbt 1.13.2, single published module + 3 unpublished | `project/build.properties`, `build.sbt` |
 | Published artifact | `io.github.mbannour:mongoscala3codec_3` | `build.sbt:81-82` (`name := "MongoScala3Codec"` → normalized module name) |
 | Compiler for the published artifact | Scala 3.3.9 (3.3 LTS), `-Xtarget:11` | `build.sbt:11`, `build.sbt:122-125` |
 | CI compiler matrix | 3.3.1, 3.3.9, 3.4.2, 3.6.3, 3.7.1, 3.7.4, 3.8.0 × JDK 11/17/19/21 (3.8.0 not on JDK 11) | `build.sbt:51-59`, `.github/workflows/test.yml` `test` job |
