@@ -28,7 +28,8 @@ This project and everyone participating in it is governed by a code of conduct. 
 
 ### Prerequisites
 
-- **JDK 17** or higher
+- **JDK 21** for local development (see [AGENTS.md](AGENTS.md#local-java-environment-jdk-21-only)).
+  The published artifact still targets JVM 11, and CI covers JDK 11, 17, 19 and 21
 - **sbt 1.10+**
 - **Scala 3.3.1+** (managed by sbt)
 - **MongoDB** (for integration tests - optional, uses Testcontainers)
@@ -74,8 +75,24 @@ sbt ++3.7.1 compile
 # Generate ScalaDoc
 sbt doc
 
-# Documentation is in target/scala-3.7.1/api/
+# Documentation is in target/scala-3.3.9/api/
 ```
+
+### Documentation for AI coding agents
+
+These files are for agents that *use* the library in other projects. Agents working on this
+repository follow [AGENTS.md](AGENTS.md).
+
+| File | Maintained how |
+|---|---|
+| [`llms.txt`](llms.txt) | by hand; links only to existing pages, absolute URLs on `main` |
+| [`llms-full.txt`](llms-full.txt) | **generated**: run `scripts/generate-llms-full.sh` after changing `README.md`, `docs/BSON_TYPE_MAPPING.md`, `docs/TROUBLESHOOTING.md`, `CHANGELOG.md` or `QuickStartExample.scala`; `scripts/generate-llms-full.sh --check` fails if it is stale |
+| [`skills/mongodb-scala3/`](skills/mongodb-scala3/SKILL.md) | by hand; must describe only released APIs, and mark *main*-only behavior as such |
+| [`context7.json`](context7.json) | by hand; follows https://context7.com/schema/context7.json |
+
+When a release changes documented behavior, update the skill's
+`references/compatibility-risks.md` and the version in `SKILL.md` metadata, `llms.txt` and the
+README badge, then regenerate `llms-full.txt`.
 
 ---
 

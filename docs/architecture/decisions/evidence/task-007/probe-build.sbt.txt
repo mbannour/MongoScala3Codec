@@ -1,0 +1,15 @@
+ThisBuild / scalaVersion := "3.3.9"
+val R = "<repo>"
+val S = "<harness>"
+val drv = "org.mongodb.scala" %% "mongo-scala-driver" % "5.15.0"
+// The library as published (Maven Central) vs. the working tree.
+lazy val libCurrent = project.in(file("libCurrent")).settings(
+  Compile / unmanagedSourceDirectories := Seq(file(s"$R/src/main/scala")),
+  libraryDependencies += "org.mongodb.scala" %% "mongo-scala-bson" % "5.15.0"
+)
+def onPublished(p: Project) = p.settings(libraryDependencies ++= Seq("io.github.mbannour" %% "mongoscala3codec" % "1.0.1", drv), fork := true)
+def onCurrent(p: Project) = p.dependsOn(libCurrent).settings(libraryDependencies += drv, fork := true)
+def srcs(dirs: String*) = Compile / unmanagedSourceDirectories := dirs.map(file).toSeq
+lazy val qs101  = onPublished(project.in(file("qs101"))).settings(srcs(s"$R/examples/src/main/scala"), Compile / unmanagedSources / excludeFilter := ("*.scala" -- "QuickStartExample.scala"))
+lazy val diag101 = onPublished(project.in(file("diag101"))).settings(srcs(s"$S/probe/src"))
+lazy val diagCur = onCurrent(project.in(file("diagCur"))).settings(srcs(s"$S/probe/src"))

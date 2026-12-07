@@ -47,9 +47,24 @@ unsupported field type is a runtime failure rather than a compile error.
 Two of these surprise people, so they are called out:
 
 - **`Char` is an Int32**, not a one-character string. `'x'` is stored as `120`.
-- **`UUID` is a String**, not Binary. Derivation writes the UUID itself rather than deferring to
-  the driver's `UuidCodec`, which would write Binary subtype 4. If you need the Binary form, supply
-  your own `Codec[UUID]` — but be aware that changes the stored shape of existing documents.
+- **A direct `UUID` field is a String**, not Binary. Derivation writes the UUID itself and never
+  asks the registry, so a `Codec[UUID]` in the registry, or a configured UUID representation,
+  does **not** change a direct field.
+- **A `UUID` inside `Option`, a collection or a `Map` value is written by the registry's UUID
+  codec.** With `MongoClient.DEFAULT_CODEC_REGISTRY` (no representation set) that encode fails:
+  `IllegalArgumentException: No codec found for type: java.util.UUID`, caused by
+  `CodecConfigurationException: The uuidRepresentation has not been specified, so the UUID cannot be
+  encoded`. With `CodecRegistries.withUuidRepresentation(registry, UuidRepresentation.STANDARD)` (or
+  `MongoClientSettings.builder().uuidRepresentation(STANDARD)`), it is Binary subtype 4; with
+  `JAVA_LEGACY`, Binary subtype 3. A custom `Codec[UUID]` placed in front of the base registry
+  writes these positions; added with `withCodec` it is shadowed by the driver's codec.
+- Reading accepts a canonical UUID string and Binary subtype 4 in every position; Binary subtype 3
+  only with a matching legacy representation.
+- **Queries:** `Filters.eq("id", uuid)` encodes the value with the registry's UUID codec (Binary, or
+  an exception without a representation), so it does not match a direct field stored as a string.
+  Use `Filters.eq("id", uuid.toString)`.
+- Unifying the representation across positions is a proposed decision (not implemented). Changing
+  the UUID codec of an existing collection changes what new writes store.
 
 ### Numeric types
 
@@ -86,8 +101,12 @@ RegistryBuilder.from(base).ignoreNone.register[User].build
 Decoding accepts **both**: a missing field and a stored `null` both become `None`. Changing this
 setting is therefore safe for readers and changes only new writes.
 
-> Configuration goes on the builder. A `given CodecConfig` in scope is **not** summoned by
-> `RegistryBuilder` — pass it explicitly with `withConfig(summon[CodecConfig])` if you keep one.
+> Configuration goes on the builder, or in a `given CodecConfig` in scope where
+> `RegistryBuilder.from` is called (taken as a `using` parameter since 1.0.0). Builder calls made
+> after `from` override the `given`.
+
+An `Option` field's constructor default is **not** applied on read: a missing field or `null`
+decodes to `None` even for `o: Option[Int] = Some(5)`. This records current behavior.
 
 ### Collections
 
@@ -107,6 +126,19 @@ Empty collections are empty arrays, not null or absent:
 
 `Set` is stored as an array, so element order is not meaningful on the way back.
 
+Only the kinds in the first row below round-trip. Every other collection kind compiles, and then fails at runtime:
+
+| Declared type | Encode | Decode |
+|---|---|---|
+| `List`, `Seq`, `collection.Seq`, `Iterable`, `Vector`, immutable `Set` | array | ok |
+| `IndexedSeq`, `ArraySeq`, `LazyList`, `Queue`, `ListSet`, `TreeSet`, `SortedSet`, `HashSet`, `ArrayBuffer`, `mutable.Set` | array | fails: `Error casting field …` |
+| `mutable.Map[String, V]`, `Array[T]` (`T` ≠ `Byte`), `java.util.List[T]` | fails | fails |
+| `List[Option[T]]`, `Map[String, Option[T]]` | fails: `No codec found for sealed trait: scala.Option` | — |
+
+A `Float` element is a BSON double on `main` (unreleased); in 1.0.1 a `Float` element fails on
+encode unless the registry holds a codec for the primitive `float` class. See the footnotes in
+[README § Supported model features](../README.md#supported-model-features).
+
 ### Maps
 
 `Map[String, V]` becomes an embedded document:
@@ -121,6 +153,10 @@ case class Maps(strings: Map[String, String], ints: Map[String, Int])
 
 **Non-`String` keys are a compile error**, naming the model and the requirement. There is no
 array-of-pairs fallback.
+
+`TreeMap`, `ListMap` and `SortedMap` encode but fail on decode; `mutable.Map` fails on encode.
+In 1.0.1, a map value whose key equals the name of another field of the model is decoded with that
+field's type; on `main` (unreleased) every value is decoded as `V`.
 
 ### Enums
 

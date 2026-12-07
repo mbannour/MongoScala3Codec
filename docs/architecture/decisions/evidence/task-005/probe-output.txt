@@ -1,0 +1,459 @@
+# TASK-005 behavior probe output
+# Working tree = 43aeb95 + uncommitted TASK-003/004 fixes; Scala 3.3.9 (repo default), mongo-scala-bson/driver 5.15.0;
+# JDK: java 21.0.11  (sbt -java-home Corretto 21.0.11). Lines are 'tag | case | result'; FAIL shows the exception cause chain.
+@@ env | java 21.0.11
+@@ D01 enc | bsonProviders | direct {"u": "123e4567-e89b-12d3-a456-426614174000"}
+@@ D01 enc | bsonProviders | Option FAIL IllegalArgumentException: No codec found for type: java.util.UUID <- CodecConfigurationException: The uuidRepresentation has not been specified, so the UUID cannot be encoded.
+@@ D01 enc | bsonProviders | List FAIL IllegalArgumentException: No codec found for type: java.util.UUID <- CodecConfigurationException: The uuidRepresentation has not been specified, so the UUID cannot be encoded.
+@@ D01 enc | bsonProviders | Vector FAIL IllegalArgumentException: No codec found for type: java.util.UUID <- CodecConfigurationException: The uuidRepresentation has not been specified, so the UUID cannot be encoded.
+@@ D01 enc | bsonProviders | Set FAIL IllegalArgumentException: No codec found for type: java.util.UUID <- CodecConfigurationException: The uuidRepresentation has not been specified, so the UUID cannot be encoded.
+@@ D01 enc | bsonProviders | Map FAIL IllegalArgumentException: No codec found for type: java.util.UUID <- CodecConfigurationException: The uuidRepresentation has not been specified, so the UUID cannot be encoded.
+@@ D01 enc | bsonProviders | Option[List] FAIL IllegalArgumentException: No codec found for sealed trait: scala.collection.immutable.List <- CodecConfigurationException: The uuidRepresentation has not been specified, so the UUID cannot be encoded.
+@@ D01 enc | bsonProviders | List[List] FAIL IllegalArgumentException: No codec found for sealed trait: scala.collection.immutable.List <- CodecConfigurationException: The uuidRepresentation has not been specified, so the UUID cannot be encoded.
+@@ D01 dec | bsonProviders | direct from string UDirect(123e4567-e89b-12d3-a456-426614174000)
+@@ D01 dec | bsonProviders | Option from string UOpt(Some(123e4567-e89b-12d3-a456-426614174000))
+@@ D01 dec | bsonProviders | List from string UList(List(123e4567-e89b-12d3-a456-426614174000))
+@@ D01 dec | bsonProviders | List[List] from string UListList(List(List(123e4567-e89b-12d3-a456-426614174000)))
+@@ D01 dec | bsonProviders | direct from binary4 UDirect(123e4567-e89b-12d3-a456-426614174000)
+@@ D01 dec | bsonProviders | Option from binary4 UOpt(Some(123e4567-e89b-12d3-a456-426614174000))
+@@ D01 dec | bsonProviders | List from binary4 UList(List(123e4567-e89b-12d3-a456-426614174000))
+@@ D01 dec | bsonProviders | List[List] from binary4 UListList(List(List(123e4567-e89b-12d3-a456-426614174000)))
+@@ D01 dec | bsonProviders | direct from binary3(java) FAIL BSONException: Unexpected UUID representation: UNSPECIFIED
+@@ D01 dec | bsonProviders | Option from binary3(java) FAIL BSONException: Unexpected UUID representation: UNSPECIFIED
+@@ D01 dec | bsonProviders | List from binary3(java) FAIL BSONException: Unexpected UUID representation: UNSPECIFIED
+@@ D01 dec | bsonProviders | List[List] from binary3(java) FAIL BSONException: Unexpected UUID representation: UNSPECIFIED
+@@ D01 dec | bsonProviders | List mixed [string, binary4] UList(List(123e4567-e89b-12d3-a456-426614174000, 123e4567-e89b-12d3-a456-426614174000))
+@@ D01 query | bsonProviders | Filters.eq(u, uuid) FAIL CodecConfigurationException: The uuidRepresentation has not been specified, so the UUID cannot be encoded.
+@@ D01 enc | DEFAULT_CODEC_REGISTRY | direct {"u": "123e4567-e89b-12d3-a456-426614174000"}
+@@ D01 enc | DEFAULT_CODEC_REGISTRY | Option FAIL IllegalArgumentException: No codec found for type: java.util.UUID <- CodecConfigurationException: The uuidRepresentation has not been specified, so the UUID cannot be encoded.
+@@ D01 enc | DEFAULT_CODEC_REGISTRY | List FAIL IllegalArgumentException: No codec found for type: java.util.UUID <- CodecConfigurationException: The uuidRepresentation has not been specified, so the UUID cannot be encoded.
+@@ D01 enc | DEFAULT_CODEC_REGISTRY | Vector FAIL IllegalArgumentException: No codec found for type: java.util.UUID <- CodecConfigurationException: The uuidRepresentation has not been specified, so the UUID cannot be encoded.
+@@ D01 enc | DEFAULT_CODEC_REGISTRY | Set FAIL IllegalArgumentException: No codec found for type: java.util.UUID <- CodecConfigurationException: The uuidRepresentation has not been specified, so the UUID cannot be encoded.
+@@ D01 enc | DEFAULT_CODEC_REGISTRY | Map FAIL IllegalArgumentException: No codec found for type: java.util.UUID <- CodecConfigurationException: The uuidRepresentation has not been specified, so the UUID cannot be encoded.
+@@ D01 enc | DEFAULT_CODEC_REGISTRY | Option[List] FAIL IllegalArgumentException: No codec found for sealed trait: scala.collection.immutable.List <- CodecConfigurationException: The uuidRepresentation has not been specified, so the UUID cannot be encoded.
+@@ D01 enc | DEFAULT_CODEC_REGISTRY | List[List] FAIL IllegalArgumentException: No codec found for sealed trait: scala.collection.immutable.List <- CodecConfigurationException: The uuidRepresentation has not been specified, so the UUID cannot be encoded.
+@@ D01 dec | DEFAULT_CODEC_REGISTRY | direct from string UDirect(123e4567-e89b-12d3-a456-426614174000)
+@@ D01 dec | DEFAULT_CODEC_REGISTRY | Option from string UOpt(Some(123e4567-e89b-12d3-a456-426614174000))
+@@ D01 dec | DEFAULT_CODEC_REGISTRY | List from string UList(List(123e4567-e89b-12d3-a456-426614174000))
+@@ D01 dec | DEFAULT_CODEC_REGISTRY | List[List] from string UListList(List(List(123e4567-e89b-12d3-a456-426614174000)))
+@@ D01 dec | DEFAULT_CODEC_REGISTRY | direct from binary4 UDirect(123e4567-e89b-12d3-a456-426614174000)
+@@ D01 dec | DEFAULT_CODEC_REGISTRY | Option from binary4 UOpt(Some(123e4567-e89b-12d3-a456-426614174000))
+@@ D01 dec | DEFAULT_CODEC_REGISTRY | List from binary4 UList(List(123e4567-e89b-12d3-a456-426614174000))
+@@ D01 dec | DEFAULT_CODEC_REGISTRY | List[List] from binary4 UListList(List(List(123e4567-e89b-12d3-a456-426614174000)))
+@@ D01 dec | DEFAULT_CODEC_REGISTRY | direct from binary3(java) FAIL BSONException: Unexpected UUID representation: UNSPECIFIED
+@@ D01 dec | DEFAULT_CODEC_REGISTRY | Option from binary3(java) FAIL BSONException: Unexpected UUID representation: UNSPECIFIED
+@@ D01 dec | DEFAULT_CODEC_REGISTRY | List from binary3(java) FAIL BSONException: Unexpected UUID representation: UNSPECIFIED
+@@ D01 dec | DEFAULT_CODEC_REGISTRY | List[List] from binary3(java) FAIL BSONException: Unexpected UUID representation: UNSPECIFIED
+@@ D01 dec | DEFAULT_CODEC_REGISTRY | List mixed [string, binary4] UList(List(123e4567-e89b-12d3-a456-426614174000, 123e4567-e89b-12d3-a456-426614174000))
+@@ D01 query | DEFAULT_CODEC_REGISTRY | Filters.eq(u, uuid) FAIL CodecConfigurationException: The uuidRepresentation has not been specified, so the UUID cannot be encoded.
+@@ D01 enc | UuidCodec(STANDARD) | direct {"u": "123e4567-e89b-12d3-a456-426614174000"}
+@@ D01 enc | UuidCodec(STANDARD) | Option {"u": {"$binary": {"base64": "Ej5FZ+ibEtOkVkJmFBdAAA==", "subType": "04"}}}
+@@ D01 enc | UuidCodec(STANDARD) | List {"u": [{"$binary": {"base64": "Ej5FZ+ibEtOkVkJmFBdAAA==", "subType": "04"}}]}
+@@ D01 enc | UuidCodec(STANDARD) | Vector {"u": [{"$binary": {"base64": "Ej5FZ+ibEtOkVkJmFBdAAA==", "subType": "04"}}]}
+@@ D01 enc | UuidCodec(STANDARD) | Set {"u": [{"$binary": {"base64": "Ej5FZ+ibEtOkVkJmFBdAAA==", "subType": "04"}}]}
+@@ D01 enc | UuidCodec(STANDARD) | Map {"u": {"k": {"$binary": {"base64": "Ej5FZ+ibEtOkVkJmFBdAAA==", "subType": "04"}}}}
+@@ D01 enc | UuidCodec(STANDARD) | Option[List] {"u": [{"$binary": {"base64": "Ej5FZ+ibEtOkVkJmFBdAAA==", "subType": "04"}}]}
+@@ D01 enc | UuidCodec(STANDARD) | List[List] {"u": [[{"$binary": {"base64": "Ej5FZ+ibEtOkVkJmFBdAAA==", "subType": "04"}}]]}
+@@ D01 dec | UuidCodec(STANDARD) | direct from string UDirect(123e4567-e89b-12d3-a456-426614174000)
+@@ D01 dec | UuidCodec(STANDARD) | Option from string UOpt(Some(123e4567-e89b-12d3-a456-426614174000))
+@@ D01 dec | UuidCodec(STANDARD) | List from string UList(List(123e4567-e89b-12d3-a456-426614174000))
+@@ D01 dec | UuidCodec(STANDARD) | List[List] from string UListList(List(List(123e4567-e89b-12d3-a456-426614174000)))
+@@ D01 dec | UuidCodec(STANDARD) | direct from binary4 UDirect(123e4567-e89b-12d3-a456-426614174000)
+@@ D01 dec | UuidCodec(STANDARD) | Option from binary4 UOpt(Some(123e4567-e89b-12d3-a456-426614174000))
+@@ D01 dec | UuidCodec(STANDARD) | List from binary4 UList(List(123e4567-e89b-12d3-a456-426614174000))
+@@ D01 dec | UuidCodec(STANDARD) | List[List] from binary4 UListList(List(List(123e4567-e89b-12d3-a456-426614174000)))
+@@ D01 dec | UuidCodec(STANDARD) | direct from binary3(java) FAIL BSONException: Can not decode a subtype 3 (UUID legacy) BSON binary when the decoder is configured to use the standard UUID r
+@@ D01 dec | UuidCodec(STANDARD) | Option from binary3(java) FAIL BSONException: Can not decode a subtype 3 (UUID legacy) BSON binary when the decoder is configured to use the standard UUID r
+@@ D01 dec | UuidCodec(STANDARD) | List from binary3(java) FAIL BSONException: Can not decode a subtype 3 (UUID legacy) BSON binary when the decoder is configured to use the standard UUID r
+@@ D01 dec | UuidCodec(STANDARD) | List[List] from binary3(java) FAIL BSONException: Can not decode a subtype 3 (UUID legacy) BSON binary when the decoder is configured to use the standard UUID r
+@@ D01 dec | UuidCodec(STANDARD) | List mixed [string, binary4] UList(List(123e4567-e89b-12d3-a456-426614174000, 123e4567-e89b-12d3-a456-426614174000))
+@@ D01 query | UuidCodec(STANDARD) | Filters.eq(u, uuid) {"u": {"$binary": {"base64": "Ej5FZ+ibEtOkVkJmFBdAAA==", "subType": "04"}}}
+@@ D01 enc | UuidCodec(JAVA_LEGACY) | direct {"u": "123e4567-e89b-12d3-a456-426614174000"}
+@@ D01 enc | UuidCodec(JAVA_LEGACY) | Option {"u": {"$binary": {"base64": "0xKb6GdFPhIAQBcUZkJWpA==", "subType": "03"}}}
+@@ D01 enc | UuidCodec(JAVA_LEGACY) | List {"u": [{"$binary": {"base64": "0xKb6GdFPhIAQBcUZkJWpA==", "subType": "03"}}]}
+@@ D01 enc | UuidCodec(JAVA_LEGACY) | Vector {"u": [{"$binary": {"base64": "0xKb6GdFPhIAQBcUZkJWpA==", "subType": "03"}}]}
+@@ D01 enc | UuidCodec(JAVA_LEGACY) | Set {"u": [{"$binary": {"base64": "0xKb6GdFPhIAQBcUZkJWpA==", "subType": "03"}}]}
+@@ D01 enc | UuidCodec(JAVA_LEGACY) | Map {"u": {"k": {"$binary": {"base64": "0xKb6GdFPhIAQBcUZkJWpA==", "subType": "03"}}}}
+@@ D01 enc | UuidCodec(JAVA_LEGACY) | Option[List] {"u": [{"$binary": {"base64": "0xKb6GdFPhIAQBcUZkJWpA==", "subType": "03"}}]}
+@@ D01 enc | UuidCodec(JAVA_LEGACY) | List[List] {"u": [[{"$binary": {"base64": "0xKb6GdFPhIAQBcUZkJWpA==", "subType": "03"}}]]}
+@@ D01 dec | UuidCodec(JAVA_LEGACY) | direct from string UDirect(123e4567-e89b-12d3-a456-426614174000)
+@@ D01 dec | UuidCodec(JAVA_LEGACY) | Option from string UOpt(Some(123e4567-e89b-12d3-a456-426614174000))
+@@ D01 dec | UuidCodec(JAVA_LEGACY) | List from string UList(List(123e4567-e89b-12d3-a456-426614174000))
+@@ D01 dec | UuidCodec(JAVA_LEGACY) | List[List] from string UListList(List(List(123e4567-e89b-12d3-a456-426614174000)))
+@@ D01 dec | UuidCodec(JAVA_LEGACY) | direct from binary4 UDirect(123e4567-e89b-12d3-a456-426614174000)
+@@ D01 dec | UuidCodec(JAVA_LEGACY) | Option from binary4 UOpt(Some(123e4567-e89b-12d3-a456-426614174000))
+@@ D01 dec | UuidCodec(JAVA_LEGACY) | List from binary4 UList(List(123e4567-e89b-12d3-a456-426614174000))
+@@ D01 dec | UuidCodec(JAVA_LEGACY) | List[List] from binary4 UListList(List(List(123e4567-e89b-12d3-a456-426614174000)))
+@@ D01 dec | UuidCodec(JAVA_LEGACY) | direct from binary3(java) UDirect(123e4567-e89b-12d3-a456-426614174000)
+@@ D01 dec | UuidCodec(JAVA_LEGACY) | Option from binary3(java) UOpt(Some(123e4567-e89b-12d3-a456-426614174000))
+@@ D01 dec | UuidCodec(JAVA_LEGACY) | List from binary3(java) UList(List(123e4567-e89b-12d3-a456-426614174000))
+@@ D01 dec | UuidCodec(JAVA_LEGACY) | List[List] from binary3(java) UListList(List(List(123e4567-e89b-12d3-a456-426614174000)))
+@@ D01 dec | UuidCodec(JAVA_LEGACY) | List mixed [string, binary4] UList(List(123e4567-e89b-12d3-a456-426614174000, 123e4567-e89b-12d3-a456-426614174000))
+@@ D01 query | UuidCodec(JAVA_LEGACY) | Filters.eq(u, uuid) {"u": {"$binary": {"base64": "0xKb6GdFPhIAQBcUZkJWpA==", "subType": "03"}}}
+@@ D01 enc | withUuidRepresentation(DEFAULT,STANDARD) as base | direct {"u": "123e4567-e89b-12d3-a456-426614174000"}
+@@ D01 enc | withUuidRepresentation(DEFAULT,STANDARD) as base | Option {"u": {"$binary": {"base64": "Ej5FZ+ibEtOkVkJmFBdAAA==", "subType": "04"}}}
+@@ D01 enc | withUuidRepresentation(DEFAULT,STANDARD) as base | List {"u": [{"$binary": {"base64": "Ej5FZ+ibEtOkVkJmFBdAAA==", "subType": "04"}}]}
+@@ D01 enc | withUuidRepresentation(DEFAULT,STANDARD) as base | Vector {"u": [{"$binary": {"base64": "Ej5FZ+ibEtOkVkJmFBdAAA==", "subType": "04"}}]}
+@@ D01 enc | withUuidRepresentation(DEFAULT,STANDARD) as base | Set {"u": [{"$binary": {"base64": "Ej5FZ+ibEtOkVkJmFBdAAA==", "subType": "04"}}]}
+@@ D01 enc | withUuidRepresentation(DEFAULT,STANDARD) as base | Map {"u": {"k": {"$binary": {"base64": "Ej5FZ+ibEtOkVkJmFBdAAA==", "subType": "04"}}}}
+@@ D01 enc | withUuidRepresentation(DEFAULT,STANDARD) as base | Option[List] {"u": [{"$binary": {"base64": "Ej5FZ+ibEtOkVkJmFBdAAA==", "subType": "04"}}]}
+@@ D01 enc | withUuidRepresentation(DEFAULT,STANDARD) as base | List[List] {"u": [[{"$binary": {"base64": "Ej5FZ+ibEtOkVkJmFBdAAA==", "subType": "04"}}]]}
+@@ D01 dec | withUuidRepresentation(DEFAULT,STANDARD) as base | direct from string UDirect(123e4567-e89b-12d3-a456-426614174000)
+@@ D01 dec | withUuidRepresentation(DEFAULT,STANDARD) as base | Option from string UOpt(Some(123e4567-e89b-12d3-a456-426614174000))
+@@ D01 dec | withUuidRepresentation(DEFAULT,STANDARD) as base | List from string UList(List(123e4567-e89b-12d3-a456-426614174000))
+@@ D01 dec | withUuidRepresentation(DEFAULT,STANDARD) as base | List[List] from string UListList(List(List(123e4567-e89b-12d3-a456-426614174000)))
+@@ D01 dec | withUuidRepresentation(DEFAULT,STANDARD) as base | direct from binary4 UDirect(123e4567-e89b-12d3-a456-426614174000)
+@@ D01 dec | withUuidRepresentation(DEFAULT,STANDARD) as base | Option from binary4 UOpt(Some(123e4567-e89b-12d3-a456-426614174000))
+@@ D01 dec | withUuidRepresentation(DEFAULT,STANDARD) as base | List from binary4 UList(List(123e4567-e89b-12d3-a456-426614174000))
+@@ D01 dec | withUuidRepresentation(DEFAULT,STANDARD) as base | List[List] from binary4 UListList(List(List(123e4567-e89b-12d3-a456-426614174000)))
+@@ D01 dec | withUuidRepresentation(DEFAULT,STANDARD) as base | direct from binary3(java) FAIL BSONException: Can not decode a subtype 3 (UUID legacy) BSON binary when the decoder is configured to use the standard UUID r
+@@ D01 dec | withUuidRepresentation(DEFAULT,STANDARD) as base | Option from binary3(java) FAIL BSONException: Can not decode a subtype 3 (UUID legacy) BSON binary when the decoder is configured to use the standard UUID r
+@@ D01 dec | withUuidRepresentation(DEFAULT,STANDARD) as base | List from binary3(java) FAIL BSONException: Can not decode a subtype 3 (UUID legacy) BSON binary when the decoder is configured to use the standard UUID r
+@@ D01 dec | withUuidRepresentation(DEFAULT,STANDARD) as base | List[List] from binary3(java) FAIL BSONException: Can not decode a subtype 3 (UUID legacy) BSON binary when the decoder is configured to use the standard UUID r
+@@ D01 dec | withUuidRepresentation(DEFAULT,STANDARD) as base | List mixed [string, binary4] UList(List(123e4567-e89b-12d3-a456-426614174000, 123e4567-e89b-12d3-a456-426614174000))
+@@ D01 query | withUuidRepresentation(DEFAULT,STANDARD) as base | Filters.eq(u, uuid) {"u": {"$binary": {"base64": "Ej5FZ+ibEtOkVkJmFBdAAA==", "subType": "04"}}}
+@@ D01 wrapped | withUuidRepresentation(built,STANDARD) | direct {"u": "123e4567-e89b-12d3-a456-426614174000"}
+@@ D01 wrapped | withUuidRepresentation(built,STANDARD) | Option {"u": {"$binary": {"base64": "Ej5FZ+ibEtOkVkJmFBdAAA==", "subType": "04"}}}
+@@ D01 wrapped | withUuidRepresentation(built,STANDARD) | Filters.eq {"u": {"$binary": {"base64": "Ej5FZ+ibEtOkVkJmFBdAAA==", "subType": "04"}}}
+@@ D01 wrapped | withUuidRepresentation(built,STANDARD) | Filters.eq(u, uuid.toString) {"u": "123e4567-e89b-12d3-a456-426614174000"}
+@@ D02 dec | Byte <- i32 127 | NByte(127)
+@@ D02 dec | Byte <- i32 128 | NByte(-128)
+@@ D02 dec | Byte <- i32 -129 | NByte(127)
+@@ D02 dec | Byte <- i32 300 | NByte(44)
+@@ D02 dec | Byte <- i32 65535 | NByte(-1)
+@@ D02 dec | Byte <- i32 65536 | NByte(0)
+@@ D02 dec | Byte <- i32 -1 | NByte(-1)
+@@ D02 dec | Byte <- i32 70000 | NByte(112)
+@@ D02 dec | Byte <- i64 5 | NByte(5)
+@@ D02 dec | Byte <- i64 300 | FAIL BsonInvalidOperationException: 300 can not be converted into a Byte.
+@@ D02 dec | Byte <- i64 2^40 | FAIL BsonInvalidOperationException: Could not convert `1099511627776` to a class java.lang.Integer without losing precision
+@@ D02 dec | Byte <- dbl 5.0 | NByte(5)
+@@ D02 dec | Byte <- dbl 5.5 | FAIL BsonInvalidOperationException: Could not convert `5.5` to a class java.lang.Integer without losing precision
+@@ D02 dec | Byte <- dbl 300.0 | FAIL BsonInvalidOperationException: 300 can not be converted into a Byte.
+@@ D02 dec | Byte <- dbl NaN | FAIL BsonInvalidOperationException: Could not convert `NaN` to a class java.lang.Integer without losing precision
+@@ D02 dec | Byte <- dbl Inf | FAIL BsonInvalidOperationException: Could not convert `Infinity` to a class java.lang.Integer without losing precision
+@@ D02 dec | Byte <- dbl 1e39 | FAIL BsonInvalidOperationException: Could not convert `1.0E39` to a class java.lang.Integer without losing precision
+@@ D02 dec | Byte <- dbl 2^60 | FAIL BsonInvalidOperationException: Could not convert `1.152921504606847E18` to a class java.lang.Integer without losing precision
+@@ D02 dec | Byte <- dec 5 | NByte(5)
+@@ D02 dec | Byte <- dec 5.5 | FAIL BsonInvalidOperationException: Could not convert `5.5` to a class java.lang.Integer without losing precision
+@@ D02 dec | Byte <- dec 300 | FAIL BsonInvalidOperationException: 300 can not be converted into a Byte.
+@@ D02 dec | Byte <- str "5" | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+@@ D02 dec | Byte <- str "x" | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+@@ D02 dec | Byte <- bool true | FAIL BsonInvalidOperationException: Invalid numeric type, found: BOOLEAN
+@@ D02 dec | Byte <- null | NByte(0)
+@@ D02 dec | Short <- i32 127 | NShort(127)
+@@ D02 dec | Short <- i32 128 | NShort(128)
+@@ D02 dec | Short <- i32 -129 | NShort(-129)
+@@ D02 dec | Short <- i32 300 | NShort(300)
+@@ D02 dec | Short <- i32 65535 | NShort(-1)
+@@ D02 dec | Short <- i32 65536 | NShort(0)
+@@ D02 dec | Short <- i32 -1 | NShort(-1)
+@@ D02 dec | Short <- i32 70000 | NShort(4464)
+@@ D02 dec | Short <- i64 5 | NShort(5)
+@@ D02 dec | Short <- i64 300 | NShort(300)
+@@ D02 dec | Short <- i64 2^40 | FAIL BsonInvalidOperationException: Could not convert `1099511627776` to a class java.lang.Integer without losing precision
+@@ D02 dec | Short <- dbl 5.0 | NShort(5)
+@@ D02 dec | Short <- dbl 5.5 | FAIL BsonInvalidOperationException: Could not convert `5.5` to a class java.lang.Integer without losing precision
+@@ D02 dec | Short <- dbl 300.0 | NShort(300)
+@@ D02 dec | Short <- dbl NaN | FAIL BsonInvalidOperationException: Could not convert `NaN` to a class java.lang.Integer without losing precision
+@@ D02 dec | Short <- dbl Inf | FAIL BsonInvalidOperationException: Could not convert `Infinity` to a class java.lang.Integer without losing precision
+@@ D02 dec | Short <- dbl 1e39 | FAIL BsonInvalidOperationException: Could not convert `1.0E39` to a class java.lang.Integer without losing precision
+@@ D02 dec | Short <- dbl 2^60 | FAIL BsonInvalidOperationException: Could not convert `1.152921504606847E18` to a class java.lang.Integer without losing precision
+@@ D02 dec | Short <- dec 5 | NShort(5)
+@@ D02 dec | Short <- dec 5.5 | FAIL BsonInvalidOperationException: Could not convert `5.5` to a class java.lang.Integer without losing precision
+@@ D02 dec | Short <- dec 300 | NShort(300)
+@@ D02 dec | Short <- str "5" | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+@@ D02 dec | Short <- str "x" | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+@@ D02 dec | Short <- bool true | FAIL BsonInvalidOperationException: Invalid numeric type, found: BOOLEAN
+@@ D02 dec | Short <- null | NShort(0)
+@@ D02 dec | Char <- i32 127 | NChar()
+@@ D02 dec | Char <- i32 128 | NChar()
+@@ D02 dec | Char <- i32 -129 | NChar(ｿ)
+@@ D02 dec | Char <- i32 300 | NChar(Ĭ)
+@@ D02 dec | Char <- i32 65535 | NChar(￿)
+@@ D02 dec | Char <- i32 65536 | NChar( )
+@@ D02 dec | Char <- i32 -1 | NChar(￿)
+@@ D02 dec | Char <- i32 70000 | NChar(ᅰ)
+@@ D02 dec | Char <- i64 5 | FAIL BsonInvalidOperationException: Invalid string type, found: INT64
+@@ D02 dec | Char <- i64 300 | FAIL BsonInvalidOperationException: Invalid string type, found: INT64
+@@ D02 dec | Char <- i64 2^40 | FAIL BsonInvalidOperationException: Invalid string type, found: INT64
+@@ D02 dec | Char <- dbl 5.0 | FAIL BsonInvalidOperationException: Invalid string type, found: DOUBLE
+@@ D02 dec | Char <- dbl 5.5 | FAIL BsonInvalidOperationException: Invalid string type, found: DOUBLE
+@@ D02 dec | Char <- dbl 300.0 | FAIL BsonInvalidOperationException: Invalid string type, found: DOUBLE
+@@ D02 dec | Char <- dbl NaN | FAIL BsonInvalidOperationException: Invalid string type, found: DOUBLE
+@@ D02 dec | Char <- dbl Inf | FAIL BsonInvalidOperationException: Invalid string type, found: DOUBLE
+@@ D02 dec | Char <- dbl 1e39 | FAIL BsonInvalidOperationException: Invalid string type, found: DOUBLE
+@@ D02 dec | Char <- dbl 2^60 | FAIL BsonInvalidOperationException: Invalid string type, found: DOUBLE
+@@ D02 dec | Char <- dec 5 | FAIL BsonInvalidOperationException: Invalid string type, found: DECIMAL128
+@@ D02 dec | Char <- dec 5.5 | FAIL BsonInvalidOperationException: Invalid string type, found: DECIMAL128
+@@ D02 dec | Char <- dec 300 | FAIL BsonInvalidOperationException: Invalid string type, found: DECIMAL128
+@@ D02 dec | Char <- str "5" | NChar(5)
+@@ D02 dec | Char <- str "x" | NChar(x)
+@@ D02 dec | Char <- bool true | FAIL BsonInvalidOperationException: Invalid string type, found: BOOLEAN
+@@ D02 dec | Char <- null | NChar( )
+@@ D02 dec | Int <- i32 127 | NInt(127)
+@@ D02 dec | Int <- i32 128 | NInt(128)
+@@ D02 dec | Int <- i32 -129 | NInt(-129)
+@@ D02 dec | Int <- i32 300 | NInt(300)
+@@ D02 dec | Int <- i32 65535 | NInt(65535)
+@@ D02 dec | Int <- i32 65536 | NInt(65536)
+@@ D02 dec | Int <- i32 -1 | NInt(-1)
+@@ D02 dec | Int <- i32 70000 | NInt(70000)
+@@ D02 dec | Int <- i64 5 | NInt(5)
+@@ D02 dec | Int <- i64 300 | NInt(300)
+@@ D02 dec | Int <- i64 2^40 | FAIL BsonInvalidOperationException: Could not convert `1099511627776` to a class java.lang.Integer without losing precision
+@@ D02 dec | Int <- dbl 5.0 | NInt(5)
+@@ D02 dec | Int <- dbl 5.5 | FAIL BsonInvalidOperationException: Could not convert `5.5` to a class java.lang.Integer without losing precision
+@@ D02 dec | Int <- dbl 300.0 | NInt(300)
+@@ D02 dec | Int <- dbl NaN | FAIL BsonInvalidOperationException: Could not convert `NaN` to a class java.lang.Integer without losing precision
+@@ D02 dec | Int <- dbl Inf | FAIL BsonInvalidOperationException: Could not convert `Infinity` to a class java.lang.Integer without losing precision
+@@ D02 dec | Int <- dbl 1e39 | FAIL BsonInvalidOperationException: Could not convert `1.0E39` to a class java.lang.Integer without losing precision
+@@ D02 dec | Int <- dbl 2^60 | FAIL BsonInvalidOperationException: Could not convert `1.152921504606847E18` to a class java.lang.Integer without losing precision
+@@ D02 dec | Int <- dec 5 | NInt(5)
+@@ D02 dec | Int <- dec 5.5 | FAIL BsonInvalidOperationException: Could not convert `5.5` to a class java.lang.Integer without losing precision
+@@ D02 dec | Int <- dec 300 | NInt(300)
+@@ D02 dec | Int <- str "5" | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+@@ D02 dec | Int <- str "x" | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+@@ D02 dec | Int <- bool true | FAIL BsonInvalidOperationException: Invalid numeric type, found: BOOLEAN
+@@ D02 dec | Int <- null | NInt(0)
+@@ D02 dec | Long <- i32 127 | NLong(127)
+@@ D02 dec | Long <- i32 128 | NLong(128)
+@@ D02 dec | Long <- i32 -129 | NLong(-129)
+@@ D02 dec | Long <- i32 300 | NLong(300)
+@@ D02 dec | Long <- i32 65535 | NLong(65535)
+@@ D02 dec | Long <- i32 65536 | NLong(65536)
+@@ D02 dec | Long <- i32 -1 | NLong(-1)
+@@ D02 dec | Long <- i32 70000 | NLong(70000)
+@@ D02 dec | Long <- i64 5 | NLong(5)
+@@ D02 dec | Long <- i64 300 | NLong(300)
+@@ D02 dec | Long <- i64 2^40 | NLong(1099511627776)
+@@ D02 dec | Long <- dbl 5.0 | NLong(5)
+@@ D02 dec | Long <- dbl 5.5 | FAIL BsonInvalidOperationException: Could not convert `5.5` to a class java.lang.Long without losing precision
+@@ D02 dec | Long <- dbl 300.0 | NLong(300)
+@@ D02 dec | Long <- dbl NaN | FAIL BsonInvalidOperationException: Could not convert `NaN` to a class java.lang.Long without losing precision
+@@ D02 dec | Long <- dbl Inf | FAIL BsonInvalidOperationException: Could not convert `Infinity` to a class java.lang.Long without losing precision
+@@ D02 dec | Long <- dbl 1e39 | FAIL BsonInvalidOperationException: Could not convert `1.0E39` to a class java.lang.Long without losing precision
+@@ D02 dec | Long <- dbl 2^60 | NLong(1152921504606846976)
+@@ D02 dec | Long <- dec 5 | NLong(5)
+@@ D02 dec | Long <- dec 5.5 | FAIL BsonInvalidOperationException: Could not convert `5.5` to a class java.lang.Long without losing precision
+@@ D02 dec | Long <- dec 300 | NLong(300)
+@@ D02 dec | Long <- str "5" | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+@@ D02 dec | Long <- str "x" | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+@@ D02 dec | Long <- bool true | FAIL BsonInvalidOperationException: Invalid numeric type, found: BOOLEAN
+@@ D02 dec | Long <- null | NLong(0)
+@@ D02 dec | Float <- i32 127 | NFloat(127.0)
+@@ D02 dec | Float <- i32 128 | NFloat(128.0)
+@@ D02 dec | Float <- i32 -129 | NFloat(-129.0)
+@@ D02 dec | Float <- i32 300 | NFloat(300.0)
+@@ D02 dec | Float <- i32 65535 | NFloat(65535.0)
+@@ D02 dec | Float <- i32 65536 | NFloat(65536.0)
+@@ D02 dec | Float <- i32 -1 | NFloat(-1.0)
+@@ D02 dec | Float <- i32 70000 | NFloat(70000.0)
+@@ D02 dec | Float <- i64 5 | NFloat(5.0)
+@@ D02 dec | Float <- i64 300 | NFloat(300.0)
+@@ D02 dec | Float <- i64 2^40 | NFloat(1.0995116E12)
+@@ D02 dec | Float <- dbl 5.0 | NFloat(5.0)
+@@ D02 dec | Float <- dbl 5.5 | NFloat(5.5)
+@@ D02 dec | Float <- dbl 300.0 | NFloat(300.0)
+@@ D02 dec | Float <- dbl NaN | NFloat(NaN)
+@@ D02 dec | Float <- dbl Inf | NFloat(Infinity)
+@@ D02 dec | Float <- dbl 1e39 | FAIL BsonInvalidOperationException: Double value 1.0E39 exceeds Float range (-3.4028235E38 to 3.4028235E38)
+@@ D02 dec | Float <- dbl 2^60 | NFloat(1.1529215E18)
+@@ D02 dec | Float <- dec 5 | NFloat(5.0)
+@@ D02 dec | Float <- dec 5.5 | NFloat(5.5)
+@@ D02 dec | Float <- dec 300 | NFloat(300.0)
+@@ D02 dec | Float <- str "5" | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+@@ D02 dec | Float <- str "x" | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+@@ D02 dec | Float <- bool true | FAIL BsonInvalidOperationException: Invalid numeric type, found: BOOLEAN
+@@ D02 dec | Float <- null | NFloat(0.0)
+@@ D02 dec | Double <- i32 127 | NDouble(127.0)
+@@ D02 dec | Double <- i32 128 | NDouble(128.0)
+@@ D02 dec | Double <- i32 -129 | NDouble(-129.0)
+@@ D02 dec | Double <- i32 300 | NDouble(300.0)
+@@ D02 dec | Double <- i32 65535 | NDouble(65535.0)
+@@ D02 dec | Double <- i32 65536 | NDouble(65536.0)
+@@ D02 dec | Double <- i32 -1 | NDouble(-1.0)
+@@ D02 dec | Double <- i32 70000 | NDouble(70000.0)
+@@ D02 dec | Double <- i64 5 | NDouble(5.0)
+@@ D02 dec | Double <- i64 300 | NDouble(300.0)
+@@ D02 dec | Double <- i64 2^40 | NDouble(1.099511627776E12)
+@@ D02 dec | Double <- dbl 5.0 | NDouble(5.0)
+@@ D02 dec | Double <- dbl 5.5 | NDouble(5.5)
+@@ D02 dec | Double <- dbl 300.0 | NDouble(300.0)
+@@ D02 dec | Double <- dbl NaN | NDouble(NaN)
+@@ D02 dec | Double <- dbl Inf | NDouble(Infinity)
+@@ D02 dec | Double <- dbl 1e39 | NDouble(1.0E39)
+@@ D02 dec | Double <- dbl 2^60 | NDouble(1.152921504606847E18)
+@@ D02 dec | Double <- dec 5 | NDouble(5.0)
+@@ D02 dec | Double <- dec 5.5 | NDouble(5.5)
+@@ D02 dec | Double <- dec 300 | NDouble(300.0)
+@@ D02 dec | Double <- str "5" | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+@@ D02 dec | Double <- str "x" | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+@@ D02 dec | Double <- bool true | FAIL BsonInvalidOperationException: Invalid numeric type, found: BOOLEAN
+@@ D02 dec | Double <- null | NDouble(0.0)
+@@ D02 decList | List[Byte] <- [i32 127] | NByteL(List(127))
+@@ D02 decList | List[Int] <- [i32 127] | NIntL(List(127))
+@@ D02 decList | List[Byte] <- [i32 128] | NByteL(List(-128))
+@@ D02 decList | List[Int] <- [i32 128] | NIntL(List(128))
+@@ D02 decList | List[Byte] <- [i32 -129] | NByteL(List(127))
+@@ D02 decList | List[Int] <- [i32 -129] | NIntL(List(-129))
+@@ D02 decList | List[Byte] <- [i32 300] | NByteL(List(44))
+@@ D02 decList | List[Int] <- [i32 300] | NIntL(List(300))
+@@ D02 decList | List[Byte] <- [i32 65535] | NByteL(List(-1))
+@@ D02 decList | List[Int] <- [i32 65535] | NIntL(List(65535))
+@@ D02 decList | List[Byte] <- [i32 65536] | NByteL(List(0))
+@@ D02 decList | List[Int] <- [i32 65536] | NIntL(List(65536))
+@@ D02 decList | List[Byte] <- [i32 -1] | NByteL(List(-1))
+@@ D02 decList | List[Int] <- [i32 -1] | NIntL(List(-1))
+@@ D02 decList | List[Byte] <- [i32 70000] | NByteL(List(112))
+@@ D02 decList | List[Int] <- [i32 70000] | NIntL(List(70000))
+@@ D02 decList | List[Byte] <- [i64 5] | NByteL(List(5))
+@@ D02 decList | List[Int] <- [i64 5] | NIntL(List(5))
+@@ D02 decList | List[Byte] <- [i64 300] | FAIL BsonInvalidOperationException: 300 can not be converted into a Byte.
+@@ D02 decList | List[Int] <- [i64 300] | NIntL(List(300))
+@@ D02 decList | List[Byte] <- [i64 2^40] | FAIL BsonInvalidOperationException: Could not convert `1099511627776` to a class java.lang.Integer without losing precision
+@@ D02 decList | List[Int] <- [i64 2^40] | FAIL BsonInvalidOperationException: Could not convert `1099511627776` to a class java.lang.Integer without losing precision
+@@ D02 decList | List[Byte] <- [dbl 5.0] | NByteL(List(5))
+@@ D02 decList | List[Int] <- [dbl 5.0] | NIntL(List(5))
+@@ D02 char | direct encode 'x' | {"v": 120}
+@@ D02 char | Option[Char] encode | {"v": 120}
+@@ D02 char | List[Char] encode | {"v": [120]}
+@@ D02 char | List[List[Char]] encode | {"v": [["x"]]}
+@@ D02 char | List[List[Char]] round trip | NCharLL(List(List(x)))
+@@ D02 char | direct Char <- str "x" | NChar(x)
+@@ D02 char | List[List[Char]] <- [[120]] | NCharLL(List(List(x)))
+@@ D03 | List[Option[Int]] encode Some only | FAIL IllegalArgumentException: No codec found for sealed trait: scala.Option <- CodecConfigurationException: Can't find a codec for CodecCacheKey{clazz=class scala.Option, types=null}.
+@@ D03 | List[Option[Int]] decode [1,null] | FAIL ClassCastException: class java.lang.Integer cannot be cast to class scala.Option (java.lang.Integer is in module java.base of load
+@@ D03 | Vector[Option[Int]] decode [1,null] | FAIL ClassCastException: class java.lang.Integer cannot be cast to class scala.Option (java.lang.Integer is in module java.base of load
+@@ D03 | Set[Option[Int]] decode [1,null] | FAIL ClassCastException: class java.lang.Integer cannot be cast to class scala.Option (java.lang.Integer is in module java.base of load
+@@ D03 | Map[String,Option[Int]] decode {a:1,b:null} | FAIL ClassCastException: class java.lang.Integer cannot be cast to class scala.Option (java.lang.Integer is in module java.base of load
+@@ D03 | Map[String,Option[Int]] decode {} | OM(Map())
+@@ D03 | List[Option[Leaf]] decode [{x:1},null] | FAIL ClassCastException: class t5.M$Leaf cannot be cast to class scala.Option (t5.M$Leaf and scala.Option are in unnamed module of load
+@@ D03 | List[Option[Leaf]] encode | FAIL IllegalArgumentException: No codec found for sealed trait: scala.Option <- CodecConfigurationException: Can't find a codec for CodecCacheKey{clazz=class scala.Option, types=null}.
+@@ D03 | Option[Option[Int]] encode Some(Some(1)) | FAIL IllegalArgumentException: No codec found for sealed trait: scala.Option <- CodecConfigurationException: Can't find a codec for CodecCacheKey{clazz=class scala.Option, types=null}.
+@@ D03 | Option[Option[Int]] encode Some(None) | FAIL IllegalArgumentException: No codec found for sealed trait: scala.Option <- CodecConfigurationException: Can't find a codec for CodecCacheKey{clazz=class scala.Option, types=null}.
+@@ D03 | Option[Option[Int]] encode None | {"v": null}
+@@ D03 | Option[Option[Int]] decode {v:1} | FAIL ClassCastException: class java.lang.Integer cannot be cast to class scala.Option (java.lang.Integer is in module java.base of load
+@@ D03 | Option[Option[Int]] decode {v:null} | OO(None)
+@@ D03 | Option[String] encode Some(null) | FAIL IllegalArgumentException: value can not be null
+@@ D03 | ignoreNone List[Option[Int]] encode List(None) | FAIL IllegalArgumentException: No codec found for sealed trait: scala.Option <- CodecConfigurationException: Can't find a codec for CodecCacheKey{clazz=class scala.Option, types=null}.
+@@ D05 | Encode(default) | OptDefSome <- {} | OptDefSome(None)
+@@ D05 | Encode(default) | OptDefNone <- {} | OptDefNone(None)
+@@ D05 | Encode(default) | OptNoDef <- {} | OptNoDef(None)
+@@ D05 | Encode(default) | OptDefSome <- {o:null} | OptDefSome(None)
+@@ D05 | Encode(default) | OptDefNone <- {o:null} | OptDefNone(None)
+@@ D05 | Encode(default) | OptNoDef <- {o:null} | OptNoDef(None)
+@@ D05 | Encode(default) | OptDefSome <- {o:7} | OptDefSome(Some(7))
+@@ D05 | Encode(default) | OptDefNone <- {o:7} | OptDefNone(Some(7))
+@@ D05 | Encode(default) | OptNoDef <- {o:7} | OptNoDef(Some(7))
+@@ D05 | Encode(default) | OptDefSome <- {o:"x"} | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+@@ D05 | Encode(default) | OptDefNone <- {o:"x"} | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+@@ D05 | Encode(default) | OptNoDef <- {o:"x"} | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+@@ D05 | Encode(default) | OptDefSome(None) encode | {"o": null}
+@@ D05 | Encode(default) | OptDefSome(None) round trip | OptDefSome(None)
+@@ D05 | Encode(default) | PlainDef <- {} | PlainDef(5)
+@@ D05 | Encode(default) | PlainNoDef <- {} | FAIL RuntimeException: Missing field: n
+@@ D05 | Encode(default) | PlainDef <- {n:null} | PlainDef(0)
+@@ D05 | Encode(default) | PlainNoDef <- {n:null} | PlainNoDef(0)
+@@ D05 | Encode(default) | PlainDef <- {n:"x"} | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+@@ D05 | Encode(default) | PlainNoDef <- {n:"x"} | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+@@ D05 | Encode(default) | StrDef <- {s:null} | null
+@@ D05 | Encode(default) | OuterDef <- {inner:{}} | OuterDef(InnerDef(None))
+@@ D05 | Ignore | OptDefSome <- {} | OptDefSome(None)
+@@ D05 | Ignore | OptDefNone <- {} | OptDefNone(None)
+@@ D05 | Ignore | OptNoDef <- {} | OptNoDef(None)
+@@ D05 | Ignore | OptDefSome <- {o:null} | OptDefSome(None)
+@@ D05 | Ignore | OptDefNone <- {o:null} | OptDefNone(None)
+@@ D05 | Ignore | OptNoDef <- {o:null} | OptNoDef(None)
+@@ D05 | Ignore | OptDefSome <- {o:7} | OptDefSome(Some(7))
+@@ D05 | Ignore | OptDefNone <- {o:7} | OptDefNone(Some(7))
+@@ D05 | Ignore | OptNoDef <- {o:7} | OptNoDef(Some(7))
+@@ D05 | Ignore | OptDefSome <- {o:"x"} | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+@@ D05 | Ignore | OptDefNone <- {o:"x"} | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+@@ D05 | Ignore | OptNoDef <- {o:"x"} | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+@@ D05 | Ignore | OptDefSome(None) encode | {}
+@@ D05 | Ignore | OptDefSome(None) round trip | OptDefSome(None)
+@@ D05 | Ignore | PlainDef <- {} | PlainDef(5)
+@@ D05 | Ignore | PlainNoDef <- {} | FAIL RuntimeException: Missing field: n
+@@ D05 | Ignore | PlainDef <- {n:null} | PlainDef(0)
+@@ D05 | Ignore | PlainNoDef <- {n:null} | PlainNoDef(0)
+@@ D05 | Ignore | PlainDef <- {n:"x"} | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+@@ D05 | Ignore | PlainNoDef <- {n:"x"} | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+@@ D05 | Ignore | StrDef <- {s:null} | null
+@@ D05 | Ignore | OuterDef <- {inner:{}} | OuterDef(InnerDef(None))
+@@ D06 | forStringEnum | Ann(Hi) encode | {"level": "Hi"}
+@@ D06 | forStringEnum | NoAnn(Hi) encode | {"level": "Hi"}
+@@ D06 | forStringEnum | Ann <- "H" | FAIL RuntimeException: No enum value found for: H <- IllegalArgumentException: enum t5.M$.Level has no case with name: H
+@@ D06 | forStringEnum | Ann <- "Hi" | Ann(Hi)
+@@ D06 | forOrdinalEnum | Ann(Hi) encode | {"level": 1}
+@@ D06 | forOrdinalEnum | Ann <- 1 | Ann(Hi)
+@@ D06 | documented custom provider | Ann(Hi) encode | {"level": "H"}
+@@ D06 | documented custom provider | Ann <- "H" | Ann(Hi)
+@@ D06 | no enum provider | build | built
+@@ D06 | no enum provider | Ann(Hi) encode | FAIL IllegalArgumentException: No codec found for sealed trait: t5.M$Level <- CodecConfigurationException: Can't find a codec for CodecCacheKey{clazz=class t5.M$Level, types=null}.
+@@ D06 | no enum provider | Ann <- "H" | FAIL CodecConfigurationException: Can't find a codec for CodecCacheKey{clazz=class t5.M$Level, types=null}.
+@@ D07 | flat (String, Int, Option[Int], List[String], Map, UUID) encode | {"name": "a", "n": 1, "o": 2, "l": ["x"], "m": {"k": 3}, "u": "123e4567-e89b-12d3-a456-426614174000"}
+@@ D07 | flat round trip | DFlat(a,1,Some(2),List(x),Map(k -> 3),123e4567-e89b-12d3-a456-426614174000)
+@@ D07 | ObjectId encode | FAIL IllegalArgumentException: No codec found for type: org.bson.types.ObjectId <- CodecConfigurationException: Can't find a codec for CodecCacheKey{clazz=class org.bson.types.ObjectId, types=null}.
+@@ D07 | ObjectId decode | FAIL CodecConfigurationException: Can't find a codec for CodecCacheKey{clazz=class org.bson.types.ObjectId, types=null}.
+@@ D07 | nested encode | FAIL IllegalArgumentException: No codec found for type: t5.M$DInner <- CodecConfigurationException: Can't find a codec for CodecCacheKey{clazz=class t5.M$DInner, types=null}.
+@@ D07 | nested decode | FAIL CodecConfigurationException: Can't find a codec for CodecCacheKey{clazz=class t5.M$DInner, types=null}.
+@@ D07 | Instant encode | FAIL IllegalArgumentException: No codec found for type: java.time.Instant <- CodecConfigurationException: Can't find a codec for CodecCacheKey{clazz=class java.time.Instant, types=null}.
+@@ D07 | enum encode | FAIL IllegalArgumentException: No codec found for sealed trait: t5.M$Level <- CodecConfigurationException: Can't find a codec for CodecCacheKey{clazz=class t5.M$Level, types=null}.
+@@ D07 | same models via RegistryBuilder: ObjectId | {"_id": {"$oid": "507f1f77bcf86cd799439011"}}
+@@ D07 | same models via RegistryBuilder: nested | {"inner": {"x": 1}}
+@@ D03b | List[Option[Int]] <- [1,null] raw | List(1:Integer, null)
+@@ D03b | Map[String,Option[Int]] <- {a:1,b:null} raw | Map(a -> 1:Integer, b -> null)
+@@ D03b | List[Option[Int]] <- [1] then .head.isDefined | FAIL ClassCastException: class java.lang.Integer cannot be cast to class scala.Option (java.lang.Integer is in module java.base of load
+@@ D03b | Char <- "xy" | FAIL BsonInvalidOperationException: Attempting to decode the string 'xy' to a character, but its length is not equal to one
+@@ D03b | Char <- "" | FAIL BsonInvalidOperationException: Attempting to decode the string '' to a character, but its length is not equal to one
+@@ D04 | List | encode {"v": [1]}
+@@ D04 | List | decode KList(List(3, 1, 2)) [scala.collection.immutable.$colon$colon]
+@@ D04 | Seq | encode {"v": [1]}
+@@ D04 | Seq | decode KSeq(List(3, 1, 2)) [scala.collection.immutable.$colon$colon]
+@@ D04 | Vector | encode {"v": [1]}
+@@ D04 | Vector | decode KVector(Vector(3, 1, 2)) [scala.collection.immutable.Vector1]
+@@ D04 | Set | encode {"v": [1]}
+@@ D04 | Set | decode KSet(Set(3, 1, 2)) [scala.collection.immutable.Set$Set3]
+@@ D04 | IndexedSeq | encode {"v": [1]}
+@@ D04 | IndexedSeq | decode FAIL RuntimeException: Error casting field v. Expected: scala.collection.immutable.IndexedSeq[scala.Int], Actual: scala.collection.immutable.$colon$colon
+@@ D04 | Iterable | encode {"v": [1]}
+@@ D04 | Iterable | decode KIterable(List(3, 1, 2)) [scala.collection.immutable.$colon$colon]
+@@ D04 | ArraySeq | encode {"v": [1]}
+@@ D04 | ArraySeq | decode FAIL RuntimeException: Error casting field v. Expected: scala.collection.immutable.ArraySeq[scala.Int], Actual: scala.collection.immutable.$colon$colon
+@@ D04 | ListSet | encode {"v": [1]}
+@@ D04 | ListSet | decode FAIL RuntimeException: Error casting field v. Expected: scala.collection.immutable.ListSet[scala.Int], Actual: scala.collection.immutable.Set$Set3
+@@ D04 | TreeSet | encode {"v": [1]}
+@@ D04 | TreeSet | decode FAIL RuntimeException: Error casting field v. Expected: scala.collection.immutable.TreeSet[scala.Int], Actual: scala.collection.immutable.Set$Set3
+@@ D04 | SortedSet | encode {"v": [1]}
+@@ D04 | SortedSet | decode FAIL RuntimeException: Error casting field v. Expected: scala.collection.immutable.SortedSet[scala.Int], Actual: scala.collection.immutable.Set$Set3
+@@ D04 | HashSet | encode {"v": [1]}
+@@ D04 | HashSet | decode FAIL RuntimeException: Error casting field v. Expected: scala.collection.immutable.HashSet[scala.Int], Actual: scala.collection.immutable.Set$Set3
+@@ D04 | LazyList | encode {"v": [1]}
+@@ D04 | LazyList | decode FAIL RuntimeException: Error casting field v. Expected: scala.collection.immutable.LazyList[scala.Int], Actual: scala.collection.immutable.$colon$colon
+@@ D04 | Queue | encode {"v": [1]}
+@@ D04 | Queue | decode FAIL RuntimeException: Error casting field v. Expected: scala.collection.immutable.Queue[scala.Int], Actual: scala.collection.immutable.$colon$colon
+@@ D04 | ArrayBuffer | encode {"v": [1]}
+@@ D04 | ArrayBuffer | decode FAIL RuntimeException: Error casting field v. Expected: scala.collection.mutable.ArrayBuffer[scala.Int], Actual: scala.collection.immutable.$colon$colon
+@@ D04 | mutable.Set | encode {"v": [1]}
+@@ D04 | mutable.Set | decode FAIL RuntimeException: Error casting field v. Expected: scala.collection.mutable.Set[scala.Int], Actual: scala.collection.immutable.$colon$colon
+@@ D04 | mutable.Map | encode FAIL IllegalArgumentException: No codec found for type: scala.Tuple2
+@@ D04 | mutable.Map | decode FAIL BsonInvalidOperationException: readString can only be called when CurrentBSONType is STRING, not when CurrentBSONType is INT32.
+@@ D04 | TreeMap | encode {"v": {"a": 1}}
+@@ D04 | TreeMap | decode FAIL RuntimeException: Error casting field v. Expected: scala.collection.immutable.TreeMap[scala.Predef.String, scala.Int], Actual: scala.collection.immutable.Map$
+@@ D04 | ListMap | encode {"v": {"a": 1}}
+@@ D04 | ListMap | decode FAIL RuntimeException: Error casting field v. Expected: scala.collection.immutable.ListMap[scala.Predef.String, scala.Int], Actual: scala.collection.immutable.Map$
+@@ D04 | SortedMap | encode {"v": {"a": 1}}
+@@ D04 | SortedMap | decode FAIL RuntimeException: Error casting field v. Expected: scala.collection.immutable.SortedMap[scala.Predef.String, scala.Int], Actual: scala.collection.immutable.Ma
+@@ D04 | Array[Int] | encode FAIL IllegalArgumentException: No codec found for type: [I
+@@ D04 | Array[Int] | decode FAIL RuntimeException: Error casting field v. Expected: scala.Array[scala.Int], Actual: scala.collection.immutable.$colon$colon
+@@ D04 | java.util.List | encode FAIL IllegalArgumentException: No codec found for type: java.util.ImmutableCollections$List12
+@@ D04 | java.util.List | decode FAIL RuntimeException: Error casting field v. Expected: java.util.List[scala.Int], Actual: scala.collection.immutable.$colon$colon
+@@ D04 | collection.Seq | encode {"v": [1]}
+@@ D04 | collection.Seq | decode KCollSeq(List(3, 1, 2)) [scala.collection.immutable.$colon$colon]
+@@ D04 | Map | encode {"v": {"a": 1}}
+@@ D04 | Map | decode KMap(Map(a -> 1, b -> 2)) [scala.collection.immutable.Map$Map2]
+# Compile-time observation (not in the run output): registering `GenDef[Int]` (final case class GenDef[A](o: Option[A] = None, n: Int = 3))
+# fails derivation with "Expected a ValDef for field A" (CaseClassFieldMapper.createClassFieldTypeArgsMap). Generic models are
+# documented as unsupported (README "Known limitations"), so GenDef was removed from the run; the diagnostic is not in the
+# "Suggestions" format (AGENTS.md rule 4). Recorded, not investigated further.

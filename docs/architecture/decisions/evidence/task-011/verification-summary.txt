@@ -1,0 +1,45 @@
+openjdk version "21.0.13.1" 2026-11-17 LTS (eclipse-temurin:21 container; the host has no JDK 21)
+# TASK-011 full verification, tree = HEAD 04c7d4c + the CaseClassBsonWriter extraction. Paths shown as <repo>.
+### 00-coverage: env CI=true sbt -batch clean coverage test coverageReport
+exit=0
+  [info] Tests: succeeded 962, failed 0, canceled 0, ignored 0, pending 49
+  [info] All tests passed.
+  [info] Statement coverage.: 84.87%
+  [info] Branch coverage....: 80.04%
+### 01-build-test-mima-doc-examples-jmh-fmt: sbt -batch clean compile Test/compile test mimaReportBinaryIssues doc examples/compile "examples/runMain io.github.mbannour.examples.QuickStartExample" benchmarks/Jmh/compile scalafmtCheckAll scalafmtSbtCheck
+exit=0
+  [info] Tests: succeeded 962, failed 0, canceled 0, ignored 0, pending 49
+  [info] All tests passed.
+  [info] Main Scala API documentation successful.
+  [info] QuickStartExample: all BSON assertions passed
+  (mimaReportBinaryIssues vs io.github.mbannour:mongoscala3codec:1.0.0: no issues; scalafmt: 25 main, 72 test, 5 sbt files formatted)
+### 02-fatal-warnings: env CI=true sbt -batch clean compile Test/compile
+exit=0
+  (main sources under -Werror: no warnings; test sources keep the two pre-existing warnings B-02 and the unused codecFor)
+### 03-integration-default: sbt -batch integrationTests/test   (driver 5.15.0, mongo:6.0.19 via Testcontainers)
+exit=0
+  [info] Tests: succeeded 143, failed 0, canceled 0, ignored 0, pending 1
+  [info] All tests passed.
+  [info] Tests: succeeded 143, failed 0, canceled 0, ignored 0, pending 1
+  [info] All tests passed.
+  [info] Passed: Total 143, Failed 0, Errors 0, Passed 143, Pending 1
+### 04-scala-3.3.1: sbt -batch ++3.3.1 test
+exit=0
+  [info] Tests: succeeded 962, failed 0, canceled 0, ignored 0, pending 49
+  [info] All tests passed.
+### 05-scala-3.8.0: sbt -batch ++3.8.0 test
+exit=0
+  [info] Tests: succeeded 962, failed 0, canceled 0, ignored 0, pending 49
+  [info] All tests passed.
+### 06-driver-5.7.0: sbt -batch -Dmongodb.version=5.7.0 clean test integrationTests/test   (resolves mongo-scala-bson 5.7.0)
+exit=0
+  [info] Tests: succeeded 962, failed 0, canceled 0, ignored 0, pending 49
+  [info] All tests passed.
+  [info] Tests: succeeded 143, failed 0, canceled 0, ignored 0, pending 1
+  [info] All tests passed.
+  [info] Tests: succeeded 143, failed 0, canceled 0, ignored 0, pending 1
+  [info] All tests passed.
+  [info] Passed: Total 143, Failed 0, Errors 0, Passed 143, Pending 1
+### 07-llms-check: scripts/generate-llms-full.sh --check
+exit=0
+  llms-full.txt is up to date

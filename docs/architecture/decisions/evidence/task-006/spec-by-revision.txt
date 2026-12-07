@@ -1,0 +1,23 @@
+# FloatCustomCodecCompatibilitySpec (19 tests) compiled against each library tree; JDK 21.0.11, Scala 3.3.9, bson 5.15.0
+
+## tV101
+Tests: succeeded 15, failed 4, canceled 0, ignored 0, pending 0
+- should write a BSON double in every single-level position (TASK-004 fix retained) *** FAILED ***
+- should look the primitive float class up at most once per codec, not once per element *** FAILED ***
+- should not change single-level positions, which never consulted it (TASK-004 fix retained) *** FAILED ***
+- should decode the value as the map's value type, not the sibling's (F-04) *** FAILED ***
+*** 4 TESTS FAILED ***
+
+## tTask004
+Tests: succeeded 12, failed 7, canceled 0, ignored 0, pending 0
+- should write Option, List, Vector, Set and Map values (v1.0.1 behavior restored) *** FAILED ***
+- should apply inside a nested case class exactly as at the top level (v1.0.1 behavior restored) *** FAILED ***
+- should round-trip when both the primitive and the boxed codec are registered (v1.0.1 behavior restored) *** FAILED ***
+- should each keep their own positions (v1.0.1 behavior restored) *** FAILED ***
+- should fail the encode with its own exception (v1.0.1 behavior restored) *** FAILED ***
+- should surface a CodecConfigurationException as v1.0.1 did, wrapped with the class name (v1.0.1 behavior restored) *** FAILED ***
+- should write the key's value through the float codec (v1.0.1 behavior restored) *** FAILED ***
+*** 7 TESTS FAILED ***
+
+## tCurrent
+Tests: succeeded 19, failed 0, canceled 0, ignored 0, pending 0

@@ -1,0 +1,44 @@
+openjdk version "21.0.11" 2026-04-21 LTS
+### 01-clean-compile: sbt -batch clean compile Test/compile
+exit=0
+### 02-unit-tests: sbt -batch test
+exit=0
+  [info] Tests: succeeded 962, failed 0, canceled 0, ignored 0, pending 49
+  [info] All tests passed.
+### 03-ci-strict: env CI=true sbt -batch clean compile
+exit=0
+### 04-mima-doc-examples-bench: sbt -batch mimaReportBinaryIssues doc examples/compile examples/runMain io.github.mbannour.examples.QuickStartExample benchmarks/Jmh/compile
+exit=0
+  [info] Main Scala API documentation to <repo>/target/scala-3.3.9/api...
+  [info] Main Scala API documentation successful.
+  [info] QuickStartExample: all BSON assertions passed
+### 05-integration: sbt -batch integrationTests/test
+exit=0
+  [info] Tests: succeeded 143, failed 0, canceled 0, ignored 0, pending 1
+  [info] All tests passed.
+  [info] Tests: succeeded 143, failed 0, canceled 0, ignored 0, pending 1
+  [info] All tests passed.
+  [info] Passed: Total 143, Failed 0, Errors 0, Passed 143, Pending 1
+### 06-llms-check: scripts/generate-llms-full.sh --check
+exit=0
+  llms-full.txt is up to date
+### 07-scala-3.3.1: sbt -batch ++3.3.1 test
+exit=0
+  [info] Tests: succeeded 962, failed 0, canceled 0, ignored 0, pending 49
+  [info] All tests passed.
+### 08-scala-3.8.0: sbt -batch ++3.8.0 test
+exit=0
+  [info] Tests: succeeded 962, failed 0, canceled 0, ignored 0, pending 49
+  [info] All tests passed.
+### 09-driver-5.7.0: sbt -batch -Dmongodb.version=5.7.0 clean test
+exit=0
+  [info] Tests: succeeded 962, failed 0, canceled 0, ignored 0, pending 49
+  [info] All tests passed.
+### 10-driver-5.7.0-integration: sbt -batch -Dmongodb.version=5.7.0 integrationTests/test
+exit=0
+  [info] Tests: succeeded 143, failed 0, canceled 0, ignored 0, pending 1
+  [info] All tests passed.
+  [info] Tests: succeeded 143, failed 0, canceled 0, ignored 0, pending 1
+  [info] All tests passed.
+  [info] Passed: Total 143, Failed 0, Errors 0, Passed 143, Pending 1
+DONE

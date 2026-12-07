@@ -1,0 +1,18 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "MongoScala3Codec",
+  "description": "Native BSON codec derivation and reliable MongoDB integration for Scala 3: compile-time Codec[T] derivation for case classes, sealed traits and enums, CodecRegistry building on the official MongoDB driver, and CodecTestKit BSON checks.",
+  "folders": ["docs", "examples", "skills"],
+  "excludeFolders": ["docs/architecture", "docs/internal", "examples/target"],
+  "excludeFiles": ["CHANGELOG.md", "LICENSE", "AGENTS.md", "CLAUDE.md", "ROADMAP.md", "CONTRIBUTING.md", "BENCHMARKS.md", "llms-full.txt"],
+  "rules": [
+    "Add the dependency \"io.github.mbannour\" %% \"mongoscala3codec\" % \"<version>\". The artifact mongoscala3codecs (with an s) is an old milestone; do not use it.",
+    "Build the registry with RegistryBuilder.from(baseRegistry).register[T] / registerAll[(A, B)] / registerSealed[T].build and register nested case classes too: a missing one fails on the first encode.",
+    "Enum fields need EnumValueCodecProvider.forStringEnum[E] (or forOrdinalEnum, or apply[E, V]) in the base registry. @BsonEnum does not change the stored value.",
+    "A direct UUID field is stored as a string. UUIDs inside Option, collections or maps use the registry's UUID codec and fail unless a UuidRepresentation is configured.",
+    "An Option field's constructor default is not applied on read: a missing field or null decodes to None.",
+    "withCodec codecs are shadowed by codecs the base registry already has. To override a driver codec, put it in front of the base registry.",
+    "Verify stored BSON with CodecTestKit(registry.get(classOf[T])).assertBson against a hand-written BsonDocument, not only with round trips.",
+    "Docs mark changes not yet released as unreleased; use only APIs and behavior of the installed version."
+  ]
+}

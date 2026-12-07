@@ -25,6 +25,7 @@ The pages here are deep dives. Where one disagrees with the main README, the REA
 | [MONGODB_INTEROP.md](MONGODB_INTEROP.md) | using derived registries with the official driver |
 | [FEATURES.md](FEATURES.md) | feature catalogue with examples |
 | [HOW_IT_WORKS.md](HOW_IT_WORKS.md) | how the macros build a codec |
+| [TROUBLESHOOTING.md](TROUBLESHOOTING.md) | integration failures, their exact messages, and safe fixes |
 | [FAQ.md](FAQ.md) | common questions and compile-error troubleshooting |
 | [MIGRATION.md](MIGRATION.md) | moving from another MongoDB library |
 | [BENCHMARKS.md](BENCHMARKS.md) | what the JMH benchmarks measure and how to run them |
@@ -36,27 +37,33 @@ The pages here are deep dives. Where one disagrees with the main README, the REA
 | [../ROADMAP.md](../ROADMAP.md) | 1.0 scope and the 1.1+ direction |
 | [../CHANGELOG.md](../CHANGELOG.md) | release notes |
 | [../CONTRIBUTING.md](../CONTRIBUTING.md) | contributing and local development |
+| [../llms.txt](../llms.txt), [../llms-full.txt](../llms-full.txt) | documentation index and full text for AI coding agents |
+| [../skills/mongodb-scala3/SKILL.md](../skills/mongodb-scala3/SKILL.md) | Agent Skill for integrating the library into an application |
 
 ---
 
 ## Two things to know before reading further
 
-**Configuration has to reach the builder.** `RegistryBuilder` does not summon a `given
-CodecConfig`. A page that writes
+**Configuration reaches the builder in two ways.** `RegistryBuilder.from` (and `newBuilder`)
+takes a `CodecConfig` as a `using` parameter (since 1.0.0), so a `given` in scope *at that call*
+configures the builder:
 
 ```scala
 given CodecConfig = CodecConfig(noneHandling = NoneHandling.Ignore)
 
-RegistryBuilder.from(base).withConfig(summon[CodecConfig]).register[User].build
+RegistryBuilder.from(base).register[User].build // None fields are omitted
 ```
 
-is correct — the config is passed explicitly. A page that declares the `given` and then **omits**
-`withConfig` is not: the setting is silently ignored and `None` is still written as `null`. The
+A `given` declared somewhere else, not in scope where `from` is called, has no effect. Builder calls
+made after `from` (`ignoreNone`, `encodeNone`, `configure`, `withConfig`) override the `given`. The
 direct form avoids the question:
 
 ```scala
 RegistryBuilder.from(base).ignoreNone.register[User].build
 ```
+
+Some older pages said a `given` is never summoned. That was true before 1.0.0 and is corrected
+where found.
 
 **The deep dives predate the 1.0 contract review** and have not all been re-verified line by line
 against the test suite. The README has. If a page here claims a type is supported and the README's

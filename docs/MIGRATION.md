@@ -93,10 +93,10 @@ val registry = RegistryBuilder
 
 ### From mongo-scala-bson with Case Class Codecs
 
-#### Before (Scala 2 with Reflection)
+#### Before (the driver's `Macros`, Scala 2; also published for Scala 3 since driver 5.7.0)
 
 ```scala
-// Scala 2 approach using reflection
+// The official driver's compile-time macro codecs
 import org.mongodb.scala.bson.codecs.Macros
 import org.bson.codecs.configuration.CodecRegistries
 
@@ -123,11 +123,21 @@ val codecRegistry = RegistryBuilder
   .build
 ```
 
-**Key Differences:**
-- ✅ No runtime reflection (faster)
-- ✅ Better compile-time error messages
-- ✅ Scala 3 native implementation
-- ✅ More configuration options (NoneHandling, discriminators)
+**Check the stored representation before switching.** Both are compile-time macros, but they do
+not write identical documents. Read from the driver sources (`mongo-scala-bson` 5.6.2 for Scala 2.13,
+5.12.0 for Scala 3), not measured against a database:
+
+| Aspect | Driver `Macros` | MongoScala3Codec | To keep existing documents readable |
+|---|---|---|---|
+| Sealed hierarchy discriminator | field `_t`, value = simple class name | field `_type` (default), value = simple class name | `.configure(_.withDiscriminatorField("_t"))` |
+| `None` | `createCodecProvider`: `null`; `createCodecProviderIgnoreNone`: omitted | `encodeNone` (default): `null`; `ignoreNone`: omitted | pick the matching setting |
+| Field types | every field through `registry.get(fieldClass)` | primitives, `String` and a direct `UUID` written by derivation itself | compare per type; see below |
+| Direct `UUID` field | the registry's UUID codec: Binary with a configured representation, an exception without | always a BSON **string** | not configurable; existing Binary subtype 4 values still decode, but new writes store strings |
+
+Before migrating a collection, take real documents from it and assert that they decode, and that
+new values encode to the same shape (`CodecTestKit.assertDecode` / `assertBson`, see
+[TROUBLESHOOTING.md](TROUBLESHOOTING.md) and the README). Positions where the representation
+would change are the ones to resolve first.
 
 ---
 
@@ -392,7 +402,7 @@ val registry = RegistryBuilder
   .build
 ```
 
-See [Limitations](FEATURES.md#limitations) for more details.
+See [Limitations](../README.md#limitations) for more details.
 
 ---
 

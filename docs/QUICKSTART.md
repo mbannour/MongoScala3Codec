@@ -257,9 +257,9 @@ val registry = RegistryBuilder
   .build
 ```
 
-Declaring `given CodecConfig = CodecConfig(noneHandling = NoneHandling.Ignore)` and nothing else
-has **no effect** — `RegistryBuilder` does not summon it. If you tried that and still see nulls,
-this is why. To use a `given`, pass it: `.withConfig(summon[CodecConfig])`.
+A `given CodecConfig` works too, if it is in scope where `RegistryBuilder.from` (or
+`newBuilder`) is called: `from` takes it as a `using` parameter (since 1.0.0). Builder calls such as
+`ignoreNone`, `encodeNone`, `configure` and `withConfig` made afterwards override it.
 
 Either way, decoding accepts both shapes: a missing field and a stored `null` both read as `None`.
 

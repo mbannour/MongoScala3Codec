@@ -12,7 +12,7 @@ Comprehensive guide for using Scala 3 enums with MongoDB in MongoScala3Codec.
 - [Custom Field Enums](#custom-field-enums)
   - [Automatic Code Detection](#automatic-code-detection)
   - [Using @BsonEnum Annotation](#using-bsonenum-annotation)
-  - [Custom EnumValueCodecProvider](#custom-enumvalueccodecprovider)
+  - [Custom EnumValueCodecProvider](#custom-enumvaluecodecprovider)
 - [Advanced Use Cases](#advanced-use-cases)
   - [Optional Enum Fields](#optional-enum-fields)
   - [Collections of Enums](#collections-of-enums)
@@ -34,9 +34,9 @@ MongoScala3Codec provides comprehensive support for Scala 3 enums with MongoDB. 
 
 - ✅ **String-based serialization**: Store enums as their name/toString value
 - ✅ **Ordinal-based serialization**: Store enums as their ordinal (index) value
-- ✅ **Custom field support**: Use custom fields (like `code`, `value`, `id`) for serialization
-- ✅ **@BsonEnum annotation**: Explicitly specify which field to use for custom enums
-- ✅ **Automatic code detection**: Automatically detects and uses `code` field without annotation
+- ✅ **Custom field support**: store a custom field (like `code`, `value`, `id`) through `EnumValueCodecProvider[E, V](toValue, fromValue)`
+- ⚠️ **`@BsonEnum` annotation**: has no effect on encoding or decoding through a registry (see [Using @BsonEnum Annotation](#using-bsonenum-annotation))
+- ⚠️ **`code` fallback**: only `forOrdinalEnum` *decoding* falls back to a `code` member, for numbers that are not a valid ordinal (see [Automatic Code Detection](#automatic-code-detection))
 - ✅ **Optional enums**: Full support for `Option[EnumType]`
 - ✅ **Collections**: Lists, Sets, Sequences of enums
 - ✅ **Maps**: Maps with enum values
@@ -202,7 +202,9 @@ val registry = RegistryBuilder
 
 ### Automatic Code Detection
 
-MongoScala3Codec automatically detects and uses a `code` field in enums without requiring annotation.
+There is one narrow fallback for a `code` member, and it applies only to
+**decoding** with `forOrdinalEnum`. `forStringEnum` never uses `code`, and no provider *writes* the
+`code` value unless you build it with `EnumValueCodecProvider[E, V]`.
 
 **Definition:**
 
@@ -224,7 +226,7 @@ case class ApiResponse(
 **Setup:**
 
 ```scala
-// Standard string-based provider works
+// Stores the case NAME ("NotFound"), not the code
 val statusProvider = EnumValueCodecProvider.forStringEnum[StatusCode]
 
 val registry = RegistryBuilder
@@ -237,12 +239,23 @@ val registry = RegistryBuilder
 
 **How It Works:**
 
-When decoding from BSON:
-1. If value is a **String**: Uses `valueOf` to find enum by name
-2. If value is an **Int**:
-   - First tries ordinal lookup
-   - If ordinal is out of bounds, automatically tries `code` field
-   - Finds enum where `code == value`
+- `forStringEnum` writes the case name and decodes a string by name (`valueOf`) only.
+- `forOrdinalEnum` writes the ordinal. When decoding a number it tries the ordinal first. Only if
+  the number is not a valid ordinal does it look for a case whose `code` member equals the number,
+  using runtime reflection. A number that is both a valid ordinal and some case's `code` decodes as
+  the ordinal: with five cases, a stored `4` is the fifth case, never the case whose code is `4`.
+- To *store* the code, build the provider yourself:
+
+```scala
+import org.bson.codecs.{Codec, IntegerCodec}
+
+given Codec[Int] = new IntegerCodec().asInstanceOf[Codec[Int]]
+
+val statusByCode = EnumValueCodecProvider[StatusCode, Int](
+  _.code,
+  c => StatusCode.values.find(_.code == c).getOrElse(throw new IllegalArgumentException(s"Unknown code: $c"))
+)
+```
 
 **BSON Representation:**
 
@@ -255,7 +268,7 @@ String encoding:
 }
 ```
 
-Integer encoding (with custom codec):
+Integer encoding (with the `statusByCode` provider above):
 ```json
 {
   "_id": ObjectId("..."),
@@ -264,14 +277,20 @@ Integer encoding (with custom codec):
 }
 ```
 
-**Advantages:**
-- ✅ Backward compatible with existing `code` pattern
-- ✅ No annotation required
-- ✅ Works with both string and integer values
+Do not rely on the `forOrdinalEnum` fallback for new data: it exists for backward compatibility,
+it is not covered by a frozen representation, and the ordinal takes precedence.
 
 ### Using @BsonEnum Annotation
 
-Use `@BsonEnum` annotation to explicitly specify which field to use for serialization.
+> **What `@BsonEnum` does (verified against 1.0.1 and `main`).** The annotation is **not read when a
+> field is encoded or decoded through a registry**, with any provider. The stored value comes only
+> from the enum codec in the registry: `forStringEnum` stores the case name, `forOrdinalEnum` the
+> ordinal, and `EnumValueCodecProvider[E, V](toValue, fromValue)` whatever `toValue` returns. To
+> store a custom field, write that provider; the annotation can be kept as a comment for readers
+> but changes nothing. It remains in the API (it is not deprecated).
+
+The examples below work **because of the provider**, not because of the annotation; removing
+`@BsonEnum` from them changes nothing.
 
 **Definition:**
 
@@ -812,22 +831,15 @@ enum HttpStatus(val code: Int, val message: String):
   case BadRequest extends HttpStatus(400, "Bad Request")
 ```
 
-### 4. Use @BsonEnum for Clarity
+### 4. Make the provider the single source of truth
+
+The representation is decided by the enum codec in the registry, not by the field declaration.
+`@BsonEnum(nameField = …)` does not change it. Keep the choice in one place, next to the registry,
+and assert it with `CodecTestKit.assertBson` against a hand-written document:
 
 ```scala
-// ✅ Good: Explicit about which field is used
-case class Task(
-  _id: ObjectId,
-  title: String,
-  @BsonEnum(nameField = "code") priority: Priority
-)
-
-// ⚠️ Less clear: Relies on automatic detection
-case class Task(
-  _id: ObjectId,
-  title: String,
-  priority: Priority  // Will it use code? value? name?
-)
+val kit = CodecTestKit(registry.get(classOf[Task]))
+kit.assertBson(task, BsonDocument.parse("""{"_id": {"$oid": "665f1c2e8f1b2a3c4d5e6f70"}, "title": "t", "priority": "high"}"""))
 ```
 
 ### 5. Handle Migration Carefully
@@ -941,7 +953,7 @@ val provider = EnumValueCodecProvider[Status, String](
 
 ### Issue: "@BsonEnum annotation not working"
 
-**Cause:** The codec provider doesn't use the custom field.
+**Cause:** The annotation is not read on the codec path at all; only the provider decides what is stored.
 
 **Solution:** Create a custom codec provider:
 
@@ -1173,7 +1185,7 @@ case class BsonEnum(nameField: String = "") extends StaticAnnotation
 ```
 
 **Parameters:**
-- `nameField`: Name of the enum field to use for serialization (default: empty string uses toString)
+- `nameField`: intended to name the enum member to store. Not read by `forStringEnum`, `forOrdinalEnum` or `EnumValueCodecProvider[E, V]`; it has no effect on the stored value.
 
 **Example:**
 ```scala
@@ -1186,7 +1198,8 @@ case class Task(
 )
 ```
 
-**Note:** You must create a corresponding codec provider that actually uses this field.
+**Note:** The annotation has no effect on encoding or decoding through a registry. The provider
+alone decides the stored value; see [Using @BsonEnum Annotation](#using-bsonenum-annotation).
 
 ### EnumCodecGenerator (Internal)
 

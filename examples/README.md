@@ -4,9 +4,21 @@ This directory contains comprehensive, runnable examples demonstrating all the f
 
 ## Prerequisites
 
-- **Scala 3.7.4** (the project default; 3.3.1 or later is supported — see [../README.md](../README.md#supported-scala-versions))
-- **MongoDB** running on `localhost:27017`
+- **Scala 3.3.9** (the build default; 3.3.1 or later is supported — see [../README.md](../README.md#supported-scala-versions))
+- **MongoDB** running on `localhost:27017`, for every example except `QuickStartExample`
 - **sbt** build tool
+
+## Start here: no database needed
+
+```bash
+sbt "examples/runMain io.github.mbannour.examples.QuickStartExample"
+```
+
+[`QuickStartExample.scala`](src/main/scala/io/github/mbannour/examples/QuickStartExample.scala)
+derives codecs for a nested model and builds a registry. It encodes and decodes a value, then
+checks the BSON against a document written by hand with `CodecTestKit`. It also shows that a
+document written before two fields existed still decodes. It uses only APIs of the published 1.0.1
+release and exits with an `AssertionError` if any check fails.
 
 ## Quick Start
 
@@ -379,5 +391,5 @@ sbt "examples/runMain io.github.mbannour.examples.MyExample"
 ## Need Help?
 
 - Check the [FAQ](../docs/FAQ.md)
-- Review the [troubleshooting guide](../docs/FAQ.md#troubleshooting)
+- Review the [troubleshooting guide](../docs/TROUBLESHOOTING.md)
 - Open an issue on [GitHub](https://github.com/mbannour/MongoScala3Codec/issues)

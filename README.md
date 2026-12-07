@@ -1,12 +1,26 @@
 # MongoScala3Codec
 
-**Type-safe MongoDB for Scala 3.**
+**Native BSON codec derivation and reliable MongoDB integration for Scala 3.**
 
 Derive native MongoDB `Codec[T]` instances for your Scala models, with the field mapping checked
 at compile time, the stored BSON written down explicitly, and no JSON step in between.
 
 Built on the official MongoDB BSON and codec APIs. **It does not replace the MongoDB driver** — you
 keep using `MongoClient`, `MongoCollection`, `Filters` and the rest exactly as you do today.
+
+| | |
+|---|---|
+| Artifact | `"io.github.mbannour" %% "mongoscala3codec" % "1.0.1"` (Maven Central, `io.github.mbannour:mongoscala3codec_3`) |
+| Latest release | **1.0.1**. 1.0.2 is prepared but not published yet: its changes are listed under `[1.0.2]` in [CHANGELOG.md](CHANGELOG.md) and marked *unreleased* below |
+| Models | case classes (nested, recursive through `Option`), sealed traits and classes, Scala 3 enums |
+| Works with | the official MongoDB Scala / Java driver 5.x (tested 5.7.0 – 5.15.0), Scala 3.3.1 or later |
+| Runtime dependency | `org.mongodb.scala:mongo-scala-bson` only |
+| License | Apache 2.0 |
+
+The long-term direction is to be *the correctness layer for MongoDB in Scala 3*: typed queries,
+schema-compatibility checks and further verification tooling. Those are **planned, not
+available** — see [Roadmap](#roadmap). Everything else in this README describes released or
+`main`-branch behavior.
 
 ![version](https://img.shields.io/badge/release-1.0.1-brightgreen)
 ![Scala](https://img.shields.io/badge/Scala-3.3.1%2B-blue)
@@ -34,6 +48,8 @@ keep using `MongoClient`, `MongoCollection`, `Filters` and the rest exactly as y
 - [Supported MongoDB driver versions](#supported-mongodb-driver-versions)
 - [Limitations](#limitations)
 - [Roadmap](#roadmap)
+- [Troubleshooting](#troubleshooting)
+- [For AI coding agents](#for-ai-coding-agents)
 - [Development](#development)
 - [Contributing and license](#contributing-and-license)
 
@@ -62,6 +78,13 @@ MongoScala3Codec makes those decisions **at compile time**, and writes them down
 MongoDB BSON and codec APIs — `org.bson.codecs.Codec`, `CodecRegistry`, `BsonReader`/`BsonWriter`.
 It adds Scala 3 derivation and compile-time checking on that model. Your codecs are ordinary
 MongoDB codecs; they compose with codecs MongoDB ships and with codecs you write by hand.
+
+The official MongoDB Scala driver is itself published natively for Scala 3 (since 5.7.0), including
+its own case-class codec macros (`org.mongodb.scala.bson.codecs.Macros.createCodecProvider`). If
+those already cover your models, you may not need this library.
+MongoScala3Codec is worth adding when you want what it provides on top: compile-time diagnostics
+for unsupported fields, discriminated sealed hierarchies, Scala 3 enum codecs, `@BsonId` /
+`@BsonIgnore`, `MongoPath` field paths, and `CodecTestKit` checks against hand-written documents.
 
 > **Scope of 1.0.** 1.0 is a codec foundation: derivation, BSON mapping and the compatibility
 > contract. Compile-time-checked *filters and updates* are planned for 1.1 — see
@@ -134,6 +157,19 @@ The document that reaches MongoDB:
 Two things are worth noticing. `@BsonId` moved the field to `_id`, and `@BsonProperty` pinned the
 persisted name — so you can rename `email` in Scala later without touching a single stored document.
 
+**Register nested models too.** A case class used as a field type needs its own registration, for
+example `.registerAll[(Address, User)]`. Without it the registry still builds, and the first
+encode fails with `No codec found for type: …Address`.
+
+**Without a database.**
+[`QuickStartExample`](examples/src/main/scala/io/github/mbannour/examples/QuickStartExample.scala)
+derives codecs for a nested model, encodes and decodes it, and checks the result against a
+hand-written BSON document. It uses only 1.0.1 APIs:
+
+```bash
+sbt "examples/runMain io.github.mbannour.examples.QuickStartExample"
+```
+
 ---
 
 ## Deriving codecs
@@ -203,6 +239,12 @@ On the way back in, **both** shapes decode to `None`: a missing field and a stor
 read as `None`. So switching this setting is safe for readers; it changes only what new writes look
 like.
 
+**An `Option` field's constructor default is not applied on read.** A missing field or a stored
+`null` decodes to `None` even if the field is declared `= Some(x)`. A non-`Option` field with a
+default gets the default when the field is *absent*, but not when it holds `null` (see
+[Schema evolution](#schema-evolution)). This describes current behavior. Whether to change it is an
+open proposal, not a decision.
+
 > A `given CodecConfig` in scope configures `RegistryBuilder.from` and `newBuilder` (since 1.0.0;
 > before that it was silently ignored). `ignoreNone`/`encodeNone`/`configure`/`withConfig` on the
 > builder still override it.
@@ -223,18 +265,53 @@ compiles and then fails on first encode, which is why the table distinguishes th
 | `Boolean` | Boolean |
 | `Int`, `Short`, `Byte` | Int32 |
 | `Long` | Int64 |
-| `Double`, `Float` | Double (a `Float` widens) |
+| `Double`, `Float` | Double (a `Float` widens)¹ |
 | `Char` | Int32 of the code point |
 | `String` | String |
-| `java.util.UUID` | **String** (not Binary) |
+| `java.util.UUID` | **String** (not Binary) for a direct field² |
 | `org.bson.types.ObjectId` | ObjectId |
 | `Option[T]` | `T`, or null/absent — see above |
-| `List[T]`, `Seq[T]`, `Vector[T]`, `Set[T]` | Array |
-| `Map[String, V]` | embedded document |
+| `List[T]`, `Seq[T]`, `Vector[T]`, `Set[T]` | Array³ |
+| `Map[String, V]` | embedded document⁴ |
 | case classes | embedded document, any depth |
 | sealed traits / sealed classes | embedded document with a discriminator |
 | Scala 3 `enum` | String or Int32, via `EnumValueCodecProvider` |
 | self-recursive case classes | nested documents — see [Recursive models](#recursive-models) |
+
+¹ **`Float` inside `Option`, a collection or a `Map` value.** In 1.0.1 these positions fail on the
+first encode with `No codec found for type: float`, unless the registry holds a codec for the
+primitive `float` class, which then writes them. *Unreleased (1.0.2):* they are written as a BSON
+double, exactly like a direct `Float` field. A registered primitive-`float` codec is still used, as in
+1.0.1, and a registry whose providers fail while looking it up still fails the write, as in 1.0.1.
+A codec registered only for `java.lang.Float` affects nested collections
+(`Option[List[Float]]`) and decoding, not these positions. The change is in generated code: it takes
+effect when the models are recompiled from clean against 1.0.2.
+
+² **UUID depends on position.** Derivation writes a *direct* `UUID` field itself, as a string; a
+`Codec[UUID]` in the registry does not change that. Inside `Option`, collections and `Map` values,
+the registry's UUID codec writes the value. With `MongoClient.DEFAULT_CODEC_REGISTRY`, which sets no
+UUID representation, that encode fails: `No codec found for type: java.util.UUID`, caused by
+"The uuidRepresentation has not been specified". With a representation configured
+(`CodecRegistries.withUuidRepresentation(registry, UuidRepresentation.STANDARD)`, or
+`MongoClientSettings.builder().uuidRepresentation(…)`), those positions are written as Binary
+(subtype 4 for `STANDARD`, 3 for `JAVA_LEGACY`). Reading accepts the string form and Binary
+subtype 4. **Queries:** `Filters.eq("u", uuid)` encodes the UUID with the registry's codec (Binary,
+or an exception), so it never matches a direct field stored as a string; filter with
+`uuid.toString` instead. A single representation for every position is a proposed decision, not
+implemented.
+
+³ **Collections.** Immutable `List`, `Seq`, `Vector` and `Set` round-trip. Other kinds
+(`IndexedSeq`, `ArraySeq`, `LazyList`, `Queue`, sorted or other `Set`s, `TreeMap`/`ListMap`/`SortedMap`,
+mutable collections) compile and encode, but decoding fails with `Error casting field …`.
+`mutable.Map`, `Array[T]` with `T` other than `Byte`, and `java.util.List` fail on encode. An
+`Option` *element* (`List[Option[T]]`, `Map[String, Option[T]]`) fails on encode with
+`No codec found for sealed trait: scala.Option`. Nested collections (`List[List[T]]`,
+`Map[String, List[T]]`, `Option[List[T]]`) are written by the driver's collection codecs.
+
+⁴ **Map values next to a same-named field.** In 1.0.1, a map value whose key equals the name of
+another field of the same model (for example a `count: String` field next to a map holding the key
+`"count"`) is decoded with that field's type. The read fails or returns the wrong runtime type.
+*Unreleased (1.0.2):* every value is decoded as the map's value type.
 
 ### Supported by delegation to the registry
 
@@ -461,6 +538,28 @@ loudly.
 Switching an existing field from string to ordinal mode (or back) does not read historical
 documents.
 
+### Custom enum values and `@BsonEnum`
+
+`forStringEnum` stores the case name and `forOrdinalEnum` the ordinal. **The `@BsonEnum(nameField =
+…)` annotation does not change either of them**, on encode or on decode. To store another value,
+for example a `code` field of the enum, build the provider from your own mapping:
+
+```scala
+import org.bson.codecs.{Codec, StringCodec}
+
+enum Level(val code: String):
+  case Low extends Level("L")
+  case High extends Level("H")
+
+given Codec[String] = new StringCodec()
+
+val levels = EnumValueCodecProvider[Level, String](
+  _.code,
+  code => Level.values.find(_.code == code).getOrElse(throw new IllegalArgumentException(code))
+)
+// add `levels` to the base registry with fromProviders, as above; stores {"level": "H"}
+```
+
 ---
 
 ## Recursive models
@@ -521,6 +620,34 @@ serialization model.
 **The boundary of our contract.** Inside your codec, the stored shape and its evolution are yours.
 This library cannot promise anything about how a document written by `MoneyCodec` behaves when
 `MoneyCodec` changes.
+
+### Which codec wins
+
+`build` combines the parts in this order, and the first one that has a codec for a class wins:
+
+1. the base registry passed to `RegistryBuilder.from`;
+2. codecs added with `withCodec` / `withCodecs`;
+3. providers added with `withProvider` / `withProviders` and the codecs derived by `register…`,
+   in the order of the calls.
+
+So `withCodec` takes effect only for classes the base registry does not already handle. To replace
+a codec the base already provides (for example the driver's `java.lang.Float` or `UUID` codec), put
+yours *in front of* the base:
+
+```scala
+import org.bson.codecs.configuration.CodecRegistries.{fromCodecs, fromRegistries}
+
+val base = fromRegistries(fromCodecs(new MyUuidCodec()), MongoClient.DEFAULT_CODEC_REGISTRY)
+val registry = RegistryBuilder.from(base).register[Event].build
+```
+
+Derivation writes these itself and never asks the registry: `Boolean`, `Int`, `Long`, `Double`,
+`Float`, `Short`, `Byte`, `Char`, `String`, a direct `UUID` field, `Option`, `List`/`Seq`/`Vector`/
+`Set` and `Map[String, V]`. A registry codec for one of those types therefore does not change a
+direct field of that type. Inside `Option`, collections and `Map` values, primitives are written
+the same way. The exceptions are `UUID` (footnote ²) and, on `main`, a primitive-`float` codec
+(footnote ¹). Changing the codec for a type that is already stored changes the persisted
+representation; check the stored documents first.
 
 ---
 
@@ -635,10 +762,8 @@ an ordinal enum, that is your change to your documents, and the next section is 
 
 MiMa runs on every build against a published baseline. Two honest caveats:
 
-- Today's baseline is a `0.x` artifact, which makes the check an **engineering guard**, not a
-  promise: 0.x carries no compatibility guarantee. From 1.0.0 on, every 1.x release is checked
-  against **1.0.0** — not against its predecessor — so that a symbol dropped in 1.2 cannot go
-  unnoticed in 1.3.
+- Every 1.x release is checked against **1.0.0**, not against its predecessor, so that a symbol
+  dropped in 1.2 cannot go unnoticed in 1.3.
 - MiMa compares JVM signatures. It does not prove source compatibility, it says nothing about
   inline/macro compatibility, and it says nothing at all about BSON. Those are the other rows of
   the table.
@@ -782,6 +907,24 @@ Known and deliberate, rather than hypothetical:
   principle have come from the registry. This is the cost of letting any registry codec plug in.
 - **Evolution inside a custom codec is that codec's business**, not something this library can
   promise anything about.
+- **UUID, `Option` elements, `Float` in containers and collection kinds** behave as described in
+  the footnotes of [Supported model features](#supported-model-features).
+- **`Byte`, `Short` and `Char` fields truncate out-of-range Int32 values on read** (`300` read into
+  a `Byte` gives `44`). `Int` and `Float` reject out-of-range values instead.
+- **A nested case class with the same simple name as the model that contains it** (for example
+  `Item` holding an `Other.Item`) breaks decoding of the outer model (`Missing field: …`). Give the
+  types different names.
+- **`@BsonProperty` must be written positionally**: `@BsonProperty("n")`. The named-argument form
+  `@BsonProperty(key = "n")` crashes macro expansion with a `MatchError`.
+- **A `null` `String` field fails on encode** with `value can not be null`, without naming the
+  field.
+- **`BsonCodec.derived[T]` resolves nothing from a registry.** It handles case classes whose fields
+  derivation writes itself (primitives, `String`, `UUID`, and `Option`/collections/maps of those).
+  A field of type `ObjectId`, `Instant`, an enum or another case class fails on first encode with
+  `No codec found for type: …`. Use `RegistryBuilder` for those models; a registry-aware variant
+  is a proposal, not an API.
+- **`MongoFieldMapper` ignores `@BsonId`** and caches by simple class name. Use `MongoPath` for
+  field paths; it agrees with the codec.
 
 ---
 
@@ -809,6 +952,32 @@ Everything would return the driver's `Bson`, so it stays interoperable with `Fil
 
 No dates. See [ROADMAP.md](ROADMAP.md) for the longer version. Nothing in the 1.1+ sections exists
 today, and no API here was created to make a documentation example compile.
+
+---
+
+## Troubleshooting
+
+[docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) lists the common integration failures with the
+exact messages they produce: missing registrations, registry precedence, UUID, `Option` and enum
+behavior, and version compatibility.
+
+---
+
+## For AI coding agents
+
+Machine-oriented entry points to the same documentation:
+
+- [`llms.txt`](llms.txt) — an index of the documentation, following the
+  [llms.txt](https://llmstxt.org/) convention, and [`llms-full.txt`](llms-full.txt), the
+  canonical user documentation in one file (generated by `scripts/generate-llms-full.sh`).
+- [`skills/mongodb-scala3`](skills/mongodb-scala3/SKILL.md) — an
+  [Agent Skill](https://agentskills.io/) for adding MongoScala3Codec to an existing Scala 3
+  application and verifying the stored BSON.
+- [`context7.json`](context7.json) — the indexing configuration for
+  [Context7](https://context7.com/).
+
+Contributors' agents follow [AGENTS.md](AGENTS.md) instead, which governs work *on* this
+repository.
 
 ---
 

@@ -1,0 +1,478 @@
+env | java 21.0.11
+registry | S0 default (no custom codec) | float -> FAIL CodecConfigurationException: Can't find a codec for CodecCacheKey{clazz=float, types=null}. | java.lang.Float -> org.bson.codecs.FloatCodec
+enc | S0 default (no custom codec) | direct | {"v": 1.5} | roundtrip FDirect(1.5)
+dec | S0 default (no custom codec) | direct | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S0 default (no custom codec) | direct | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S0 default (no custom codec) | direct | from double | FDirect(1.5)
+enc | S0 default (no custom codec) | Option | {"v": 1.5} | roundtrip FOpt(Some(1.5))
+dec | S0 default (no custom codec) | Option | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S0 default (no custom codec) | Option | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S0 default (no custom codec) | Option | from double | FOpt(Some(1.5))
+enc | S0 default (no custom codec) | List | {"v": [1.5]} | roundtrip FList(List(1.5))
+dec | S0 default (no custom codec) | List | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S0 default (no custom codec) | List | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S0 default (no custom codec) | List | from double | FList(List(1.5))
+enc | S0 default (no custom codec) | Vector | {"v": [1.5]} | roundtrip FVec(Vector(1.5))
+dec | S0 default (no custom codec) | Vector | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S0 default (no custom codec) | Vector | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S0 default (no custom codec) | Vector | from double | FVec(Vector(1.5))
+enc | S0 default (no custom codec) | Set | {"v": [1.5]} | roundtrip FSet(Set(1.5))
+dec | S0 default (no custom codec) | Set | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S0 default (no custom codec) | Set | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S0 default (no custom codec) | Set | from double | FSet(Set(1.5))
+enc | S0 default (no custom codec) | Map | {"v": {"k": 1.5}} | roundtrip FMap(Map(k -> 1.5))
+dec | S0 default (no custom codec) | Map | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S0 default (no custom codec) | Map | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S0 default (no custom codec) | Map | from double | FMap(Map(k -> 1.5))
+enc | S0 default (no custom codec) | Option[List] | {"v": [1.5]} | roundtrip FOptList(Some(List(1.5)))
+dec | S0 default (no custom codec) | Option[List] | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S0 default (no custom codec) | Option[List] | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S0 default (no custom codec) | Option[List] | from double | FOptList(Some(List(1.5)))
+enc | S0 default (no custom codec) | List[List] | {"v": [[1.5]]} | roundtrip FListList(List(List(1.5)))
+dec | S0 default (no custom codec) | List[List] | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S0 default (no custom codec) | List[List] | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S0 default (no custom codec) | List[List] | from double | FListList(List(List(1.5)))
+enc | S0 default (no custom codec) | Map[List] | {"v": {"k": [1.5]}} | roundtrip FMapList(Map(k -> List(1.5)))
+dec | S0 default (no custom codec) | Map[List] | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S0 default (no custom codec) | Map[List] | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S0 default (no custom codec) | Map[List] | from double | FMapList(Map(k -> List(1.5)))
+enc | S0 default (no custom codec) | nested case class | {"v": {"f": 1.5}} | roundtrip FOuter(FInner(1.5))
+dec | S0 default (no custom codec) | nested case class | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S0 default (no custom codec) | nested case class | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S0 default (no custom codec) | nested case class | from double | FOuter(FInner(1.5))
+enc | S0 default (no custom codec) | Option[case class] | {"v": {"f": 1.5}} | roundtrip FOptInner(Some(FInner(1.5)))
+dec | S0 default (no custom codec) | Option[case class] | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S0 default (no custom codec) | Option[case class] | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S0 default (no custom codec) | Option[case class] | from double | FOptInner(Some(FInner(1.5)))
+enc | S0 default (no custom codec) | List[case class] | {"v": [{"f": 1.5}]} | roundtrip FListInner(List(FInner(1.5)))
+dec | S0 default (no custom codec) | List[case class] | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S0 default (no custom codec) | List[case class] | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S0 default (no custom codec) | List[case class] | from double | FListInner(List(FInner(1.5)))
+enc | S0 default (no custom codec) | Map beside sibling 'count' | {"count": "x", "v": {"count": 1.5}} | roundtrip FSib(x,Map(count -> 1.5))
+dec | S0 default (no custom codec) | Map beside sibling 'count' | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S0 default (no custom codec) | Map beside sibling 'count' | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S0 default (no custom codec) | Map beside sibling 'count' | from double | FSib(x,Map(count -> 1.5))
+registry | S1 PrimString via withCodec | float -> t6.C$PrimString$ | java.lang.Float -> org.bson.codecs.FloatCodec
+enc | S1 PrimString via withCodec | direct | {"v": 1.5} | roundtrip FDirect(1.5)
+dec | S1 PrimString via withCodec | direct | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S1 PrimString via withCodec | direct | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S1 PrimString via withCodec | direct | from double | FDirect(1.5)
+enc | S1 PrimString via withCodec | Option | {"v": "F:1.5"} | roundtrip FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S1 PrimString via withCodec | Option | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S1 PrimString via withCodec | Option | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S1 PrimString via withCodec | Option | from double | FOpt(Some(1.5))
+enc | S1 PrimString via withCodec | List | {"v": ["F:1.5"]} | roundtrip FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S1 PrimString via withCodec | List | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S1 PrimString via withCodec | List | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S1 PrimString via withCodec | List | from double | FList(List(1.5))
+enc | S1 PrimString via withCodec | Vector | {"v": ["F:1.5"]} | roundtrip FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S1 PrimString via withCodec | Vector | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S1 PrimString via withCodec | Vector | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S1 PrimString via withCodec | Vector | from double | FVec(Vector(1.5))
+enc | S1 PrimString via withCodec | Set | {"v": ["F:1.5"]} | roundtrip FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S1 PrimString via withCodec | Set | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S1 PrimString via withCodec | Set | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S1 PrimString via withCodec | Set | from double | FSet(Set(1.5))
+enc | S1 PrimString via withCodec | Map | {"v": {"k": "F:1.5"}} | roundtrip FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S1 PrimString via withCodec | Map | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S1 PrimString via withCodec | Map | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S1 PrimString via withCodec | Map | from double | FMap(Map(k -> 1.5))
+enc | S1 PrimString via withCodec | Option[List] | {"v": [1.5]} | roundtrip FOptList(Some(List(1.5)))
+dec | S1 PrimString via withCodec | Option[List] | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S1 PrimString via withCodec | Option[List] | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S1 PrimString via withCodec | Option[List] | from double | FOptList(Some(List(1.5)))
+enc | S1 PrimString via withCodec | List[List] | {"v": [[1.5]]} | roundtrip FListList(List(List(1.5)))
+dec | S1 PrimString via withCodec | List[List] | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S1 PrimString via withCodec | List[List] | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S1 PrimString via withCodec | List[List] | from double | FListList(List(List(1.5)))
+enc | S1 PrimString via withCodec | Map[List] | {"v": {"k": [1.5]}} | roundtrip FMapList(Map(k -> List(1.5)))
+dec | S1 PrimString via withCodec | Map[List] | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S1 PrimString via withCodec | Map[List] | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S1 PrimString via withCodec | Map[List] | from double | FMapList(Map(k -> List(1.5)))
+enc | S1 PrimString via withCodec | nested case class | {"v": {"f": 1.5}} | roundtrip FOuter(FInner(1.5))
+dec | S1 PrimString via withCodec | nested case class | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S1 PrimString via withCodec | nested case class | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S1 PrimString via withCodec | nested case class | from double | FOuter(FInner(1.5))
+enc | S1 PrimString via withCodec | Option[case class] | {"v": {"f": 1.5}} | roundtrip FOptInner(Some(FInner(1.5)))
+dec | S1 PrimString via withCodec | Option[case class] | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S1 PrimString via withCodec | Option[case class] | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S1 PrimString via withCodec | Option[case class] | from double | FOptInner(Some(FInner(1.5)))
+enc | S1 PrimString via withCodec | List[case class] | {"v": [{"f": 1.5}]} | roundtrip FListInner(List(FInner(1.5)))
+dec | S1 PrimString via withCodec | List[case class] | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S1 PrimString via withCodec | List[case class] | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S1 PrimString via withCodec | List[case class] | from double | FListInner(List(FInner(1.5)))
+enc | S1 PrimString via withCodec | Map beside sibling 'count' | {"count": "x", "v": {"count": "F:1.5"}} | roundtrip FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S1 PrimString via withCodec | Map beside sibling 'count' | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S1 PrimString via withCodec | Map beside sibling 'count' | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S1 PrimString via withCodec | Map beside sibling 'count' | from double | FSib(x,Map(count -> 1.5))
+registry | S2 PrimString in base, before driver | float -> t6.C$PrimString$ | java.lang.Float -> org.bson.codecs.FloatCodec
+enc | S2 PrimString in base, before driver | direct | {"v": 1.5} | roundtrip FDirect(1.5)
+dec | S2 PrimString in base, before driver | direct | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S2 PrimString in base, before driver | direct | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S2 PrimString in base, before driver | direct | from double | FDirect(1.5)
+enc | S2 PrimString in base, before driver | Option | {"v": "F:1.5"} | roundtrip FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S2 PrimString in base, before driver | Option | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S2 PrimString in base, before driver | Option | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S2 PrimString in base, before driver | Option | from double | FOpt(Some(1.5))
+enc | S2 PrimString in base, before driver | List | {"v": ["F:1.5"]} | roundtrip FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S2 PrimString in base, before driver | List | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S2 PrimString in base, before driver | List | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S2 PrimString in base, before driver | List | from double | FList(List(1.5))
+enc | S2 PrimString in base, before driver | Vector | {"v": ["F:1.5"]} | roundtrip FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S2 PrimString in base, before driver | Vector | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S2 PrimString in base, before driver | Vector | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S2 PrimString in base, before driver | Vector | from double | FVec(Vector(1.5))
+enc | S2 PrimString in base, before driver | Set | {"v": ["F:1.5"]} | roundtrip FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S2 PrimString in base, before driver | Set | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S2 PrimString in base, before driver | Set | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S2 PrimString in base, before driver | Set | from double | FSet(Set(1.5))
+enc | S2 PrimString in base, before driver | Map | {"v": {"k": "F:1.5"}} | roundtrip FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S2 PrimString in base, before driver | Map | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S2 PrimString in base, before driver | Map | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S2 PrimString in base, before driver | Map | from double | FMap(Map(k -> 1.5))
+enc | S2 PrimString in base, before driver | Option[List] | {"v": [1.5]} | roundtrip FOptList(Some(List(1.5)))
+dec | S2 PrimString in base, before driver | Option[List] | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S2 PrimString in base, before driver | Option[List] | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S2 PrimString in base, before driver | Option[List] | from double | FOptList(Some(List(1.5)))
+enc | S2 PrimString in base, before driver | List[List] | {"v": [[1.5]]} | roundtrip FListList(List(List(1.5)))
+dec | S2 PrimString in base, before driver | List[List] | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S2 PrimString in base, before driver | List[List] | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S2 PrimString in base, before driver | List[List] | from double | FListList(List(List(1.5)))
+enc | S2 PrimString in base, before driver | Map[List] | {"v": {"k": [1.5]}} | roundtrip FMapList(Map(k -> List(1.5)))
+dec | S2 PrimString in base, before driver | Map[List] | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S2 PrimString in base, before driver | Map[List] | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S2 PrimString in base, before driver | Map[List] | from double | FMapList(Map(k -> List(1.5)))
+enc | S2 PrimString in base, before driver | nested case class | {"v": {"f": 1.5}} | roundtrip FOuter(FInner(1.5))
+dec | S2 PrimString in base, before driver | nested case class | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S2 PrimString in base, before driver | nested case class | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S2 PrimString in base, before driver | nested case class | from double | FOuter(FInner(1.5))
+enc | S2 PrimString in base, before driver | Option[case class] | {"v": {"f": 1.5}} | roundtrip FOptInner(Some(FInner(1.5)))
+dec | S2 PrimString in base, before driver | Option[case class] | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S2 PrimString in base, before driver | Option[case class] | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S2 PrimString in base, before driver | Option[case class] | from double | FOptInner(Some(FInner(1.5)))
+enc | S2 PrimString in base, before driver | List[case class] | {"v": [{"f": 1.5}]} | roundtrip FListInner(List(FInner(1.5)))
+dec | S2 PrimString in base, before driver | List[case class] | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S2 PrimString in base, before driver | List[case class] | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S2 PrimString in base, before driver | List[case class] | from double | FListInner(List(FInner(1.5)))
+enc | S2 PrimString in base, before driver | Map beside sibling 'count' | {"count": "x", "v": {"count": "F:1.5"}} | roundtrip FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S2 PrimString in base, before driver | Map beside sibling 'count' | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S2 PrimString in base, before driver | Map beside sibling 'count' | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S2 PrimString in base, before driver | Map beside sibling 'count' | from double | FSib(x,Map(count -> 1.5))
+registry | S3 BoxedString via withCodec | float -> FAIL CodecConfigurationException: Can't find a codec for CodecCacheKey{clazz=float, types=null}. | java.lang.Float -> org.bson.codecs.FloatCodec
+enc | S3 BoxedString via withCodec | direct | {"v": 1.5} | roundtrip FDirect(1.5)
+dec | S3 BoxedString via withCodec | direct | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S3 BoxedString via withCodec | direct | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S3 BoxedString via withCodec | direct | from double | FDirect(1.5)
+enc | S3 BoxedString via withCodec | Option | {"v": 1.5} | roundtrip FOpt(Some(1.5))
+dec | S3 BoxedString via withCodec | Option | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S3 BoxedString via withCodec | Option | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S3 BoxedString via withCodec | Option | from double | FOpt(Some(1.5))
+enc | S3 BoxedString via withCodec | List | {"v": [1.5]} | roundtrip FList(List(1.5))
+dec | S3 BoxedString via withCodec | List | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S3 BoxedString via withCodec | List | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S3 BoxedString via withCodec | List | from double | FList(List(1.5))
+enc | S3 BoxedString via withCodec | Vector | {"v": [1.5]} | roundtrip FVec(Vector(1.5))
+dec | S3 BoxedString via withCodec | Vector | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S3 BoxedString via withCodec | Vector | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S3 BoxedString via withCodec | Vector | from double | FVec(Vector(1.5))
+enc | S3 BoxedString via withCodec | Set | {"v": [1.5]} | roundtrip FSet(Set(1.5))
+dec | S3 BoxedString via withCodec | Set | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S3 BoxedString via withCodec | Set | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S3 BoxedString via withCodec | Set | from double | FSet(Set(1.5))
+enc | S3 BoxedString via withCodec | Map | {"v": {"k": 1.5}} | roundtrip FMap(Map(k -> 1.5))
+dec | S3 BoxedString via withCodec | Map | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S3 BoxedString via withCodec | Map | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S3 BoxedString via withCodec | Map | from double | FMap(Map(k -> 1.5))
+enc | S3 BoxedString via withCodec | Option[List] | {"v": [1.5]} | roundtrip FOptList(Some(List(1.5)))
+dec | S3 BoxedString via withCodec | Option[List] | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S3 BoxedString via withCodec | Option[List] | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S3 BoxedString via withCodec | Option[List] | from double | FOptList(Some(List(1.5)))
+enc | S3 BoxedString via withCodec | List[List] | {"v": [[1.5]]} | roundtrip FListList(List(List(1.5)))
+dec | S3 BoxedString via withCodec | List[List] | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S3 BoxedString via withCodec | List[List] | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S3 BoxedString via withCodec | List[List] | from double | FListList(List(List(1.5)))
+enc | S3 BoxedString via withCodec | Map[List] | {"v": {"k": [1.5]}} | roundtrip FMapList(Map(k -> List(1.5)))
+dec | S3 BoxedString via withCodec | Map[List] | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S3 BoxedString via withCodec | Map[List] | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S3 BoxedString via withCodec | Map[List] | from double | FMapList(Map(k -> List(1.5)))
+enc | S3 BoxedString via withCodec | nested case class | {"v": {"f": 1.5}} | roundtrip FOuter(FInner(1.5))
+dec | S3 BoxedString via withCodec | nested case class | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S3 BoxedString via withCodec | nested case class | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S3 BoxedString via withCodec | nested case class | from double | FOuter(FInner(1.5))
+enc | S3 BoxedString via withCodec | Option[case class] | {"v": {"f": 1.5}} | roundtrip FOptInner(Some(FInner(1.5)))
+dec | S3 BoxedString via withCodec | Option[case class] | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S3 BoxedString via withCodec | Option[case class] | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S3 BoxedString via withCodec | Option[case class] | from double | FOptInner(Some(FInner(1.5)))
+enc | S3 BoxedString via withCodec | List[case class] | {"v": [{"f": 1.5}]} | roundtrip FListInner(List(FInner(1.5)))
+dec | S3 BoxedString via withCodec | List[case class] | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S3 BoxedString via withCodec | List[case class] | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S3 BoxedString via withCodec | List[case class] | from double | FListInner(List(FInner(1.5)))
+enc | S3 BoxedString via withCodec | Map beside sibling 'count' | {"count": "x", "v": {"count": 1.5}} | roundtrip FSib(x,Map(count -> 1.5))
+dec | S3 BoxedString via withCodec | Map beside sibling 'count' | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S3 BoxedString via withCodec | Map beside sibling 'count' | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S3 BoxedString via withCodec | Map beside sibling 'count' | from double | FSib(x,Map(count -> 1.5))
+registry | S4 BoxedString in base, before driver | float -> FAIL CodecConfigurationException: Can't find a codec for CodecCacheKey{clazz=float, types=null}. | java.lang.Float -> t6.C$BoxedString$
+enc | S4 BoxedString in base, before driver | direct | {"v": 1.5} | roundtrip FDirect(1.5)
+dec | S4 BoxedString in base, before driver | direct | from F-string | FDirect(1.5)
+dec | S4 BoxedString in base, before driver | direct | from B-string | FDirect(1.5)
+dec | S4 BoxedString in base, before driver | direct | from double | FDirect(1.5)
+enc | S4 BoxedString in base, before driver | Option | {"v": 1.5} | roundtrip FOpt(Some(1.5))
+dec | S4 BoxedString in base, before driver | Option | from F-string | FOpt(Some(1.5))
+dec | S4 BoxedString in base, before driver | Option | from B-string | FOpt(Some(1.5))
+dec | S4 BoxedString in base, before driver | Option | from double | FOpt(Some(1.5))
+enc | S4 BoxedString in base, before driver | List | {"v": [1.5]} | roundtrip FList(List(1.5))
+dec | S4 BoxedString in base, before driver | List | from F-string | FList(List(1.5))
+dec | S4 BoxedString in base, before driver | List | from B-string | FList(List(1.5))
+dec | S4 BoxedString in base, before driver | List | from double | FList(List(1.5))
+enc | S4 BoxedString in base, before driver | Vector | {"v": [1.5]} | roundtrip FVec(Vector(1.5))
+dec | S4 BoxedString in base, before driver | Vector | from F-string | FVec(Vector(1.5))
+dec | S4 BoxedString in base, before driver | Vector | from B-string | FVec(Vector(1.5))
+dec | S4 BoxedString in base, before driver | Vector | from double | FVec(Vector(1.5))
+enc | S4 BoxedString in base, before driver | Set | {"v": [1.5]} | roundtrip FSet(Set(1.5))
+dec | S4 BoxedString in base, before driver | Set | from F-string | FSet(Set(1.5))
+dec | S4 BoxedString in base, before driver | Set | from B-string | FSet(Set(1.5))
+dec | S4 BoxedString in base, before driver | Set | from double | FSet(Set(1.5))
+enc | S4 BoxedString in base, before driver | Map | {"v": {"k": 1.5}} | roundtrip FMap(Map(k -> 1.5))
+dec | S4 BoxedString in base, before driver | Map | from F-string | FMap(Map(k -> 1.5))
+dec | S4 BoxedString in base, before driver | Map | from B-string | FMap(Map(k -> 1.5))
+dec | S4 BoxedString in base, before driver | Map | from double | FMap(Map(k -> 1.5))
+enc | S4 BoxedString in base, before driver | Option[List] | {"v": ["B:1.5"]} | roundtrip FOptList(Some(List(1.5)))
+dec | S4 BoxedString in base, before driver | Option[List] | from F-string | FOptList(Some(List(1.5)))
+dec | S4 BoxedString in base, before driver | Option[List] | from B-string | FOptList(Some(List(1.5)))
+dec | S4 BoxedString in base, before driver | Option[List] | from double | FOptList(Some(List(1.5)))
+enc | S4 BoxedString in base, before driver | List[List] | {"v": [["B:1.5"]]} | roundtrip FListList(List(List(1.5)))
+dec | S4 BoxedString in base, before driver | List[List] | from F-string | FListList(List(List(1.5)))
+dec | S4 BoxedString in base, before driver | List[List] | from B-string | FListList(List(List(1.5)))
+dec | S4 BoxedString in base, before driver | List[List] | from double | FListList(List(List(1.5)))
+enc | S4 BoxedString in base, before driver | Map[List] | {"v": {"k": ["B:1.5"]}} | roundtrip FMapList(Map(k -> List(1.5)))
+dec | S4 BoxedString in base, before driver | Map[List] | from F-string | FMapList(Map(k -> List(1.5)))
+dec | S4 BoxedString in base, before driver | Map[List] | from B-string | FMapList(Map(k -> List(1.5)))
+dec | S4 BoxedString in base, before driver | Map[List] | from double | FMapList(Map(k -> List(1.5)))
+enc | S4 BoxedString in base, before driver | nested case class | {"v": {"f": 1.5}} | roundtrip FOuter(FInner(1.5))
+dec | S4 BoxedString in base, before driver | nested case class | from F-string | FOuter(FInner(1.5))
+dec | S4 BoxedString in base, before driver | nested case class | from B-string | FOuter(FInner(1.5))
+dec | S4 BoxedString in base, before driver | nested case class | from double | FOuter(FInner(1.5))
+enc | S4 BoxedString in base, before driver | Option[case class] | {"v": {"f": 1.5}} | roundtrip FOptInner(Some(FInner(1.5)))
+dec | S4 BoxedString in base, before driver | Option[case class] | from F-string | FOptInner(Some(FInner(1.5)))
+dec | S4 BoxedString in base, before driver | Option[case class] | from B-string | FOptInner(Some(FInner(1.5)))
+dec | S4 BoxedString in base, before driver | Option[case class] | from double | FOptInner(Some(FInner(1.5)))
+enc | S4 BoxedString in base, before driver | List[case class] | {"v": [{"f": 1.5}]} | roundtrip FListInner(List(FInner(1.5)))
+dec | S4 BoxedString in base, before driver | List[case class] | from F-string | FListInner(List(FInner(1.5)))
+dec | S4 BoxedString in base, before driver | List[case class] | from B-string | FListInner(List(FInner(1.5)))
+dec | S4 BoxedString in base, before driver | List[case class] | from double | FListInner(List(FInner(1.5)))
+enc | S4 BoxedString in base, before driver | Map beside sibling 'count' | {"count": "x", "v": {"count": 1.5}} | roundtrip FSib(x,Map(count -> 1.5))
+dec | S4 BoxedString in base, before driver | Map beside sibling 'count' | from F-string | FSib(x,Map(count -> 1.5))
+dec | S4 BoxedString in base, before driver | Map beside sibling 'count' | from B-string | FSib(x,Map(count -> 1.5))
+dec | S4 BoxedString in base, before driver | Map beside sibling 'count' | from double | FSib(x,Map(count -> 1.5))
+registry | S5 PrimString+BoxedString in base | float -> t6.C$PrimString$ | java.lang.Float -> t6.C$BoxedString$
+enc | S5 PrimString+BoxedString in base | direct | {"v": 1.5} | roundtrip FDirect(1.5)
+dec | S5 PrimString+BoxedString in base | direct | from F-string | FDirect(1.5)
+dec | S5 PrimString+BoxedString in base | direct | from B-string | FDirect(1.5)
+dec | S5 PrimString+BoxedString in base | direct | from double | FDirect(1.5)
+enc | S5 PrimString+BoxedString in base | Option | {"v": "F:1.5"} | roundtrip FOpt(Some(1.5))
+dec | S5 PrimString+BoxedString in base | Option | from F-string | FOpt(Some(1.5))
+dec | S5 PrimString+BoxedString in base | Option | from B-string | FOpt(Some(1.5))
+dec | S5 PrimString+BoxedString in base | Option | from double | FOpt(Some(1.5))
+enc | S5 PrimString+BoxedString in base | List | {"v": ["F:1.5"]} | roundtrip FList(List(1.5))
+dec | S5 PrimString+BoxedString in base | List | from F-string | FList(List(1.5))
+dec | S5 PrimString+BoxedString in base | List | from B-string | FList(List(1.5))
+dec | S5 PrimString+BoxedString in base | List | from double | FList(List(1.5))
+enc | S5 PrimString+BoxedString in base | Vector | {"v": ["F:1.5"]} | roundtrip FVec(Vector(1.5))
+dec | S5 PrimString+BoxedString in base | Vector | from F-string | FVec(Vector(1.5))
+dec | S5 PrimString+BoxedString in base | Vector | from B-string | FVec(Vector(1.5))
+dec | S5 PrimString+BoxedString in base | Vector | from double | FVec(Vector(1.5))
+enc | S5 PrimString+BoxedString in base | Set | {"v": ["F:1.5"]} | roundtrip FSet(Set(1.5))
+dec | S5 PrimString+BoxedString in base | Set | from F-string | FSet(Set(1.5))
+dec | S5 PrimString+BoxedString in base | Set | from B-string | FSet(Set(1.5))
+dec | S5 PrimString+BoxedString in base | Set | from double | FSet(Set(1.5))
+enc | S5 PrimString+BoxedString in base | Map | {"v": {"k": "F:1.5"}} | roundtrip FMap(Map(k -> 1.5))
+dec | S5 PrimString+BoxedString in base | Map | from F-string | FMap(Map(k -> 1.5))
+dec | S5 PrimString+BoxedString in base | Map | from B-string | FMap(Map(k -> 1.5))
+dec | S5 PrimString+BoxedString in base | Map | from double | FMap(Map(k -> 1.5))
+enc | S5 PrimString+BoxedString in base | Option[List] | {"v": ["B:1.5"]} | roundtrip FOptList(Some(List(1.5)))
+dec | S5 PrimString+BoxedString in base | Option[List] | from F-string | FOptList(Some(List(1.5)))
+dec | S5 PrimString+BoxedString in base | Option[List] | from B-string | FOptList(Some(List(1.5)))
+dec | S5 PrimString+BoxedString in base | Option[List] | from double | FOptList(Some(List(1.5)))
+enc | S5 PrimString+BoxedString in base | List[List] | {"v": [["B:1.5"]]} | roundtrip FListList(List(List(1.5)))
+dec | S5 PrimString+BoxedString in base | List[List] | from F-string | FListList(List(List(1.5)))
+dec | S5 PrimString+BoxedString in base | List[List] | from B-string | FListList(List(List(1.5)))
+dec | S5 PrimString+BoxedString in base | List[List] | from double | FListList(List(List(1.5)))
+enc | S5 PrimString+BoxedString in base | Map[List] | {"v": {"k": ["B:1.5"]}} | roundtrip FMapList(Map(k -> List(1.5)))
+dec | S5 PrimString+BoxedString in base | Map[List] | from F-string | FMapList(Map(k -> List(1.5)))
+dec | S5 PrimString+BoxedString in base | Map[List] | from B-string | FMapList(Map(k -> List(1.5)))
+dec | S5 PrimString+BoxedString in base | Map[List] | from double | FMapList(Map(k -> List(1.5)))
+enc | S5 PrimString+BoxedString in base | nested case class | {"v": {"f": 1.5}} | roundtrip FOuter(FInner(1.5))
+dec | S5 PrimString+BoxedString in base | nested case class | from F-string | FOuter(FInner(1.5))
+dec | S5 PrimString+BoxedString in base | nested case class | from B-string | FOuter(FInner(1.5))
+dec | S5 PrimString+BoxedString in base | nested case class | from double | FOuter(FInner(1.5))
+enc | S5 PrimString+BoxedString in base | Option[case class] | {"v": {"f": 1.5}} | roundtrip FOptInner(Some(FInner(1.5)))
+dec | S5 PrimString+BoxedString in base | Option[case class] | from F-string | FOptInner(Some(FInner(1.5)))
+dec | S5 PrimString+BoxedString in base | Option[case class] | from B-string | FOptInner(Some(FInner(1.5)))
+dec | S5 PrimString+BoxedString in base | Option[case class] | from double | FOptInner(Some(FInner(1.5)))
+enc | S5 PrimString+BoxedString in base | List[case class] | {"v": [{"f": 1.5}]} | roundtrip FListInner(List(FInner(1.5)))
+dec | S5 PrimString+BoxedString in base | List[case class] | from F-string | FListInner(List(FInner(1.5)))
+dec | S5 PrimString+BoxedString in base | List[case class] | from B-string | FListInner(List(FInner(1.5)))
+dec | S5 PrimString+BoxedString in base | List[case class] | from double | FListInner(List(FInner(1.5)))
+enc | S5 PrimString+BoxedString in base | Map beside sibling 'count' | {"count": "x", "v": {"count": "F:1.5"}} | roundtrip FSib(x,Map(count -> 1.5))
+dec | S5 PrimString+BoxedString in base | Map beside sibling 'count' | from F-string | FSib(x,Map(count -> 1.5))
+dec | S5 PrimString+BoxedString in base | Map beside sibling 'count' | from B-string | FSib(x,Map(count -> 1.5))
+dec | S5 PrimString+BoxedString in base | Map beside sibling 'count' | from double | FSib(x,Map(count -> 1.5))
+registry | S6 PrimDouble via withCodec | float -> t6.C$PrimDouble$ | java.lang.Float -> org.bson.codecs.FloatCodec
+enc | S6 PrimDouble via withCodec | direct | {"v": 1.5} | roundtrip FDirect(1.5)
+dec | S6 PrimDouble via withCodec | direct | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S6 PrimDouble via withCodec | direct | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S6 PrimDouble via withCodec | direct | from double | FDirect(1.5)
+enc | S6 PrimDouble via withCodec | Option | {"v": 1.5} | roundtrip FOpt(Some(1.5))
+dec | S6 PrimDouble via withCodec | Option | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S6 PrimDouble via withCodec | Option | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S6 PrimDouble via withCodec | Option | from double | FOpt(Some(1.5))
+enc | S6 PrimDouble via withCodec | List | {"v": [1.5]} | roundtrip FList(List(1.5))
+dec | S6 PrimDouble via withCodec | List | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S6 PrimDouble via withCodec | List | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S6 PrimDouble via withCodec | List | from double | FList(List(1.5))
+enc | S6 PrimDouble via withCodec | Vector | {"v": [1.5]} | roundtrip FVec(Vector(1.5))
+dec | S6 PrimDouble via withCodec | Vector | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S6 PrimDouble via withCodec | Vector | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S6 PrimDouble via withCodec | Vector | from double | FVec(Vector(1.5))
+enc | S6 PrimDouble via withCodec | Set | {"v": [1.5]} | roundtrip FSet(Set(1.5))
+dec | S6 PrimDouble via withCodec | Set | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S6 PrimDouble via withCodec | Set | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S6 PrimDouble via withCodec | Set | from double | FSet(Set(1.5))
+enc | S6 PrimDouble via withCodec | Map | {"v": {"k": 1.5}} | roundtrip FMap(Map(k -> 1.5))
+dec | S6 PrimDouble via withCodec | Map | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S6 PrimDouble via withCodec | Map | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S6 PrimDouble via withCodec | Map | from double | FMap(Map(k -> 1.5))
+enc | S6 PrimDouble via withCodec | Option[List] | {"v": [1.5]} | roundtrip FOptList(Some(List(1.5)))
+dec | S6 PrimDouble via withCodec | Option[List] | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S6 PrimDouble via withCodec | Option[List] | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S6 PrimDouble via withCodec | Option[List] | from double | FOptList(Some(List(1.5)))
+enc | S6 PrimDouble via withCodec | List[List] | {"v": [[1.5]]} | roundtrip FListList(List(List(1.5)))
+dec | S6 PrimDouble via withCodec | List[List] | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S6 PrimDouble via withCodec | List[List] | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S6 PrimDouble via withCodec | List[List] | from double | FListList(List(List(1.5)))
+enc | S6 PrimDouble via withCodec | Map[List] | {"v": {"k": [1.5]}} | roundtrip FMapList(Map(k -> List(1.5)))
+dec | S6 PrimDouble via withCodec | Map[List] | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S6 PrimDouble via withCodec | Map[List] | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S6 PrimDouble via withCodec | Map[List] | from double | FMapList(Map(k -> List(1.5)))
+enc | S6 PrimDouble via withCodec | nested case class | {"v": {"f": 1.5}} | roundtrip FOuter(FInner(1.5))
+dec | S6 PrimDouble via withCodec | nested case class | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S6 PrimDouble via withCodec | nested case class | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S6 PrimDouble via withCodec | nested case class | from double | FOuter(FInner(1.5))
+enc | S6 PrimDouble via withCodec | Option[case class] | {"v": {"f": 1.5}} | roundtrip FOptInner(Some(FInner(1.5)))
+dec | S6 PrimDouble via withCodec | Option[case class] | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S6 PrimDouble via withCodec | Option[case class] | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S6 PrimDouble via withCodec | Option[case class] | from double | FOptInner(Some(FInner(1.5)))
+enc | S6 PrimDouble via withCodec | List[case class] | {"v": [{"f": 1.5}]} | roundtrip FListInner(List(FInner(1.5)))
+dec | S6 PrimDouble via withCodec | List[case class] | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S6 PrimDouble via withCodec | List[case class] | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S6 PrimDouble via withCodec | List[case class] | from double | FListInner(List(FInner(1.5)))
+enc | S6 PrimDouble via withCodec | Map beside sibling 'count' | {"count": "x", "v": {"count": 1.5}} | roundtrip FSib(x,Map(count -> 1.5))
+dec | S6 PrimDouble via withCodec | Map beside sibling 'count' | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S6 PrimDouble via withCodec | Map beside sibling 'count' | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S6 PrimDouble via withCodec | Map beside sibling 'count' | from double | FSib(x,Map(count -> 1.5))
+registry | S7 PrimReject via withCodec | float -> t6.C$PrimReject$ | java.lang.Float -> org.bson.codecs.FloatCodec
+enc | S7 PrimReject via withCodec | direct | {"v": 1.5} | roundtrip FDirect(1.5)
+dec | S7 PrimReject via withCodec | direct | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S7 PrimReject via withCodec | direct | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S7 PrimReject via withCodec | direct | from double | FDirect(1.5)
+enc | S7 PrimReject via withCodec | Option | FAIL IllegalStateException: custom float codec rejects 1.5 | roundtrip FAIL IllegalStateException: custom float codec rejects 1.5
+dec | S7 PrimReject via withCodec | Option | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S7 PrimReject via withCodec | Option | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S7 PrimReject via withCodec | Option | from double | FOpt(Some(1.5))
+enc | S7 PrimReject via withCodec | List | FAIL IllegalStateException: custom float codec rejects 1.5 | roundtrip FAIL IllegalStateException: custom float codec rejects 1.5
+dec | S7 PrimReject via withCodec | List | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S7 PrimReject via withCodec | List | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S7 PrimReject via withCodec | List | from double | FList(List(1.5))
+enc | S7 PrimReject via withCodec | Vector | FAIL IllegalStateException: custom float codec rejects 1.5 | roundtrip FAIL IllegalStateException: custom float codec rejects 1.5
+dec | S7 PrimReject via withCodec | Vector | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S7 PrimReject via withCodec | Vector | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S7 PrimReject via withCodec | Vector | from double | FVec(Vector(1.5))
+enc | S7 PrimReject via withCodec | Set | FAIL IllegalStateException: custom float codec rejects 1.5 | roundtrip FAIL IllegalStateException: custom float codec rejects 1.5
+dec | S7 PrimReject via withCodec | Set | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S7 PrimReject via withCodec | Set | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S7 PrimReject via withCodec | Set | from double | FSet(Set(1.5))
+enc | S7 PrimReject via withCodec | Map | FAIL IllegalStateException: custom float codec rejects 1.5 | roundtrip FAIL IllegalStateException: custom float codec rejects 1.5
+dec | S7 PrimReject via withCodec | Map | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S7 PrimReject via withCodec | Map | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S7 PrimReject via withCodec | Map | from double | FMap(Map(k -> 1.5))
+enc | S7 PrimReject via withCodec | Option[List] | {"v": [1.5]} | roundtrip FOptList(Some(List(1.5)))
+dec | S7 PrimReject via withCodec | Option[List] | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S7 PrimReject via withCodec | Option[List] | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S7 PrimReject via withCodec | Option[List] | from double | FOptList(Some(List(1.5)))
+enc | S7 PrimReject via withCodec | List[List] | {"v": [[1.5]]} | roundtrip FListList(List(List(1.5)))
+dec | S7 PrimReject via withCodec | List[List] | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S7 PrimReject via withCodec | List[List] | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S7 PrimReject via withCodec | List[List] | from double | FListList(List(List(1.5)))
+enc | S7 PrimReject via withCodec | Map[List] | {"v": {"k": [1.5]}} | roundtrip FMapList(Map(k -> List(1.5)))
+dec | S7 PrimReject via withCodec | Map[List] | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S7 PrimReject via withCodec | Map[List] | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S7 PrimReject via withCodec | Map[List] | from double | FMapList(Map(k -> List(1.5)))
+enc | S7 PrimReject via withCodec | nested case class | {"v": {"f": 1.5}} | roundtrip FOuter(FInner(1.5))
+dec | S7 PrimReject via withCodec | nested case class | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S7 PrimReject via withCodec | nested case class | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S7 PrimReject via withCodec | nested case class | from double | FOuter(FInner(1.5))
+enc | S7 PrimReject via withCodec | Option[case class] | {"v": {"f": 1.5}} | roundtrip FOptInner(Some(FInner(1.5)))
+dec | S7 PrimReject via withCodec | Option[case class] | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S7 PrimReject via withCodec | Option[case class] | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S7 PrimReject via withCodec | Option[case class] | from double | FOptInner(Some(FInner(1.5)))
+enc | S7 PrimReject via withCodec | List[case class] | {"v": [{"f": 1.5}]} | roundtrip FListInner(List(FInner(1.5)))
+dec | S7 PrimReject via withCodec | List[case class] | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S7 PrimReject via withCodec | List[case class] | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S7 PrimReject via withCodec | List[case class] | from double | FListInner(List(FInner(1.5)))
+enc | S7 PrimReject via withCodec | Map beside sibling 'count' | FAIL IllegalStateException: custom float codec rejects 1.5 | roundtrip FAIL IllegalStateException: custom float codec rejects 1.5
+dec | S7 PrimReject via withCodec | Map beside sibling 'count' | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S7 PrimReject via withCodec | Map beside sibling 'count' | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S7 PrimReject via withCodec | Map beside sibling 'count' | from double | FSib(x,Map(count -> 1.5))
+registry | S8 PrimRejectCce via withCodec | float -> t6.C$PrimRejectCce$ | java.lang.Float -> org.bson.codecs.FloatCodec
+enc | S8 PrimRejectCce via withCodec | direct | {"v": 1.5} | roundtrip FDirect(1.5)
+dec | S8 PrimRejectCce via withCodec | direct | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S8 PrimRejectCce via withCodec | direct | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S8 PrimRejectCce via withCodec | direct | from double | FDirect(1.5)
+enc | S8 PrimRejectCce via withCodec | Option | FAIL IllegalArgumentException: No codec found for type: float <- CodecConfigurationException: custom float codec refuses 1.5 | roundtrip FAIL IllegalArgumentException: No codec found for type: float <- CodecConfigurationException: custom float codec refuses 1.5
+dec | S8 PrimRejectCce via withCodec | Option | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S8 PrimRejectCce via withCodec | Option | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S8 PrimRejectCce via withCodec | Option | from double | FOpt(Some(1.5))
+enc | S8 PrimRejectCce via withCodec | List | FAIL IllegalArgumentException: No codec found for type: float <- CodecConfigurationException: custom float codec refuses 1.5 | roundtrip FAIL IllegalArgumentException: No codec found for type: float <- CodecConfigurationException: custom float codec refuses 1.5
+dec | S8 PrimRejectCce via withCodec | List | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S8 PrimRejectCce via withCodec | List | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S8 PrimRejectCce via withCodec | List | from double | FList(List(1.5))
+enc | S8 PrimRejectCce via withCodec | Vector | FAIL IllegalArgumentException: No codec found for type: float <- CodecConfigurationException: custom float codec refuses 1.5 | roundtrip FAIL IllegalArgumentException: No codec found for type: float <- CodecConfigurationException: custom float codec refuses 1.5
+dec | S8 PrimRejectCce via withCodec | Vector | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S8 PrimRejectCce via withCodec | Vector | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S8 PrimRejectCce via withCodec | Vector | from double | FVec(Vector(1.5))
+enc | S8 PrimRejectCce via withCodec | Set | FAIL IllegalArgumentException: No codec found for type: float <- CodecConfigurationException: custom float codec refuses 1.5 | roundtrip FAIL IllegalArgumentException: No codec found for type: float <- CodecConfigurationException: custom float codec refuses 1.5
+dec | S8 PrimRejectCce via withCodec | Set | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S8 PrimRejectCce via withCodec | Set | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S8 PrimRejectCce via withCodec | Set | from double | FSet(Set(1.5))
+enc | S8 PrimRejectCce via withCodec | Map | FAIL IllegalArgumentException: No codec found for type: float <- CodecConfigurationException: custom float codec refuses 1.5 | roundtrip FAIL IllegalArgumentException: No codec found for type: float <- CodecConfigurationException: custom float codec refuses 1.5
+dec | S8 PrimRejectCce via withCodec | Map | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S8 PrimRejectCce via withCodec | Map | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S8 PrimRejectCce via withCodec | Map | from double | FMap(Map(k -> 1.5))
+enc | S8 PrimRejectCce via withCodec | Option[List] | {"v": [1.5]} | roundtrip FOptList(Some(List(1.5)))
+dec | S8 PrimRejectCce via withCodec | Option[List] | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S8 PrimRejectCce via withCodec | Option[List] | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S8 PrimRejectCce via withCodec | Option[List] | from double | FOptList(Some(List(1.5)))
+enc | S8 PrimRejectCce via withCodec | List[List] | {"v": [[1.5]]} | roundtrip FListList(List(List(1.5)))
+dec | S8 PrimRejectCce via withCodec | List[List] | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S8 PrimRejectCce via withCodec | List[List] | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S8 PrimRejectCce via withCodec | List[List] | from double | FListList(List(List(1.5)))
+enc | S8 PrimRejectCce via withCodec | Map[List] | {"v": {"k": [1.5]}} | roundtrip FMapList(Map(k -> List(1.5)))
+dec | S8 PrimRejectCce via withCodec | Map[List] | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S8 PrimRejectCce via withCodec | Map[List] | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S8 PrimRejectCce via withCodec | Map[List] | from double | FMapList(Map(k -> List(1.5)))
+enc | S8 PrimRejectCce via withCodec | nested case class | {"v": {"f": 1.5}} | roundtrip FOuter(FInner(1.5))
+dec | S8 PrimRejectCce via withCodec | nested case class | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S8 PrimRejectCce via withCodec | nested case class | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S8 PrimRejectCce via withCodec | nested case class | from double | FOuter(FInner(1.5))
+enc | S8 PrimRejectCce via withCodec | Option[case class] | {"v": {"f": 1.5}} | roundtrip FOptInner(Some(FInner(1.5)))
+dec | S8 PrimRejectCce via withCodec | Option[case class] | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S8 PrimRejectCce via withCodec | Option[case class] | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S8 PrimRejectCce via withCodec | Option[case class] | from double | FOptInner(Some(FInner(1.5)))
+enc | S8 PrimRejectCce via withCodec | List[case class] | {"v": [{"f": 1.5}]} | roundtrip FListInner(List(FInner(1.5)))
+dec | S8 PrimRejectCce via withCodec | List[case class] | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S8 PrimRejectCce via withCodec | List[case class] | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S8 PrimRejectCce via withCodec | List[case class] | from double | FListInner(List(FInner(1.5)))
+enc | S8 PrimRejectCce via withCodec | Map beside sibling 'count' | FAIL IllegalArgumentException: No codec found for type: float <- CodecConfigurationException: custom float codec refuses 1.5 | roundtrip FAIL IllegalArgumentException: No codec found for type: float <- CodecConfigurationException: custom float codec refuses 1.5
+dec | S8 PrimRejectCce via withCodec | Map beside sibling 'count' | from F-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S8 PrimRejectCce via withCodec | Map beside sibling 'count' | from B-string | FAIL BsonInvalidOperationException: Invalid numeric type, found: STRING
+dec | S8 PrimRejectCce via withCodec | Map beside sibling 'count' | from double | FSib(x,Map(count -> 1.5))

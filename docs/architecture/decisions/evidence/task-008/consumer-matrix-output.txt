@@ -1,0 +1,73 @@
+# Consumer probe (Probe.scala + Models.scala, two sbt modules: models / app). Compiled against <jar A>, run with <jar B> substituted
+# on the classpath. JDK 21.0.11 (Corretto), Scala 3.3.9, mongo-scala-driver 5.15.0, MongoClient.DEFAULT_CODEC_REGISTRY.
+# published = io.github.mbannour:mongoscala3codec_3:1.0.1 from Maven Central.
+# candidate = final TASK-008 working tree, 'sbt package' (1.0.1+0-43aeb95a+20261207-0844-SNAPSHOT; never published).
+# Result: output depends only on the jar compiled against. Candidate vs published differ only in the F-04 and F-01 lines.
+
+## compiled against published, run on published (exit 0)
+quickstart encode   | {"name": "Ada", "address": {"street": "Main", "city": "Paris"}, "tags": ["a"]}
+quickstart decode   | User(Ada,Address(Main,Paris),List(a))
+F-04 decode         | FAIL BsonInvalidOperationException: readString can only be called when CurrentBSONType is STRING, not when CurrentBSONType is INT32.
+direct  default | {"f": 1.5}
+Option  default | FAIL IllegalArgumentException: No codec found for type: float <- CodecConfigurationException: Can't find a codec for CodecCacheKey{clazz=float, types=null}.
+List    default | FAIL IllegalArgumentException: No codec found for type: float <- CodecConfigurationException: Can't find a codec for CodecCacheKey{clazz=float, types=null}.
+Map     default | FAIL IllegalArgumentException: No codec found for type: float <- CodecConfigurationException: Can't find a codec for CodecCacheKey{clazz=float, types=null}.
+direct  custom-float | {"f": 1.5}
+Option  custom-float | {"f": "p1.5"}
+List    custom-float | {"f": ["p1.5"]}
+Map     custom-float | {"f": {"k": "p1.5"}}
+direct  failing-provider | {"f": 1.5}
+Option  failing-provider | FAIL IllegalArgumentException: No codec found for type: float <- CodecConfigurationException: float provider misconfigured
+List    failing-provider | FAIL IllegalArgumentException: No codec found for type: float <- CodecConfigurationException: float provider misconfigured
+Map     failing-provider | FAIL IllegalArgumentException: No codec found for type: float <- CodecConfigurationException: float provider misconfigured
+
+## compiled against published, run on candidate (exit 0)
+quickstart encode   | {"name": "Ada", "address": {"street": "Main", "city": "Paris"}, "tags": ["a"]}
+quickstart decode   | User(Ada,Address(Main,Paris),List(a))
+F-04 decode         | FAIL BsonInvalidOperationException: readString can only be called when CurrentBSONType is STRING, not when CurrentBSONType is INT32.
+direct  default | {"f": 1.5}
+Option  default | FAIL IllegalArgumentException: No codec found for type: float <- CodecConfigurationException: Can't find a codec for CodecCacheKey{clazz=float, types=null}.
+List    default | FAIL IllegalArgumentException: No codec found for type: float <- CodecConfigurationException: Can't find a codec for CodecCacheKey{clazz=float, types=null}.
+Map     default | FAIL IllegalArgumentException: No codec found for type: float <- CodecConfigurationException: Can't find a codec for CodecCacheKey{clazz=float, types=null}.
+direct  custom-float | {"f": 1.5}
+Option  custom-float | {"f": "p1.5"}
+List    custom-float | {"f": ["p1.5"]}
+Map     custom-float | {"f": {"k": "p1.5"}}
+direct  failing-provider | {"f": 1.5}
+Option  failing-provider | FAIL IllegalArgumentException: No codec found for type: float <- CodecConfigurationException: float provider misconfigured
+List    failing-provider | FAIL IllegalArgumentException: No codec found for type: float <- CodecConfigurationException: float provider misconfigured
+Map     failing-provider | FAIL IllegalArgumentException: No codec found for type: float <- CodecConfigurationException: float provider misconfigured
+
+## compiled against candidate, run on published (exit 0)
+quickstart encode   | {"name": "Ada", "address": {"street": "Main", "city": "Paris"}, "tags": ["a"]}
+quickstart decode   | User(Ada,Address(Main,Paris),List(a))
+F-04 decode         | Sib(x,Map(count -> 1, k -> 2)) valueClasses=Integer,Integer
+direct  default | {"f": 1.5}
+Option  default | {"f": 1.5}
+List    default | {"f": [1.5]}
+Map     default | {"f": {"k": 1.5}}
+direct  custom-float | {"f": 1.5}
+Option  custom-float | {"f": "p1.5"}
+List    custom-float | {"f": ["p1.5"]}
+Map     custom-float | {"f": {"k": "p1.5"}}
+direct  failing-provider | {"f": 1.5}
+Option  failing-provider | FAIL IllegalArgumentException: No codec found for type: float <- CodecConfigurationException: float provider misconfigured
+List    failing-provider | FAIL IllegalArgumentException: No codec found for type: float <- CodecConfigurationException: float provider misconfigured
+Map     failing-provider | FAIL IllegalArgumentException: No codec found for type: float <- CodecConfigurationException: float provider misconfigured
+
+## compiled against candidate, run on candidate (exit 0)
+quickstart encode   | {"name": "Ada", "address": {"street": "Main", "city": "Paris"}, "tags": ["a"]}
+quickstart decode   | User(Ada,Address(Main,Paris),List(a))
+F-04 decode         | Sib(x,Map(count -> 1, k -> 2)) valueClasses=Integer,Integer
+direct  default | {"f": 1.5}
+Option  default | {"f": 1.5}
+List    default | {"f": [1.5]}
+Map     default | {"f": {"k": 1.5}}
+direct  custom-float | {"f": 1.5}
+Option  custom-float | {"f": "p1.5"}
+List    custom-float | {"f": ["p1.5"]}
+Map     custom-float | {"f": {"k": "p1.5"}}
+direct  failing-provider | {"f": 1.5}
+Option  failing-provider | FAIL IllegalArgumentException: No codec found for type: float <- CodecConfigurationException: float provider misconfigured
+List    failing-provider | FAIL IllegalArgumentException: No codec found for type: float <- CodecConfigurationException: float provider misconfigured
+Map     failing-provider | FAIL IllegalArgumentException: No codec found for type: float <- CodecConfigurationException: float provider misconfigured
