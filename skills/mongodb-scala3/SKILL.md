@@ -5,7 +5,7 @@ license: Apache-2.0
 compatibility: Scala 3.3.1+ with sbt, Mill or scala-cli; official MongoDB Scala/Java driver 5.7.0+; JDK 11+. Network access to Maven Central and GitHub for dependency resolution and docs.
 metadata:
   library: "io.github.mbannour:mongoscala3codec_3"
-  latest-release: "1.0.1"
+  latest-release: "1.0.2"
   repository: "https://github.com/mbannour/MongoScala3Codec"
 ---
 
@@ -16,7 +16,7 @@ and returns an ordinary `CodecRegistry` for the official MongoDB driver. It is a
 consumer applications; it does not replace the driver.
 
 Coordinates (latest release, verify on Maven Central before use):
-`"io.github.mbannour" %% "mongoscala3codec" % "1.0.1"`. A separate artifact named
+`"io.github.mbannour" %% "mongoscala3codec" % "1.0.2"`. A separate artifact named
 `mongoscala3codecs` (with an **s**) holds only one early milestone, `0.0.1-M1` (2024). Do not use it.
 
 ## Rules
@@ -43,8 +43,8 @@ Coordinates (latest release, verify on Maven Central before use):
    `Macros.createCodecProvider`, hand-written `Codec[`, `CodecProvider`, `withCodecRegistry`.
 4. **Read the docs for the installed version.** Released docs live at the git tag:
    `https://github.com/mbannour/MongoScala3Codec/blob/v<version>/README.md` (for example
-   `v1.0.1`). [references/compatibility-risks.md](references/compatibility-risks.md) records
-   what differs between 1.0.1 and the unreleased `main` branch.
+   `v1.0.2`). [references/compatibility-risks.md](references/compatibility-risks.md) records
+   what differs between 1.0.1 and 1.0.2.
 5. **Decide whether the library is needed.** The official driver (Scala 3, 5.7.0+) already has
    `Macros.createCodecProvider[T]()`. Prefer MongoScala3Codec when the task needs what it adds:
    compile-time diagnostics for unsupported fields, discriminated sealed hierarchies with a

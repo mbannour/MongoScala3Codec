@@ -241,7 +241,7 @@ val registry = RegistryBuilder
 ```scala
 // build.sbt
 libraryDependencies ++= Seq(
-  "io.github.mbannour" %% "mongoscala3codec" % "1.0.1",
+  "io.github.mbannour" %% "mongoscala3codec" % "1.0.2",
   "org.mongodb.scala" %% "mongo-scala-driver" % "5.15.0"
 )
 

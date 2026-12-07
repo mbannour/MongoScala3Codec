@@ -135,7 +135,7 @@ Only the kinds in the first row below round-trip. Every other collection kind co
 | `mutable.Map[String, V]`, `Array[T]` (`T` ≠ `Byte`), `java.util.List[T]` | fails | fails |
 | `List[Option[T]]`, `Map[String, Option[T]]` | fails: `No codec found for sealed trait: scala.Option` | — |
 
-A `Float` element is a BSON double on `main` (unreleased); in 1.0.1 a `Float` element fails on
+A `Float` element is a BSON double since 1.0.2; in 1.0.1 a `Float` element fails on
 encode unless the registry holds a codec for the primitive `float` class. See the footnotes in
 [README § Supported model features](../README.md#supported-model-features).
 
@@ -156,7 +156,7 @@ array-of-pairs fallback.
 
 `TreeMap`, `ListMap` and `SortedMap` encode but fail on decode; `mutable.Map` fails on encode.
 In 1.0.1, a map value whose key equals the name of another field of the model is decoded with that
-field's type; on `main` (unreleased) every value is decoded as `V`.
+field's type; since 1.0.2 every value is decoded as `V`.
 
 ### Enums
 

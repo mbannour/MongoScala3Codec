@@ -1,7 +1,7 @@
 # Behaviors to check before writing or migrating data
 
-Measured on the published **1.0.1** artifact and on `main` (driver 5.15.0). Rows marked *main*
-describe unreleased changes, planned for 1.0.2. Do not rely on them with 1.0.1.
+Measured on the published **1.0.1** and **1.0.2** artifacts (driver 5.15.0). Rows marked *1.0.2*
+describe changes released in 1.0.2. Do not rely on them with 1.0.1.
 
 ## UUID
 
@@ -30,8 +30,8 @@ describe unreleased changes, planned for 1.0.2. Do not rely on them with 1.0.1.
 - 1.0.1: fails on encode, `No codec found for type: float`, unless the registry has a codec for
   the **primitive** `float` class (`getEncoderClass = classOf[Float]`), which then writes it. A
   primitive-`float` codec that writes `writeDouble(v.toDouble)` produces the same documents as
-  *main*.
-- *main*: BSON double (the binary widening, `0.1f` → `0.10000000149011612`) when the registry
+  1.0.2.
+- *1.0.2*: BSON double (the binary widening, `0.1f` → `0.10000000149011612`) when the registry
   reports no primitive-`float` codec. A registered primitive-`float` codec is still used, and a
   provider that throws during that lookup still fails the write, both as in 1.0.1.
 - The change is in macro-generated code: it applies only to models compiled against the new
@@ -50,7 +50,7 @@ describe unreleased changes, planned for 1.0.2. Do not rely on them with 1.0.1.
   scala.Option`).
 - `Map` keys must be `String` (compile error otherwise).
 - 1.0.1: a map value whose key equals a sibling field's name is decoded with that field's type
-  (`readString can only be called when CurrentBSONType is STRING, …`). Fixed on *main*.
+  (`readString can only be called when CurrentBSONType is STRING, …`). Fixed in 1.0.2.
 
 ## Enums and discriminators
 
