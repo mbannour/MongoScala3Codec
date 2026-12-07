@@ -240,7 +240,7 @@ object CaseClassCodecGenerator:
               val typeArgs = fieldTypeArgs.getOrElse(name, List.empty)
               if typeArgs.isEmpty then reader.skipValue()
               else
-                val value = readValue(reader, decoderContext, typeArgs.head, typeArgs.tail, fieldTypeArgs)
+                val value = readValue(reader, decoderContext, typeArgs.head, typeArgs.tail)
                 fieldsData += (name -> value)
           end while
           reader.readEndDocument()
@@ -294,14 +294,13 @@ object CaseClassCodecGenerator:
             reader: BsonReader,
             decoderContext: DecoderContext,
             clazz: Class[V],
-            typeArgs: List[Class[?]],
-            fieldTypeArgs: Map[String, List[Class[?]]]
+            typeArgs: List[Class[?]]
         ): V =
           reader.getCurrentBsonType match
             case BsonType.DOCUMENT =>
-              readDocument(reader, decoderContext, clazz, typeArgs, fieldTypeArgs)
+              readDocument(reader, decoderContext, clazz, typeArgs)
             case BsonType.ARRAY =>
-              readArray(reader, decoderContext, clazz, typeArgs, fieldTypeArgs)
+              readArray(reader, decoderContext, clazz, typeArgs)
             case BsonType.NULL =>
               reader.readNull()
               null.asInstanceOf[V]
@@ -345,8 +344,7 @@ object CaseClassCodecGenerator:
             reader: BsonReader,
             decoderContext: DecoderContext,
             clazz: Class[V],
-            typeArgs: List[Class[?]],
-            fieldTypeArgs: Map[String, List[Class[?]]]
+            typeArgs: List[Class[?]]
         ): V =
           if typeArgs.isEmpty then
             throw new BsonInvalidOperationException(
@@ -355,7 +353,7 @@ object CaseClassCodecGenerator:
           reader.readStartArray()
           val elements = mutable.ListBuffer.empty[Any]
           while reader.readBsonType != BsonType.END_OF_DOCUMENT do
-            elements.append(readValue(reader, decoderContext, typeArgs.head, typeArgs.tail, fieldTypeArgs))
+            elements.append(readValue(reader, decoderContext, typeArgs.head, typeArgs.tail))
           reader.readEndArray()
           val result =
             if classOf[Set[?]].isAssignableFrom(clazz) then elements.toSet
@@ -364,31 +362,28 @@ object CaseClassCodecGenerator:
           result.asInstanceOf[V]
         end readArray
 
-        /** Reads a document from the BSON reader and returns either a decoded object or a Map. */
+        /** Reads a document from the BSON reader and returns either a decoded object or a Map.
+          *
+          * A product (case class or sealed type), or a type without type arguments, is decoded by its own codec, which owns its field
+          * metadata. Any other document reaching this branch is read as a `Map[String, V]`, whose `typeArgs` are V's flattened type: every
+          * entry is read as V, whatever its key. The key is data, so it must never be looked up in the enclosing model's field table (F-04:
+          * a key equal to a sibling field's name used to select that field's type).
+          */
         private def readDocument[V](
             reader: BsonReader,
             decoderContext: DecoderContext,
             clazz: Class[V],
-            typeArgs: List[Class[?]],
-            fieldTypeArgs: Map[String, List[Class[?]]]
+            typeArgs: List[Class[?]]
         ): V =
           if classToCaseClassMap.getOrElse(clazz, false) || typeArgs.isEmpty then getCodec(clazz).decode(reader, decoderContext)
           else
+            val valueClass = typeArgs.head
+            val valueTypeArgs = typeArgs.tail
             val docFields = mutable.Map.empty[String, Any]
             reader.readStartDocument()
             while reader.readBsonType != BsonType.END_OF_DOCUMENT do
               val name = reader.readName
-              val fieldTypeArgsForField = fieldTypeArgs.getOrElse(name, typeArgs)
-              if fieldTypeArgsForField.isEmpty then reader.skipValue()
-              else
-                docFields += (name -> readValue(
-                  reader,
-                  decoderContext,
-                  fieldTypeArgsForField.head,
-                  fieldTypeArgsForField.tail,
-                  fieldTypeArgs
-                ))
-              end if
+              docFields += (name -> readValue(reader, decoderContext, valueClass, valueTypeArgs))
             end while
             reader.readEndDocument()
             docFields.toMap.asInstanceOf[V]
