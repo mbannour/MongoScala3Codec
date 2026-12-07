@@ -357,3 +357,17 @@ passed / 29 pending, statement 84.88 %, branch 80.04 %); unit 1303 / 29 pending 
 compile and `llms-full.txt --check` pass. Before/after: 35 reader cases fail on the unfixed code
 and pass on the fix; the integration test reads raw values before and Options after. Details:
 [evidence/task-017](decisions/evidence/task-017/verification-summary.txt).
+
+## TASK-017A — sbt heap for test compilation
+
+2026-12-07. PR #102 (TASK-017) failed in CI on all twelve Scala 3.3.1/3.4.2/3.6.3 cells with
+`java.lang.OutOfMemoryError: Java heap space` while compiling test sources: the sbt launcher's
+default is `-Xms1024m -Xmx1024m -Xss4M`, and `main` was already at the edge (with a 1 GB heap,
+`++3.3.1 clean Test/compile` passes but spends about half its time in GC with 0.04 GB free; the
+TASK-017 branch fails the same way as CI). Local runs had used a 4 GB heap and did not show it.
+
+Fix: `.jvmopts` with `-Xmx3g -Xss4m` (effective in sbt's JVM: max heap 3072 MB, arguments
+`[-Xmx3g, -Xss4m, …]`). GitHub-hosted `ubuntu-latest` runners for public repositories have 16 GB
+of RAM, enough for the sbt JVM plus the forked test JVM and the MongoDB container. Build memory
+only; the JVM 11 bytecode target and the published artifact are unchanged. Local verification now
+uses the same settings (no `SBT_OPTS`/`-mem` overrides); see AGENTS.md § sbt JVM memory.
