@@ -375,17 +375,21 @@ val settings = collection.find().first().toFuture()
 
 **Cause:** The field exists in the document with a null value.
 
-**Solution:** Ensure the field is completely missing from the document, or handle null values:
-```scala
-// Option 1: Use Option with default
-case class Settings(theme: Option[String] = Some("light"))
+**Solution:** A constructor default applies only when the field is **absent**. A stored `null` is
+read as a value (`null` for a reference type, `0` for a numeric one). Either make the stored
+documents omit the field, or read the field as an `Option` and apply the default in code:
 
-// Option 2: Clean your data - remove null fields
-import org.mongodb.scala.model.Updates
-collection.updateMany(
-  Filters.exists("theme", false),
-  Updates.unset("theme")
-)
+```scala
+// Option 1: read as Option, default in code.
+// Note: `Option[String] = Some("light")` does NOT help: a missing field or null always decodes to None.
+case class Settings(theme: Option[String]):
+  def themeOrDefault: String = theme.getOrElse("light")
+
+// Option 2: clean the data, removing stored nulls so the default applies on read.
+// This rewrites stored documents: check that no other reader depends on the null.
+import org.bson.BsonType
+import org.mongodb.scala.model.{Filters, Updates}
+collection.updateMany(Filters.`type`("theme", BsonType.NULL), Updates.unset("theme"))
 ```
 
 ---
