@@ -270,9 +270,24 @@ object CaseClassCodecGenerator:
         @inline private def readBoolean(reader: BsonReader): Boolean = reader.readBoolean()
         @inline private def readString(reader: BsonReader): String = reader.readString()
 
-        @inline private def readByte(reader: BsonReader): Byte = reader.readInt32().toByte
-        @inline private def readShort(reader: BsonReader): Short = reader.readInt32().toShort
-        @inline private def readChar(reader: BsonReader): Char = reader.readInt32().toChar
+        // F-05 (ADR-002, option A): an Int32 outside the target range is rejected, never wrapped. The message has the driver's own form
+        // (NumberCodecHelper.decodeByte/decodeShort), so the same out-of-range number fails alike whether it is stored as Int32, Int64,
+        // Double or Decimal128. The driver's CharacterCodec reads only strings, so Char's Int32 range is checked here alone.
+        @inline private def readByte(reader: BsonReader): Byte =
+          val value = reader.readInt32()
+          if value < Byte.MinValue || value > Byte.MaxValue then
+            throw new BsonInvalidOperationException(s"$value can not be converted into a Byte.")
+          value.toByte
+        @inline private def readShort(reader: BsonReader): Short =
+          val value = reader.readInt32()
+          if value < Short.MinValue || value > Short.MaxValue then
+            throw new BsonInvalidOperationException(s"$value can not be converted into a Short.")
+          value.toShort
+        @inline private def readChar(reader: BsonReader): Char =
+          val value = reader.readInt32()
+          if value < Char.MinValue || value > Char.MaxValue then
+            throw new BsonInvalidOperationException(s"$value can not be converted into a Char.")
+          value.toChar
 
         @inline private def readFloat(reader: BsonReader): Float =
           // MongoDB stores Float as Double

@@ -909,8 +909,10 @@ Known and deliberate, rather than hypothetical:
   promise anything about.
 - **UUID, `Option` elements, `Float` in containers and collection kinds** behave as described in
   the footnotes of [Supported model features](#supported-model-features).
-- **`Byte`, `Short` and `Char` fields truncate out-of-range Int32 values on read** (`300` read into
-  a `Byte` gives `44`). `Int` and `Float` reject out-of-range values instead.
+- **`Byte`, `Short` and `Char` fields truncate out-of-range Int32 values on read** in 1.0.2
+  (`300` read into a `Byte` gives `44`). *Unreleased (1.1.0):* such a value is rejected with
+  `BsonInvalidOperationException` (`300 can not be converted into a Byte.`), as `Int` and `Float`
+  already reject out-of-range values. See [Troubleshooting](docs/TROUBLESHOOTING.md).
 - **A nested case class with the same simple name as the model that contains it** (for example
   `Item` holding an `Other.Item`) breaks decoding of the outer model (`Missing field: …`). Give the
   types different names.

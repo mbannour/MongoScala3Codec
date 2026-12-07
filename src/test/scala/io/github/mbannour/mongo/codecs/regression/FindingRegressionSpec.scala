@@ -8,7 +8,17 @@ import scala.util.Try
 import org.bson.codecs.Codec
 import org.bson.codecs.configuration.CodecRegistry
 import org.bson.types.ObjectId
-import org.bson.{BsonBinary, BsonBinarySubType, BsonDocument, BsonInt32, BsonNull, BsonObjectId, BsonString, BsonType}
+import org.bson.{
+  BsonBinary,
+  BsonBinarySubType,
+  BsonDocument,
+  BsonInt32,
+  BsonInvalidOperationException,
+  BsonNull,
+  BsonObjectId,
+  BsonString,
+  BsonType
+}
 import org.scalatest.exceptions.TestFailedException
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers
@@ -176,8 +186,9 @@ class FindingRegressionSpec extends AnyFlatSpec with Matchers with KnownDefects:
   }
 
   // ----------------------------------------------------------------------------------------------------------------------------------
-  // F-05 — Byte / Short / Char narrowing. In-range values are reference behavior. Rejection of out-of-range values is the candidate
-  // safety contract, pending a compatibility decision; each marker pins the exact value the current decoder silently produces.
+  // F-05 — Byte / Short / Char narrowing. In-range values are reference behavior. Since ADR-002 (option A, approved for 1.1.0) an
+  // out-of-range Int32 is rejected with the driver's own exception and message form; up to 1.0.2 it was silently wrapped, and each
+  // test name keeps the exact value that version returned. Positions and boundaries: NumericNarrowingSpec.
   // ----------------------------------------------------------------------------------------------------------------------------------
 
   private lazy val narrowRegistry = RegistryBuilder.from(base).registerAll[(ByteField, ShortField, CharField, ByteList)].build
@@ -209,40 +220,32 @@ class FindingRegressionSpec extends AnyFlatSpec with Matchers with KnownDefects:
       val k = kit(narrowRegistry, classOf[CharField]); k.decode(k.encode(value)) shouldBe value
   }
 
-  /** Observed truncations, written out literally: (stored Int32, value the decoder currently returns). */
+  /** Truncations observed up to 1.0.2, written out literally: (stored Int32, value the decoder returned). */
   private val byteTruncations = List(128 -> -128, -129 -> 127, 300 -> 44, -300 -> -44, Int.MaxValue -> -1, Int.MinValue -> 0)
   private val shortTruncations = List(32768 -> -32768, -32769 -> 32767, 70000 -> 4464, -70000 -> -4464)
   private val charTruncations = List(65536 -> 0, -1 -> 65535, 70000 -> 4464)
 
   for (stored, observed) <- byteTruncations do
-    "F-05 [DECISION_REQUIRED]" should s"reject Int32 $stored for a Byte field (observed: silently decodes to $observed)" in {
-      knownDefect("F-05", failsWith[TestFailedException](s"decoded to ByteField($observed)")) {
-        val result = decodeInt32(classOf[ByteField], "b", stored)
-        assert(result.isFailure, s"decoded to ${result.get}")
-      }
+    "F-05 [FIXED]" should s"reject Int32 $stored for a Byte field (1.0.2 silently decoded it to $observed)" in {
+      val e = the[BsonInvalidOperationException] thrownBy decodeInt32(classOf[ByteField], "b", stored).get
+      e.getMessage shouldBe s"$stored can not be converted into a Byte."
     }
 
   for (stored, observed) <- shortTruncations do
-    "F-05 [DECISION_REQUIRED]" should s"reject Int32 $stored for a Short field (observed: silently decodes to $observed)" in {
-      knownDefect("F-05", failsWith[TestFailedException](s"decoded to ShortField($observed)")) {
-        val result = decodeInt32(classOf[ShortField], "s", stored)
-        assert(result.isFailure, s"decoded to ${result.get}")
-      }
+    "F-05 [FIXED]" should s"reject Int32 $stored for a Short field (1.0.2 silently decoded it to $observed)" in {
+      val e = the[BsonInvalidOperationException] thrownBy decodeInt32(classOf[ShortField], "s", stored).get
+      e.getMessage shouldBe s"$stored can not be converted into a Short."
     }
 
   for (stored, observed) <- charTruncations do
-    "F-05 [DECISION_REQUIRED]" should s"reject Int32 $stored for a Char field (observed: silently decodes to code point $observed)" in {
-      knownDefect("F-05", failsWith[TestFailedException](s"decoded to code point $observed")) {
-        val result = decodeInt32(classOf[CharField], "c", stored)
-        assert(result.isFailure, s"decoded to code point ${result.get.c.toInt}")
-      }
+    "F-05 [FIXED]" should s"reject Int32 $stored for a Char field (1.0.2 silently decoded it to code point $observed)" in {
+      val e = the[BsonInvalidOperationException] thrownBy decodeInt32(classOf[CharField], "c", stored).get
+      e.getMessage shouldBe s"$stored can not be converted into a Char."
     }
 
-  "F-05 [DECISION_REQUIRED]" should "reject Int32 300 inside a List[Byte] (observed: silently decodes to 44)" in {
-    knownDefect("F-05", failsWith[TestFailedException]("decoded to ByteList(List(44))")) {
-      val result = Try(kit(narrowRegistry, classOf[ByteList]).decode(doc("""{"v": [300]}""")))
-      assert(result.isFailure, s"decoded to ${result.get}")
-    }
+  "F-05 [FIXED]" should "reject Int32 300 inside a List[Byte] (1.0.2 silently decoded it to 44)" in {
+    val e = the[BsonInvalidOperationException] thrownBy kit(narrowRegistry, classOf[ByteList]).decode(doc("""{"v": [300]}"""))
+    e.getMessage shouldBe "300 can not be converted into a Byte."
   }
 
   // ----------------------------------------------------------------------------------------------------------------------------------

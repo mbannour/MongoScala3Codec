@@ -33,7 +33,7 @@ follows D-03's encode part because both add cases to `writeOptionField`.
 | Step | Task | Decision | Release class | Why here |
 |---|---|---|---|---|
 | 0 | done: P0-02 (F-04), P0-03 (F-01) | — | patch (`[Unreleased]`) | unambiguous decoder/encoder fixes |
-| 1 | MSC-P1-02 numeric range checks | ADR-002 | minor | smallest, independent, one function, read-only path (TASK-006 was used for the Float repair instead; this stays the next decision task) |
+| 1 | **done (TASK-013):** MSC-P1-02 numeric range checks | ADR-002 (accepted) | minor (1.1.0) | smallest, independent, one function, read-only path |
 | 2 | MSC-P1-04 freeze `Option` defaults; MSC-P1-03 (1) enum docs; MSC-P0-09 (1) `derived` docs; MSC-P1-01 step 1 UUID docs + diagnostic | ADR-005/006/007/001 | patch | no behavior change; removes misleading documentation early |
 | 3 | MSC-P0-08 `IndexedSeq` + collection diagnostics | ADR-004 | patch-eligible | prerequisite for step 4 (`readArray`) |
 | 4 | MSC-P0-07(a) `Option` element decoding | ADR-003 | minor N (reader milestone) | readers before writers |
@@ -184,7 +184,7 @@ retry.
 | MSC-P0-10 | Documentation accuracy pass | P0 | S | — |
 | MSC-P0-11 | Build hygiene (B-01, B-02, B-03, B-05) | P0 | S | — |
 | MSC-P1-01 | UUID representation consistency (F-02, ADR-001) | P1 | M | P0-06, P0-01 |
-| MSC-P1-02 | Narrow integer range checks (F-05, ADR-002) | P1 | S | P0-06 |
+| MSC-P1-02 | Narrow integer range checks (F-05, ADR-002) — **done, TASK-013** | P1 | S | P0-06 |
 | MSC-P1-03 | `@BsonEnum`: document, then deprecate (F-07, ADR-006) | P1 | S | P0-06 |
 | MSC-P1-04 | `Option` field defaults — freeze (F-12, ADR-005) | P1 | S | P0-06 |
 | MSC-P1-05 | Compile-checked documentation | P1 | M | P0-10 |
@@ -465,6 +465,11 @@ retry.
 * **Complexity:** S (step 1), M (step 2). **Approval:** requires the maintainer to approve ADR-001 first; the task implements only the approved option.
 
 ### MSC-P1-02 — Narrow integer range checks (F-05, ADR-002)
+
+**Done in TASK-013 (2026-12-07), for 1.1.0.** ADR-002 option A approved with the driver-style
+message (no field context, so no reader signature changed). The 14 pending tests are `[FIXED]`;
+`NumericNarrowingSpec` covers boundaries and rejection in nine positions per type. Details:
+[ADR-002 § Implementation](decisions/ADR-002-numeric-overflow.md#implementation-task-013).
 
 * **Solution (ADR-002, proposed):** range-check the Int32 fast paths for `Byte`, `Short`, `Char`
   (`CaseClassCodecGenerator.scala:273-275`); throw `BsonInvalidOperationException` in the driver's

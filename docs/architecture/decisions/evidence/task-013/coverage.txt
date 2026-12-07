@@ -1,0 +1,16 @@
+# TASK-013: CI coverage command after the F-05 change. JDK 21.0.13 (eclipse-temurin:21 container), Scala 3.3.9.
+# Command (as in .github/workflows/test.yml "Code Coverage"): CI=true sbt clean coverage test coverageReport
+# CI=true adds -Werror; thresholds unchanged (coverageMinimumStmtTotal := 50, coverageFailOnMinimum := true); no exclusion added.
+
+"Skipping coverage instrumentation" diagnostics: 0
+[info] Total number of tests run: 1217
+[info] Tests: succeeded 1217, failed 0, canceled 0, ignored 0, pending 35
+[info] All tests passed.
+[info] Written Cobertura report [<repo>/target/scala-3.3.9/coverage-report/cobertura.xml]
+[info] Written XML coverage report [<repo>/target/scala-3.3.9/scoverage-report/scoverage.xml]
+[info] Written HTML coverage report [<repo>/target/scala-3.3.9/scoverage-report/index.html]
+[info] Statement coverage.: 84.87%
+[info] Branch coverage....: 80.04%
+
+# Baseline before the change (same command, main bd63a3f): 962 passed, 49 pending; statement 84.87 %, branch 80.04 %.
+# The range checks live in the macro-generated codec (instantiated in test code), so the library's own statement count is unchanged.

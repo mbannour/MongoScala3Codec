@@ -1,0 +1,13 @@
+# TASK-014: which query finds out-of-range values for a Byte field `b`? Run against MongoDB 6.0.19 (mongo:6.0.19 container, mongosh).
+# Documents: direct 300 / 5 / 127 / -129 / NumberLong(300) / "x" / missing / null; arrays [5,300], [5,6], [-200]; nested [[300]];
+# map value {k: 300}.
+
+documented in the first TASK-013 draft:  { b: { $type: "number", $not: { $gte: -128, $lte: 127 } } }
+  matched: array-[-200], direct--129, direct-300, direct-long-300
+  MISSED:  array-[5,300]  ($not inverts "some element is in range"), nested-[[300]], map-{k:300}
+
+documented now:                          { $or: [ { b: { $lt: -128 } }, { b: { $gt: 127 } } ] }
+  matched: array-[-200], array-[5,300], direct--129, direct-300, direct-long-300
+  missed:  nested-[[300]], map-{k:300}   (stated as out of scope in CHANGELOG and TROUBLESHOOTING)
+
+Neither query matches in-range values, strings, missing fields or null.

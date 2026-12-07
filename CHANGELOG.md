@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+> **Upgrading: do a clean recompilation.** As in 1.0.2, the change below is in the codec code that
+> the derivation macros generate into *your* classes; it applies only after a clean rebuild of every
+> module that derives codecs. Code compiled against 1.0.x keeps the old behavior on the new jar.
+
+### Behavior change
+- **Out-of-range numbers no longer decode into `Byte`, `Short` or `Char` fields** (F-05, ADR-002).
+  A stored Int32 outside −128…127 (`Byte`), −32768…32767 (`Short`) or 0…65535 (`Char`) used to be
+  silently wrapped into an unrelated value (`300` read into a `Byte` gave `44`). It is now rejected
+  with `BsonInvalidOperationException("300 can not be converted into a Byte.")`, in every position:
+  a direct field, `Option`, `List`, `Vector`, `Set`, a `Map` value and nested collections. This is
+  the message, and the outcome, the driver already gave for the same number stored as Int64, Double
+  or Decimal128, which are unchanged.
+  - Unchanged: encoding (byte for byte), every in-range value including the boundaries, `Char` from
+    a one-character string, and `null` decoding to the type's default.
+  - Documents written by this library are not affected: it can only write values that fit.
+    Documents holding an out-of-range value in such a field (written by another program, edited by
+    hand, or left by narrowing a field from `Int`) now fail to decode instead of yielding a wrong
+    value. Nothing is migrated or repaired. For a `Byte` field `b`, the query
+    `{ $or: [ { b: { $lt: -128 } }, { b: { $gt: 127 } } ] }` finds such values stored directly, in
+    an `Option` or in a top-level `List`/`Vector`/`Set` (use the `Short` or `Char` bounds as
+    needed); it does not search nested collections or `Map` values. Then widen the field type or
+    repair the data.
+
 ## [1.0.2] - 2026-12-07
 
 > **Upgrading: do a clean recompilation.** The fixes below are in the codec code that the

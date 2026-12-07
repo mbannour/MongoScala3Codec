@@ -1,7 +1,9 @@
 # ADR-002 — Numeric narrowing and overflow on decode
 
 * **Identifier:** ADR-002 (decision D-02, finding F-05)
-* **Status:** PROPOSED — not approved; only the maintainer can approve.
+* **Status:** ACCEPTED — option A, approved by the maintainer on 2026-12-07 (TASK-013), with the
+  driver-style message (open question 1: no field context). Implemented for 1.1.0; see
+  [§ Implementation (TASK-013)](#implementation-task-013).
 * **Date:** 2026-12-06 (TASK-005)
 * **Policy principles applied:** 3, 4, 12 of [BSON_COMPATIBILITY_POLICY.md](../BSON_COMPATIBILITY_POLICY.md)
 
@@ -147,7 +149,7 @@ field type, or repair the data (a `$type`/range query finds the affected documen
 2. Should `Char` reject the surrogate range (U+D800–U+DFFF)? Not recommended: a Scala `Char` can
    legitimately hold a surrogate half.
 
-## Implementation scope (when approved)
+## Implementation scope (as proposed in TASK-005)
 
 * `CaseClassCodecGenerator.scala:273-275`: range-check before narrowing; throw
   `BsonInvalidOperationException` with a message in the driver's style
@@ -176,3 +178,24 @@ field type, or repair the data (a `$type`/range query finds the affected documen
 
 **Minor**, with a "Behavior change" CHANGELOG entry. SemVer would allow a patch for a bug fix, but
 this changes the outcome of reads that previously succeeded, so policy §4 places it in a minor.
+
+## Implementation (TASK-013)
+
+**Decision taken (2026-12-07):** option A. Open question 1 resolved as *driver-style message only*
+(no model or field name); open question 2 as proposed (surrogates stay valid `Char` values).
+
+* `CaseClassCodecGenerator.readByte` / `readShort` / `readChar` read the Int32, reject a value
+  outside −128…127, −32768…32767 or 0…65535 with
+  `BsonInvalidOperationException("<value> can not be converted into a Byte|Short|Char.")`, and
+  narrow only an in-range value. The Byte and Short texts are exactly the driver's
+  (`NumberCodecHelper.decodeByte` / `decodeShort`), so an out-of-range number now fails with the
+  same message whether stored as Int32 or Int64. The Int32 fast path is kept rather than routed to
+  the driver's `ByteCodec`/`ShortCodec`: routing would also make a user codec registered for
+  `java.lang.Byte`/`Short` apply to Int32 reads (an unrequested change), and the driver's
+  `CharacterCodec` cannot read Int32 at all.
+* Unchanged: encoding; every in-range value and the boundaries; Int64/Double/Decimal128 input
+  (driver codecs); `Char` from a one-character string; `null` → default.
+* The change is in macro-generated code, so it applies after a clean recompilation against 1.1.0.
+* Evidence: [task-013](evidence/task-013/). The same regression tests run on the v1.0.2 sources
+  fail in all 131 rejection cases (silent wrapping in all nine positions for each type) and pass
+  in every other case; on the corrected code all pass.
