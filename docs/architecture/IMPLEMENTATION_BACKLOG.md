@@ -217,6 +217,7 @@ retry.
 | MSC-P3-07 | External index registration (Context7 etc.) | P3 | S | P1-06 |
 | MSC-P3-08 | 2.0 public-surface reduction | P3 | M | P1-14 |
 | MSC-P3-09 | 2.0 contract tightening (compile-time rejections) | P3 | M | P0-07, P0-08, P1-03 |
+| MSC-P3-10 | Generate historical-data audit queries from model metadata | P3 | M | — |
 
 ---
 
@@ -405,6 +406,10 @@ raise it before reading, name model, field and kind, list the supported kinds). 
 
 ### MSC-P0-09 — `BsonCodec.derived` registry (F-10, ADR-007)
 
+**Documentation status (TASK-015):** step (1) was done in TASK-007. TASK-015 corrected its scope in
+the Scaladoc, README, TROUBLESHOOTING and Skill: a `UUID` inside `Option`/collections/maps also fails
+(no registry), only a direct `UUID` works (new F-10 `[REFERENCE]` tests). Step (2) waits for ADR-007.
+
 * **Problem:** `BsonCodec.derived` uses an empty registry, so any field the registry must resolve
   (`ObjectId`, `Instant`, nested models, enums) fails at encode.
 * **Solution (ADR-007, proposed):** (1) scaladoc + one README paragraph stating its scope;
@@ -452,6 +457,12 @@ raise it before reading, name model, field and kind, list the supported kinds). 
 
 ### MSC-P1-01 — UUID representation consistency (F-02, ADR-001)
 
+**Documentation status (TASK-015):** the step 1 documentation (README footnote and `uuid.toString`
+query guidance, BSON_TYPE_MAPPING O-3, TROUBLESHOOTING, Skill) is complete and accurate. The
+remaining step 1 item, the O-2 diagnostic that distinguishes "no codec" from "codec refused",
+changes an exception message and is split out as **MSC-P1-01a** (implementation, patch or minor;
+not documentation work).
+
 * **Problem:** direct UUID fields are strings; `Option`/collection/map positions use the registry
   codec, which fails under the default registries and writes Binary when a representation is
   configured. `Filters.eq(field, uuid)` cannot match direct fields (O-4).
@@ -494,6 +505,10 @@ message (no field context, so no reader signature changed). The 14 pending tests
 
 ### MSC-P1-03 — `@BsonEnum`: document, then deprecate (F-07, ADR-006)
 
+**Documentation status (TASK-015):** step (1) was done in TASK-007 (`BsonEnum` Scaladoc,
+`docs/ENUM_SUPPORT.md`, README, Skill); TASK-015 only refreshed a stale version note. Step (2),
+deprecation, waits for ADR-006 approval.
+
 * **Solution (ADR-006, proposed):** (1) correct `docs/ENUM_SUPPORT.md` and the `BsonEnum` scaladoc:
   the annotation has never affected derived codecs; use `EnumValueCodecProvider[E, V]`;
   (2) `@deprecated` on `BsonEnum`. Do **not** honour the annotation in place (it would change
@@ -507,6 +522,12 @@ message (no field context, so no reader signature changed). The 14 pending tests
 * **Complexity:** S. **Approval:** requires the maintainer to approve ADR-006 first; the task implements only the approved option.
 
 ### MSC-P1-04 — `Option` field defaults (F-12, ADR-005)
+
+**Documentation status (TASK-015, 2026-12-07):** current behavior is documented (README "`Option`
+and `None`" and "Schema evolution" rows, BSON_TYPE_MAPPING, TROUBLESHOOTING): absent and `null`
+decode to `None`, a `Some(x)` default is not applied, and under `ignoreNone` `None` round-trips as
+`None` (new F-12 `[REFERENCE]` test). ADR-005 stays PROPOSED; the F-12 `[DECISION_REQUIRED]` marker
+still asserts the rejected candidate and is rewritten only after approval.
 
 * **Solution (ADR-005, proposed):** **freeze** current behavior — an absent or `null` `Option` field
   decodes to `None` whatever its default — and document it (README "Schema evolution" row and the
@@ -665,3 +686,4 @@ to resolution order without a decision. **Complexity:** S.
 | MSC-P3-07 | External index registration (Context7 etc.) | Verify listing independently before announcing | S |
 | MSC-P3-08 | 2.0 public-surface reduction | Remove what P1-14 marked internal; major version only | M |
 | MSC-P3-09 | 2.0 contract tightening (ADR-003, ADR-004, ADR-006) | Compile errors for unsupported collection kinds and `Option[Option[T]]`; optional removal of `@BsonEnum`; any change of a successful default representation (e.g. UUID) only by a new decision. Major version only; requires the 1.x diagnostics first | M |
+| MSC-P3-10 | Generate historical-data audit queries from model metadata | Emit MongoDB queries that find stored values the decoder would reject (e.g. out-of-range `Byte`/`Short`/`Char`, F-05), including nested collections and `Map` values, which the hand-written `$or` query in TROUBLESHOOTING does not reach. Idea recorded in TASK-015; not started | M |

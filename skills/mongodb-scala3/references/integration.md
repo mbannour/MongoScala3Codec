@@ -130,9 +130,10 @@ use `MongoFieldMapper` for paths: it ignores `@BsonId`.
 ## `BsonCodec.derived`
 
 `BsonCodec.derived[T]` (needs a `given CodecConfig`) builds a codec against an **empty** registry.
-Use it only for case classes whose fields are primitives, `String`, `UUID`, or
-`Option`/collections/maps of those. Anything needing a registry codec (`ObjectId`, `Instant`, enums,
-nested case classes) fails on first encode. Use `RegistryBuilder` otherwise.
+Use it only for case classes whose fields are primitives, `String`, a direct `UUID`, or
+`Option`/collections/maps of primitives and `String`. Anything needing a registry codec (`ObjectId`,
+`Instant`, enums, nested case classes, a `UUID` inside `Option`/collections/maps) fails on first
+encode. Use `RegistryBuilder` otherwise.
 
 ## Migrating from the driver's `Macros`
 

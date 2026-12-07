@@ -18,7 +18,7 @@ MongoScala3Codec provides comprehensive BSON codec generation for Scala 3 applic
 - [Type-Safe Configuration](#type-safe-configuration)
 - [Type-Safe Field Path Resolution](#type-safe-field-path-resolution)
 - [Testing Utilities](#testing-utilities)
-- [Limitations](#limitations)
+- [Limitations](../README.md#limitations)
 
 ---
 

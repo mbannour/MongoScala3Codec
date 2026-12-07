@@ -123,7 +123,7 @@ shapes, not re-verified here).
 | F-12 Option default | non-Option default applied PASS; explicit null → None PASS; absent → `Some(5)` | DECISION_REQUIRED (references PASS) |
 | F-13 null String | diagnostic names the model | KNOWN_FAILURE |
 
-Observed during this task (recorded in [BSON_COMPATIBILITY_DECISIONS.md § D-03](BSON_COMPATIBILITY_DECISIONS.md#d-03--option-as-a-collection-element-or-map-value-f-03--undecided)):
+Observed during this task (recorded in [ADR-003](decisions/ADR-003-optional-collection-elements.md), decision D-03):
 decoding `[1, null]` into `List[Option[Int]]` does not fail — it yields a `List` holding a raw `1`
 and `null`, violating the static type; the same holds for `Map[String, Option[Int]]`. And for F-04
 with a type-compatible sibling (`count: Long`), the map value was silently decoded as a
