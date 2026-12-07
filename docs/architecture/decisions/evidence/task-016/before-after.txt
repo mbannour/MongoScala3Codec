@@ -1,0 +1,67 @@
+# TASK-016 (F-11, ADR-004 option A): the same tests on the unfixed implementation (main 2108aaf) and on the fix.
+# JDK 21.0.13 (eclipse-temurin:21 container), Scala 3.3.9, driver 5.15.0. Tests: regression/IndexedSeqDecodingSpec (new, 30 tests
+# at this point), regression/BsonPositionMatrixSpec (4 F-11 markers converted to plain tests). The 'before' run used the new test
+# files with production code unchanged:  sbt "testOnly *IndexedSeqDecodingSpec *BsonPositionMatrixSpec"
+
+## Before (unfixed readArray)
+[info] Total number of tests run: 293
+[info] Tests: succeeded 271, failed 22, canceled 0, ignored 0, pending 10
+
+22 failures, all IndexedSeq decode or round-trip cases:
+  should decode an empty IndexedSeq from a hand-written array, keeping order and duplicates, into a Vector
+  should round-trip an empty IndexedSeq
+  should decode a single element from a hand-written array, keeping order and duplicates, into a Vector
+  should round-trip a single element
+  should decode several elements, in order from a hand-written array, keeping order and duplicates, into a Vector
+  should round-trip several elements, in order
+  should decode duplicate elements from a hand-written array, keeping order and duplicates, into a Vector
+  should round-trip duplicate elements
+  should decode into a Vector, an instance of the declared type
+  should decode into a Vector, an instance of the declared type
+  should decode and encode exactly
+  should decode stored doubles into Float elements and encode as BSON doubles, as a List[Float] does
+  should decode nested documents into the model and encode them as before
+  should decode Some(array) into Some(Vector) and a missing field into None
+  should decode each inner array into a Vector
+  should decode into a Vector of Lists
+  should decode each value into a Vector
+  should decode in-range boundaries exactly
+  Int in IndexedSeq[T] | decode: hand-written fixture
+  Int in IndexedSeq[T] | round trip
+  String in IndexedSeq[T] | decode: hand-written fixture
+  String in IndexedSeq[T] | round trip
+
+How they failed (one line each, in the same order):
+    java.lang.RuntimeException: Error casting field v. Expected: scala.collection.immutable.IndexedSeq[scala.Int], Actual: scala.collection.immutable.Nil$
+    java.lang.RuntimeException: Error casting field v. Expected: scala.collection.immutable.IndexedSeq[scala.Int], Actual: scala.collection.immutable.Nil$
+    java.lang.RuntimeException: Error casting field v. Expected: scala.collection.immutable.IndexedSeq[scala.Int], Actual: scala.collection.immutable.$colon$colon
+    java.lang.RuntimeException: Error casting field v. Expected: scala.collection.immutable.IndexedSeq[scala.Int], Actual: scala.collection.immutable.$colon$colon
+    java.lang.RuntimeException: Error casting field v. Expected: scala.collection.immutable.IndexedSeq[scala.Int], Actual: scala.collection.immutable.$colon$colon
+    java.lang.RuntimeException: Error casting field v. Expected: scala.collection.immutable.IndexedSeq[scala.Int], Actual: scala.collection.immutable.$colon$colon
+    java.lang.RuntimeException: Error casting field v. Expected: scala.collection.immutable.IndexedSeq[scala.Int], Actual: scala.collection.immutable.$colon$colon
+    java.lang.RuntimeException: Error casting field v. Expected: scala.collection.immutable.IndexedSeq[scala.Int], Actual: scala.collection.immutable.$colon$colon
+    java.lang.RuntimeException: Error casting field v. Expected: scala.collection.immutable.IndexedSeq[scala.Int], Actual: scala.collection.immutable.$colon$colon
+    java.lang.RuntimeException: Error casting field v. Expected: scala.collection.IndexedSeq[scala.Int], Actual: scala.collection.immutable.$colon$colon
+    java.lang.RuntimeException: Error casting field v. Expected: scala.collection.immutable.IndexedSeq[scala.Predef.String], Actual: scala.collection.immutable.$colon$colon
+    java.lang.RuntimeException: Error casting field v. Expected: scala.collection.immutable.IndexedSeq[scala.Float], Actual: scala.collection.immutable.$colon$colon
+    java.lang.RuntimeException: Error casting field v. Expected: scala.collection.immutable.IndexedSeq[io.github.mbannour.mongo.codecs.regression.IndexedSeqDecodingModels.IxItem], Actual: scala.collecti
+    java.lang.ClassCastException: class scala.collection.immutable.$colon$colon cannot be cast to class scala.collection.immutable.IndexedSeq (scala.collection.immutable.$colon$colon and scala.collectio
+    java.lang.ClassCastException: class scala.collection.immutable.$colon$colon cannot be cast to class scala.collection.immutable.IndexedSeq (scala.collection.immutable.$colon$colon and scala.collectio
+    java.lang.RuntimeException: Error casting field v. Expected: scala.collection.immutable.IndexedSeq[scala.collection.immutable.List[scala.Int]], Actual: scala.collection.immutable.$colon$colon
+    java.lang.ClassCastException: class scala.collection.immutable.$colon$colon cannot be cast to class scala.collection.immutable.IndexedSeq (scala.collection.immutable.$colon$colon and scala.collectio
+    java.lang.RuntimeException: Error casting field v. Expected: scala.collection.immutable.IndexedSeq[scala.Byte], Actual: scala.collection.immutable.$colon$colon
+    java.lang.RuntimeException: Error casting field v. Expected: scala.collection.immutable.IndexedSeq[scala.Int], Actual: scala.collection.immutable.$colon$colon
+    java.lang.RuntimeException: Error casting field v. Expected: scala.collection.immutable.IndexedSeq[scala.Int], Actual: scala.collection.immutable.$colon$colon
+    java.lang.RuntimeException: Error casting field v. Expected: scala.collection.immutable.IndexedSeq[scala.Predef.String], Actual: scala.collection.immutable.$colon$colon
+    java.lang.RuntimeException: Error casting field v. Expected: scala.collection.immutable.IndexedSeq[scala.Predef.String], Actual: scala.collection.immutable.$colon$colon
+
+Note: Option[IndexedSeq], List[IndexedSeq] and Map[String, IndexedSeq] did not fail at decode: the value held a List typed as
+IndexedSeq and threw ClassCastException on first use. Every encoding test, the numeric-narrowing rejection test and the three
+unsupported-kind tests passed before the fix as well (encodings unchanged).
+
+## After (readArray builds a Vector for the IndexedSeq interfaces), with the neighbouring collection specs
+sbt "testOnly *IndexedSeqDecodingSpec *BsonPositionMatrixSpec *CollectionCompatibilitySpec *NumericNarrowingSpec *SupportedTypeContractSpec"
+[info] Total number of tests run: 556
+[info] Tests: succeeded 556, failed 0, canceled 0, ignored 0, pending 10
+Pending 10 = F-02 UUID markers in BsonPositionMatrixSpec (unrelated). A 31st IndexedSeqDecodingSpec test (Iterable and
+collection.Seq still decode as List) was added afterwards; IndexedSeqDecodingSpec: 31 passed.

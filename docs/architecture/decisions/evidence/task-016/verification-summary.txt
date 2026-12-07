@@ -1,0 +1,41 @@
+openjdk version "21.0.13.1" 2026-11-17 LTS (eclipse-temurin:21 container; the host has no JDK 21)
+# TASK-016 full verification, branch feature/indexedseq-decoding (main 2108aaf + IndexedSeq decoding). Paths shown as <repo>.
+### 00-coverage: env CI=true sbt -batch clean coverage test coverageReport
+exit=0
+  [info] Tests: succeeded 1251, failed 0, canceled 0, ignored 0, pending 31
+  [info] All tests passed.
+  [info] Statement coverage.: 84.87%
+  [info] Branch coverage....: 80.04%
+  ("Skipping coverage instrumentation" diagnostics: 0; thresholds unchanged)
+### 01-build-test-mima-doc-examples-jmh-fmt: sbt -batch clean compile Test/compile test mimaReportBinaryIssues doc examples/compile "examples/runMain …QuickStartExample" benchmarks/Jmh/compile scalafmtCheckAll scalafmtSbtCheck
+exit=1
+  [info] Tests: succeeded 1251, failed 0, canceled 0, ignored 0, pending 31
+  [info] All tests passed.
+  [info] Main Scala API documentation successful.
+  [info] QuickStartExample: all BSON assertions passed
+  (everything passed, MiMa vs 1.0.0 clean, except scalafmt on the two new test files; formatted with Test/scalafmt, then
+   scalafmtCheckAll scalafmtSbtCheck: exit 0, and IndexedSeqDecodingSpec rerun: 31 passed)
+### 02-fatal-warnings: env CI=true sbt -batch clean compile Test/compile
+exit=0
+### 03-integration-default: sbt -batch integrationTests/test   (driver 5.15.0, mongo:6.0.19)
+exit=0
+  [info] Tests: succeeded 143, failed 0, canceled 0, ignored 0, pending 1
+  [info] All tests passed.
+  [info] Passed: Total 143, Failed 0, Errors 0, Passed 143, Pending 1
+### 04-scala-3.3.1: sbt -batch ++3.3.1 test
+exit=0
+  [info] Tests: succeeded 1251, failed 0, canceled 0, ignored 0, pending 31
+  [info] All tests passed.
+### 05-scala-3.8.0: sbt -batch ++3.8.0 test
+exit=0
+  [info] Tests: succeeded 1251, failed 0, canceled 0, ignored 0, pending 31
+  [info] All tests passed.
+### 06-driver-5.7.0: sbt -batch -Dmongodb.version=5.7.0 clean test integrationTests/test
+exit=0
+  [info] Tests: succeeded 1251, failed 0, canceled 0, ignored 0, pending 31
+  [info] All tests passed.
+  [info] Tests: succeeded 143, failed 0, canceled 0, ignored 0, pending 1
+  [info] Passed: Total 143, Failed 0, Errors 0, Passed 143, Pending 1
+### 07-llms-check: scripts/generate-llms-full.sh --check
+exit=0
+  llms-full.txt is up to date

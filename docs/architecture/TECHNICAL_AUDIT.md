@@ -39,7 +39,7 @@ in the repository yet.
 | F-08 | `MongoFieldMapper` ignores `@BsonId` and caches by simple name across packages | probe | Medium |
 | F-09 | `@BsonProperty(key = "…")` named-argument form crashes macro expansion | probe | Medium |
 | F-10 | `BsonCodec.derived` cannot encode any registry-resolved field (e.g. `ObjectId`) | probe | Medium |
-| F-11 | `IndexedSeq` (and other non-`List`/`Vector`/`Set` collections) encode but fail on decode | probe | Medium |
+| F-11 | `IndexedSeq` (and other non-`List`/`Vector`/`Set` collections) encode but fail on decode — **`IndexedSeq` fixed for 1.1.0** (ADR-004, TASK-016); other kinds unsupported | probe | Medium |
 | F-12 | `Option` fields ignore a non-`None` constructor default when absent | probe | Contract gap |
 | F-13 | A `null` `String` field fails on encode without naming the field | probe | Low |
 | A-01 | Persisted-name resolution is implemented three times | code | Architecture |
@@ -276,7 +276,9 @@ in the repository yet.
 
 ### F-11 — Collection decode supports only `List`/`Seq`, `Vector`, `Set` (Medium)
 
-* **Decision record (TASK-005):** [ADR-004](decisions/ADR-004-collection-contracts.md), PROPOSED, not approved.
+* **Status: resolved for `IndexedSeq` only (TASK-016, for 1.1.0).** [ADR-004](decisions/ADR-004-collection-contracts.md)
+  option A was approved on 2026-12-07: `IndexedSeq[T]` and `collection.IndexedSeq[T]` decode into a
+  `Vector`. Every other kind below stays unsupported; the diagnostic for them is deferred.
 
 * **Where:** `readArray` returns `Set`, `Vector`, or `List` (`CaseClassCodecGenerator.scala:360-363`);
   the writer accepts any `Iterable` (`CaseClassBsonWriter.scala:93-102`).

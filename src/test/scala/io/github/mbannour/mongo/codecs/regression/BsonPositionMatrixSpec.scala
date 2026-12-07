@@ -302,14 +302,11 @@ class BsonPositionMatrixSpec extends AnyFunSuite with Matchers with KnownDefects
     // F-02: UUIDs outside a direct field go to the registry's UuidCodec, whose representation is unspecified by default. Which
     // representation those positions should use is undecided, so these are DECISION_REQUIRED rather than plain failures.
     val f02 = Known("F-02", "DECISION_REQUIRED", failsWith[IllegalArgumentException]("No codec found for type: java.util.UUID"))
-    // F-11: readArray builds a List for anything that is not a Set or a Vector; the constructor cast to IndexedSeq then fails.
-    val f11 = Known("F-11", "KNOWN_FAILURE", failsWith[RuntimeException]("Error casting field v", "IndexedSeq"))
+    // F-11 (IndexedSeq decode, Int and String: decode and round trip) was fixed in TASK-016 (ADR-004 option A); its four cells are
+    // ordinary tests now. They were pending on RuntimeException "Error casting field v … IndexedSeq": readArray built a List.
 
     val uuid = containers.flatMap(p => List(("UUID", p, Property.Encode) -> f02, ("UUID", p, Property.RoundTrip) -> f02))
-    val indexedSeq = List("Int", "String").flatMap(s =>
-      List((s, Position.IdxSeq, Property.Decode) -> f11, (s, Position.IdxSeq, Property.RoundTrip) -> f11)
-    )
-    (uuid ++ indexedSeq).toMap
+    uuid.toMap
   end knownIssues
 
   // ---------------------------------------------------------------------------------------------------------------------------------

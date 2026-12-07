@@ -370,9 +370,14 @@ object CaseClassCodecGenerator:
           while reader.readBsonType != BsonType.END_OF_DOCUMENT do
             elements.append(readValue(reader, decoderContext, typeArgs.head, typeArgs.tail))
           reader.readEndArray()
+          // F-11 (ADR-004 option A): a field declared as the IndexedSeq interface itself (scala.IndexedSeq = immutable.IndexedSeq, or
+          // collection.IndexedSeq) is built as a Vector, which conforms to both. Exact class match on purpose: concrete or mutable
+          // IndexedSeq kinds (ArraySeq, ArrayBuffer, mutable.IndexedSeq) stay unsupported and keep failing as before.
           val result =
             if classOf[Set[?]].isAssignableFrom(clazz) then elements.toSet
             else if classOf[Vector[?]].isAssignableFrom(clazz) then elements.toVector
+            else if (clazz eq classOf[scala.collection.immutable.IndexedSeq[?]]) || (clazz eq classOf[scala.collection.IndexedSeq[?]]) then
+              elements.toVector
             else elements.toList
           result.asInstanceOf[V]
         end readArray
