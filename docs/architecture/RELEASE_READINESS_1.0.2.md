@@ -332,7 +332,7 @@ the real release, which is held for manual publication.
 | `sbt "print version" "print scalaVersion" "print root/crossScalaVersions" "print ThisBuild/publishTo" "print root/publishTo" …` | 0 | snapshot version → `publishTo` = central snapshots; scalaVersion 3.3.9; 7 cross versions; `integrationTests`/`examples`/`benchmarks` `publish/skip` = true; signing key `BFB521DFD5035C54` |
 | `sbt projects "print ThisBuild/cireleasePublishCommand" 'set ThisBuild / version := "1.0.2"' "print ThisBuild/publishTo" "print root/sonatypeBundleDirectory" "show root/packagedArtifacts"` (`CI_RELEASE` unset) | 0 | `+publishSigned`; `publishTo` = `sonatype-local-bundle` → `target/sonatype-staging/1.0.2`; artifacts: pom, jar, sources, javadoc of `mongoscala3codec_3` 1.0.2 only |
 | `sbt 'set ThisBuild / version := "1.0.2"' package packageSrc packageDoc makePom` then `scripts/check-release-artifacts.sh target/scala-3.3.9 1.0.2` | 0 / 0 | `OK: … Apache-2.0, Scala 3.3.9, class major version 55, 75 classes` |
-| `scripts/check-release-artifacts.sh` negative cases | 1 each | rejects: unsigned bundle, extra module, second version, jar built by Scala 3.3.8 (published 1.0.0), POM with `scala3-library_3` 3.8.0, SNAPSHOT version, stray file |
+| `scripts/check-release-artifacts.sh` negative cases | 1 each | rejects: unsigned bundle, extra module, second version, jar built by Scala 3.3.8 (published 1.0.0), POM with `scala3-library_3` 3.8.4, SNAPSHOT version, stray file |
 | workflow version guard, run locally against `set ThisBuild / version := …` | — | `1.0.2` accepted; `1.0.2+1-abcdef12-SNAPSHOT` rejected (version and `publishTo`) |
 | YAML parse of all workflows (PyYAML) | 0 | valid; `release.yml` triggers: `workflow_dispatch` only |
 | `bash -n scripts/check-release-artifacts.sh` | 0 | syntax OK (shellcheck not installed) |
@@ -354,7 +354,7 @@ No production source, test or build setting changed, so the TASK-008 test baseli
 | `sbt "print version" "print scalaVersion" "print ThisBuild/cireleasePublishCommand"` on a dirty copy | `1.0.1+8-…-SNAPSHOT`, `3.3.9`, `+publishSigned` (why `ci-release` is not used) |
 | `set ThisBuild / version := "1.0.2"`, `print root/publishTo`, `package packageSrc packageDoc makePom` | `sonatype-local-bundle` → `target/sonatype-staging/1.0.2`; four artifacts of `mongoscala3codec_3` only |
 | `check-release-artifacts.sh` on the candidate, plain and as a signed bundle | `OK: … Apache-2.0, Scala 3.3.9, class major version 55, 75 classes` |
-| `check-release-artifacts.sh` negative cases | exit 1 for each: unsigned jar, extra module, stray file, second version, SNAPSHOT version, POM `scala3-library_3` 3.8.0, non-Apache licence, missing javadoc jar, a class of major version 61 |
+| `check-release-artifacts.sh` negative cases | exit 1 for each: unsigned jar, extra module, stray file, second version, SNAPSHOT version, POM `scala3-library_3` 3.8.4, non-Apache licence, missing javadoc jar, a class of major version 61 |
 | `scripts/generate-llms-full.sh --check` | up to date (the generator now keeps a prepared, unpublished version such as `[1.0.2]`) |
 | relative links and anchors in the changed Markdown files | 0 broken |
 | `git diff --check` | clean |
