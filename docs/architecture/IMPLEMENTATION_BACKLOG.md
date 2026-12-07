@@ -138,6 +138,9 @@ Positive results are cached by the existing `cache` map, as before TASK-006.
 
 **TASK-008 conclusions (2026-12-07, uncommitted; maintainer review pending).** Full report,
 release decision and publication runbook: [RELEASE_READINESS_1.0.2.md](RELEASE_READINESS_1.0.2.md).
+*TASK-009 (2026-12-07, uncommitted):* release automation prepared — manual `Release` workflow
+(`.github/workflows/release.yml`), Scala 3.3.9 only, no `sbt ci-release`, upload held for manual
+publication in the Central Portal; see [§ Release mechanism](RELEASE_READINESS_1.0.2.md#release-mechanism-task-009).
 
 * **R-A — resolved.** Reproduced: on the TASK-006 tree a provider throwing
   `CodecConfigurationException` for `float` made `Option`/collection/map positions write a double

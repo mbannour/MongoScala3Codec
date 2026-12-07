@@ -306,7 +306,7 @@ double, exactly like a direct `Float` field. A registered primitive-`float` code
 1.0.1, and a registry whose providers fail while looking it up still fails the write, as in 1.0.1.
 A codec registered only for `java.lang.Float` affects nested collections
 (`Option[List[Float]]`) and decoding, not these positions. The change is in generated code: it takes
-effect when the models are recompiled against 1.0.2.
+effect when the models are recompiled from clean against 1.0.2.
 
 ² **UUID depends on position.** Derivation writes a *direct* `UUID` field itself, as a string; a
 `Codec[UUID]` in the registry does not change that. Inside `Option`, collections and `Map` values,
@@ -1660,7 +1660,8 @@ RegistryBuilder.from(MongoClient.DEFAULT_CODEC_REGISTRY).withCodec(FloatAsDouble
 `java.lang.Float` does not help with these positions.
 
 The fix is in the codec code the macros generate into your project, so it applies once the models
-are **recompiled** against 1.0.2. A library compiled against 1.0.1 keeps 1.0.1 behavior for the
+are **recompiled from clean** (`sbt clean compile`) against 1.0.2. A library compiled against 1.0.1
+keeps 1.0.1 behavior for the
 codecs it derived, even when 1.0.2 is on the classpath. On 1.0.2, a provider that throws while the
 `float` codec is looked up still fails the write with this message, followed by the provider's own
 exception as the cause: only a registry that reports no `float` codec gets the BSON double.
@@ -1755,6 +1756,12 @@ use `RegistryBuilder`.
 # Changelog
 ## [Unreleased]
 
+> **Upgrading: do a clean recompilation.** The fixes below are in the codec code that the
+> derivation macros generate into *your* classes. Replacing the jar is not enough: rebuild every
+> module (and every dependency) that derives codecs, from clean (for example `sbt clean compile`),
+> because incremental compilation is not guaranteed to re-expand the macros. Code compiled against
+> 1.0.1 keeps 1.0.1 behavior even on the 1.0.2 jar.
+
 ### Fixed
 - Decoding a `Map[String, V]` field no longer uses the type of a field of the enclosing model whose
   name equals a map key. Such an entry used to fail to decode (for example a `count: String` field
@@ -1784,15 +1791,19 @@ use `RegistryBuilder`.
   before, and does not change these positions.
 
 ### Compatibility
-- Both fixes are in the code that the derivation macros generate into the application, so they take
-  effect when the models are **recompiled** against this version. Code compiled against 1.0.1 runs
-  unchanged on this version and keeps 1.0.1 behavior, including the failures above; this applies
-  to any dependency that derived its codecs against 1.0.1. The generated code references no
-  library method that 1.0.1 lacks (checked by running code compiled against this version on the
-  1.0.1 jar). Binary compatible with 1.0.0 (MiMa); no API change.
-- Writes that failed in 1.0.1 (the `Float` positions above) now succeed, and a stored map value whose
-  BSON type `V` cannot read is now rejected (see the `Map` entry). No representation that encoded
-  successfully in 1.0.1 changes.
+- **Binary:** compatible with 1.0.0 (MiMa, no filters). Code compiled against 1.0.1 links and runs
+  against this version.
+- **Source:** no public API change; code that compiled against 1.0.1 compiles unchanged.
+- **Macro-generated behavior:** both fixes are in the code that the derivation macros generate into
+  the application, so they take effect only after a clean recompilation against this version.
+  Code compiled against 1.0.1 runs unchanged on this version and keeps 1.0.1 behavior, including
+  the failures above; this applies to any dependency that derived its codecs against 1.0.1. The
+  generated code references no library method that 1.0.1 lacks (checked by running code compiled
+  against this version on the 1.0.1 jar).
+- **Historical BSON:** no representation that encoded successfully in 1.0.1 changes, and documents
+  written by 1.0.1 decode as before, except that a stored map value whose BSON type `V` cannot read
+  is now rejected (see the `Map` entry). Writes that failed in 1.0.1 (the `Float` positions above)
+  now succeed.
 
 ### Added
 - `examples/.../QuickStartExample.scala`: a runnable quick start that needs no database. It

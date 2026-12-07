@@ -285,7 +285,7 @@ double, exactly like a direct `Float` field. A registered primitive-`float` code
 1.0.1, and a registry whose providers fail while looking it up still fails the write, as in 1.0.1.
 A codec registered only for `java.lang.Float` affects nested collections
 (`Option[List[Float]]`) and decoding, not these positions. The change is in generated code: it takes
-effect when the models are recompiled against 1.0.2.
+effect when the models are recompiled from clean against 1.0.2.
 
 ² **UUID depends on position.** Derivation writes a *direct* `UUID` field itself, as a string; a
 `Codec[UUID]` in the registry does not change that. Inside `Option`, collections and `Map` values,

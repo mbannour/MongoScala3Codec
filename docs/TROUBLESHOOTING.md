@@ -231,7 +231,8 @@ RegistryBuilder.from(MongoClient.DEFAULT_CODEC_REGISTRY).withCodec(FloatAsDouble
 `java.lang.Float` does not help with these positions.
 
 The fix is in the codec code the macros generate into your project, so it applies once the models
-are **recompiled** against 1.0.2. A library compiled against 1.0.1 keeps 1.0.1 behavior for the
+are **recompiled from clean** (`sbt clean compile`) against 1.0.2. A library compiled against 1.0.1
+keeps 1.0.1 behavior for the
 codecs it derived, even when 1.0.2 is on the classpath. On 1.0.2, a provider that throws while the
 `float` codec is looked up still fails the write with this message, followed by the provider's own
 exception as the cause: only a registry that reports no `float` codec gets the BSON double.

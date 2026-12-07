@@ -298,3 +298,12 @@ Summary: unit 962 passed / 49 pending on Scala 3.3.9, 3.3.1 and 3.8.0 and on dri
 integration 143 passed / 1 pending on drivers 5.15.0 and 5.7.0; MiMa, `-Werror`, Scaladoc,
 examples, `QuickStartExample`, benchmark compile and `llms-full.txt --check` all pass. Not run
 locally: other JDKs, Scala 3.4.2/3.6.3/3.7.x, drivers 5.9.2/5.12.0 (CI), coverage, scalafix.
+
+## TASK-009 verification (release configuration)
+
+2026-12-07, JDK 21.0.11, no publishing command run. Build loading, effective publishing settings
+(`print`), artifact packaging and POM generation for a simulated `1.0.2` version
+(`set ThisBuild / version`), `scripts/check-release-artifacts.sh` (positive and seven negative
+cases), YAML parsing of every workflow and `scripts/generate-llms-full.sh --check`. Commands and
+results: [RELEASE_READINESS_1.0.2.md § Local verification](RELEASE_READINESS_1.0.2.md#local-verification-task-009-jdk-21011-no-publishing-command-run).
+No production source, test or build setting changed, so the TASK-008 test results stand.

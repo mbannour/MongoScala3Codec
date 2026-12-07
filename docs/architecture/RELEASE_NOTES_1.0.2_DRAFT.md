@@ -10,6 +10,19 @@
 A stabilization patch release. Binary compatible with 1.0.0 (MiMa). No API changes. No change to
 any representation that encoded successfully in 1.0.1.
 
+> **Upgrading: do a clean recompilation.** The fixes below are in the codec code that the
+> derivation macros generate into *your* classes. Replacing the jar is not enough: rebuild every
+> module (and every dependency) that derives codecs, from clean (for example `sbt clean compile`),
+> because incremental compilation is not guaranteed to re-expand the macros. Code compiled against
+> 1.0.1 keeps 1.0.1 behavior even on the 1.0.2 jar.
+
+| Compatibility | 1.0.2 |
+|---|---|
+| Binary | Compatible with 1.0.0 and 1.0.1 (MiMa against 1.0.0, no filters) |
+| Source | No API change; 1.0.1 code compiles unchanged |
+| Macro-generated behavior | Fixes apply only after a clean recompilation; 1.0.1-compiled code keeps 1.0.1 behavior on the 1.0.2 jar |
+| Historical BSON | Unchanged for everything 1.0.1 encoded; one stricter decode (an ill-typed map value), see below |
+
 ## Fixes
 
 - **`Map[String, V]` decoding** (F-04). A map value whose key equals the name of another field

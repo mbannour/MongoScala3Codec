@@ -132,7 +132,11 @@ task at hand.
 24. Do not introduce mandatory cloud services or telemetry.
 20. Never commit credentials, production documents or personal data. Test fixtures use synthetic data.
 21. Do not commit, push, tag, publish or release without explicit authorization. Releases are made
-    by `sbt-ci-release` from tags; never run publishing tasks locally.
+    only by the manually dispatched `Release` workflow (`.github/workflows/release.yml`) from an
+    annotated `v<x.y.z>` tag on `main`: it stages with `publishSigned` on Scala 3.3.9 only and
+    uploads with `sonatypeCentralUpload`, after which a maintainer publishes the deployment in the
+    Central Portal. Never run publishing tasks locally, never cross-publish (`+publishSigned`), and
+    do not use `sbt ci-release` (its defaults cross-publish; see `RELEASE_READINESS_1.0.2.md`).
 
 (Rule numbers match the original numbered list of 25 rules; they are grouped by topic here.)
 

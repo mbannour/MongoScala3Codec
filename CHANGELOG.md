@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+> **Upgrading: do a clean recompilation.** The fixes below are in the codec code that the
+> derivation macros generate into *your* classes. Replacing the jar is not enough: rebuild every
+> module (and every dependency) that derives codecs, from clean (for example `sbt clean compile`),
+> because incremental compilation is not guaranteed to re-expand the macros. Code compiled against
+> 1.0.1 keeps 1.0.1 behavior even on the 1.0.2 jar.
+
 ### Fixed
 - Decoding a `Map[String, V]` field no longer uses the type of a field of the enclosing model whose
   name equals a map key. Such an entry used to fail to decode (for example a `count: String` field
@@ -36,15 +42,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   before, and does not change these positions.
 
 ### Compatibility
-- Both fixes are in the code that the derivation macros generate into the application, so they take
-  effect when the models are **recompiled** against this version. Code compiled against 1.0.1 runs
-  unchanged on this version and keeps 1.0.1 behavior, including the failures above; this applies
-  to any dependency that derived its codecs against 1.0.1. The generated code references no
-  library method that 1.0.1 lacks (checked by running code compiled against this version on the
-  1.0.1 jar). Binary compatible with 1.0.0 (MiMa); no API change.
-- Writes that failed in 1.0.1 (the `Float` positions above) now succeed, and a stored map value whose
-  BSON type `V` cannot read is now rejected (see the `Map` entry). No representation that encoded
-  successfully in 1.0.1 changes.
+- **Binary:** compatible with 1.0.0 (MiMa, no filters). Code compiled against 1.0.1 links and runs
+  against this version.
+- **Source:** no public API change; code that compiled against 1.0.1 compiles unchanged.
+- **Macro-generated behavior:** both fixes are in the code that the derivation macros generate into
+  the application, so they take effect only after a clean recompilation against this version.
+  Code compiled against 1.0.1 runs unchanged on this version and keeps 1.0.1 behavior, including
+  the failures above; this applies to any dependency that derived its codecs against 1.0.1. The
+  generated code references no library method that 1.0.1 lacks (checked by running code compiled
+  against this version on the 1.0.1 jar).
+- **Historical BSON:** no representation that encoded successfully in 1.0.1 changes, and documents
+  written by 1.0.1 decode as before, except that a stored map value whose BSON type `V` cannot read
+  is now rejected (see the `Map` entry). Writes that failed in 1.0.1 (the `Float` positions above)
+  now succeed.
 
 ### Added
 - `examples/.../QuickStartExample.scala`: a runnable quick start that needs no database. It
