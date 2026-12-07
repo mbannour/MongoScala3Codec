@@ -1,0 +1,183 @@
+name: Release
+
+# Publishes ONE existing, annotated release tag to Maven Central. Run by hand only:
+#   Actions → Release → Run workflow → Use workflow from: main → tag: v1.0.2
+# Nothing here runs on push, pull request or schedule.
+#
+# What it does, in order, and why:
+#   1. Refuses to run unless dispatched from main, so the reviewed copy of this file is the one used.
+#   2. Checks out the tag and validates it: annotated, v<major>.<minor>.<patch>, on main, and the
+#      sbt-dynver version derived from it is exactly <major>.<minor>.<patch> (no SNAPSHOT).
+#   3. Requires a successful "Test Scala Library" push run for the tag's exact commit.
+#   4. Refuses a version that Maven Central already has.
+#   5. Stages the signed artifacts LOCALLY with `publishSigned` — no `+`: the default Scala version
+#      (3.3.9) only, so the single `_3` artifact is built once. `sbt ci-release` is deliberately not
+#      used: its default `+publishSigned` would build that artifact once per crossScalaVersions
+#      entry (7) into the same coordinates, and its default `sonaRelease` reads a staging directory
+#      this build does not write (it stages with sbt-sonatype, target/sonatype-staging/<version>).
+#   6. Checks the staged bundle (scripts/check-release-artifacts.sh): one module, signed, Scala
+#      3.3.9 TASTy, JVM 11 bytecode, Apache-2.0 POM.
+#   7. Uploads the bundle with `sonatypeCentralUpload` (publishing type USER_MANAGED): Maven Central
+#      does NOT publish it until a maintainer presses "Publish" for the deployment in the Central
+#      Portal (https://central.sonatype.com/publishing/deployments).
+#
+# The job runs in the `maven-central` environment. Create it BEFORE the first run (Settings →
+# Environments) with required reviewers and the four secrets below; a missing environment is
+# created by GitHub on first use WITHOUT protection.
+#
+# Never re-run a failed run blindly. If the upload step started, first look at the deployments in
+# the Central Portal: drop a failed or unwanted deployment there, and re-run only when no
+# deployment for this version exists. A version that reached Maven Central can never be replaced.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing annotated release tag on main, e.g. v1.0.2"
+        required: true
+        type: string
+
+permissions:
+  contents: read # checkout
+  actions: read  # read the CI result of the tagged commit
+
+# One release at a time, and never cancel one that is uploading.
+concurrency:
+  group: release-maven-central
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Publish ${{ inputs.tag }} to Maven Central
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: maven-central
+
+    steps:
+      - name: Check the tag name
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Tag '$TAG' is not of the form v<major>.<minor>.<patch>"
+            exit 1
+          fi
+
+      - name: Checkout the tag (full history for sbt-dynver)
+        uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+          fetch-depth: 0
+
+      - name: Validate tag, commit and CI result
+        env:
+          TAG: ${{ inputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [[ "$(git cat-file -t "refs/tags/$TAG")" != "tag" ]]; then
+            echo "::error::$TAG is a lightweight tag; release tags are annotated (git tag -a)"
+            exit 1
+          fi
+          sha=$(git rev-parse "refs/tags/$TAG^{commit}")
+          if [[ "$(git rev-parse HEAD)" != "$sha" ]]; then
+            echo "::error::Checked-out commit is not the tagged commit"
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$sha" origin/main; then
+            echo "::error::$TAG ($sha) is not on main"
+            exit 1
+          fi
+          if [[ -n "$(git status --porcelain)" ]]; then
+            echo "::error::Working tree is not clean"
+            exit 1
+          fi
+          runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/test.yml/runs?head_sha=$sha&event=push&status=success" --jq '.total_count')
+          if [[ "$runs" -lt 1 ]]; then
+            echo "::error::No successful 'Test Scala Library' push run for $sha. Merge to main and wait for CI first."
+            exit 1
+          fi
+          echo "Tag $TAG -> $sha, on main, CI passed ($runs successful run(s))."
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: sbt
+
+      - name: Setup sbt
+        uses: sbt/setup-sbt@v1
+
+      - name: Check version, Scala version and staging target
+        id: version
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          out=$(sbt -batch -no-colors "print version" "print scalaVersion" "print root/publishTo")
+          echo "$out"
+          version=$(echo "$out" | grep -E '^[0-9]+\.[0-9]+\.[0-9]+' | head -n 1)
+          if [[ "$version" != "${TAG#v}" ]]; then
+            echo "::error::sbt version '$version' does not match tag $TAG"
+            exit 1
+          fi
+          if ! echo "$out" | grep -qx '3.3.9'; then
+            echo "::error::scalaVersion is not 3.3.9"
+            exit 1
+          fi
+          if ! echo "$out" | grep -q "sonatype-local-bundle.*target/sonatype-staging/$version/"; then
+            echo "::error::root/publishTo is not the local sonatype bundle for $version; refusing to publish"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Refuse a version Maven Central already has
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          url="https://repo1.maven.org/maven2/io/github/mbannour/mongoscala3codec_3/$VERSION/mongoscala3codec_3-$VERSION.pom"
+          code=$(curl -s -o /dev/null -w '%{http_code}' "$url")
+          if [[ "$code" == "200" ]]; then
+            echo "::error::$VERSION is already on Maven Central"
+            exit 1
+          fi
+          if [[ "$code" != "404" ]]; then
+            echo "::error::Unexpected HTTP $code from Maven Central; cannot confirm $VERSION is unpublished"
+            exit 1
+          fi
+
+      - name: Import the signing key
+        env:
+          PGP_SECRET: ${{ secrets.PGP_SECRET }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$PGP_SECRET" | base64 --decode | gpg --batch --import
+          gpg --batch --list-secret-keys --keyid-format long BFB521DFD5035C54 > /dev/null
+
+      - name: Stage signed artifacts locally (Scala 3.3.9 only, no cross-build)
+        env:
+          PGP_PASSPHRASE: ${{ secrets.PGP_PASSPHRASE }}
+        run: sbt -batch clean publishSigned
+
+      - name: Check the staged bundle
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: bash scripts/check-release-artifacts.sh "target/sonatype-staging/$VERSION" "$VERSION" --bundle
+
+      # Not retried, on purpose: the Central Portal may already hold the deployment.
+      - name: Upload to the Central Portal (held until a maintainer publishes it)
+        env:
+          SONATYPE_USERNAME: ${{ secrets.SONATYPE_USERNAME }}
+          SONATYPE_PASSWORD: ${{ secrets.SONATYPE_PASSWORD }}
+        run: sbt -batch sonatypeCentralUpload
+
+      - name: Next step
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          {
+            echo "### mongoscala3codec_3 $VERSION uploaded, not yet published"
+            echo "Review deployment \`io.github.mbannour.MongoScala3Codec-$VERSION\` at https://central.sonatype.com/publishing/deployments and press Publish."
+          } >> "$GITHUB_STEP_SUMMARY"
