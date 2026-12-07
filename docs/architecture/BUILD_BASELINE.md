@@ -297,7 +297,7 @@ and [evidence/task-008/verification-summary.txt](decisions/evidence/task-008/ver
 Summary: unit 962 passed / 49 pending on Scala 3.3.9, 3.3.1 and 3.8.0 and on driver 5.7.0;
 integration 143 passed / 1 pending on drivers 5.15.0 and 5.7.0; MiMa, `-Werror`, Scaladoc,
 examples, `QuickStartExample`, benchmark compile and `llms-full.txt --check` all pass. Not run
-locally: other JDKs, Scala 3.4.2/3.6.3/3.7.x, drivers 5.9.2/5.12.0 (CI), coverage, scalafix.
+locally: other JDKs, Scala 3.4.3/3.6.3/3.7.x, drivers 5.9.2/5.12.0 (CI), coverage, scalafix.
 
 ## TASK-009 verification (release configuration)
 
@@ -360,7 +360,7 @@ and pass on the fix; the integration test reads raw values before and Options af
 
 ## TASK-017A — sbt heap for test compilation
 
-2026-12-07. PR #102 (TASK-017) failed in CI on all twelve Scala 3.3.1/3.4.2/3.6.3 cells with
+2026-12-07. PR #102 (TASK-017) failed in CI on all twelve Scala 3.3.1/3.4.3/3.6.3 cells with
 `java.lang.OutOfMemoryError: Java heap space` while compiling test sources: the sbt launcher's
 default is `-Xms1024m -Xmx1024m -Xss4M`, and `main` was already at the edge (with a 1 GB heap,
 `++3.3.1 clean Test/compile` passes but spends about half its time in GC with 0.04 GB free; the

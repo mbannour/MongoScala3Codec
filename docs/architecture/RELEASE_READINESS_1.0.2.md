@@ -131,7 +131,7 @@ Default build: Scala 3.3.9, MongoDB driver 5.15.0. Log summary:
 | — | `sbt "testOnly …regression.*"` | 0 | 370 passed, 49 pending |
 | — | consumer probe and JMH characterization (scratch projects) | 0 | see evidence links above |
 
-Not executed locally: other JDKs (CI only, by policy); Scala 3.4.2, 3.6.3, 3.7.1, 3.7.4 and 3.3.9
+Not executed locally: other JDKs (CI only, by policy); Scala 3.4.3, 3.6.3, 3.7.1, 3.7.4 and 3.3.9
 cross-runs other than the default build (CI matrix); drivers 5.9.2 and 5.12.0 (CI);
 `sbt "scalafixAll --check"` (known broken, not a CI gate); coverage; the official `skills-ref`
 validator (running its remote code was refused in this environment; a local check of the
