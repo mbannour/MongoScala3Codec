@@ -307,3 +307,18 @@ locally: other JDKs, Scala 3.4.2/3.6.3/3.7.x, drivers 5.9.2/5.12.0 (CI), coverag
 cases), YAML parsing of every workflow and `scripts/generate-llms-full.sh --check`. Commands and
 results: [RELEASE_READINESS_1.0.2.md § Local verification](RELEASE_READINESS_1.0.2.md#local-verification-task-009-jdk-21011-no-publishing-command-run).
 No production source, test or build setting changed, so the TASK-008 test results stand.
+
+## TASK-011 verification (coverage instrumentation fix)
+
+2026-12-07, JDK 21.0.13 Temurin in an `eclipse-temurin:21` container (this checkout's host has
+no JDK 21). `CI=true sbt clean coverage test coverageReport`, the CI `Code Coverage` command,
+failed on `04c7d4c` with `writeCaseClassDataImpl` at 3170 tree nodes (limit 3000) under `-Werror`;
+it was never run locally before (see "Not executed" above). After moving the F-01 `Float`
+container branches into private macro-time helpers it passes (statement 84.87 %, branch 80.04 %,
+no instrumentation skipped). Full baseline rerun: unit 962 passed / 49 pending on Scala 3.3.9,
+3.3.1, 3.8.0 and driver 5.7.0; integration 143 passed / 1 pending on drivers 5.15.0 and 5.7.0;
+MiMa, `-Werror`, Scaladoc, scalafmt, examples, `QuickStartExample`, JMH compile and
+`llms-full.txt --check` pass. Details:
+[RELEASE_READINESS_1.0.2.md § Coverage instrumentation](RELEASE_READINESS_1.0.2.md#coverage-instrumentation-regression-task-011)
+and [evidence/task-011](decisions/evidence/task-011/verification-summary.txt). Add the coverage
+command to the local baseline whenever macro implementation code changes.

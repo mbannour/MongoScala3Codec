@@ -79,53 +79,11 @@ object CaseClassBsonWriter:
               case None =>
                 if $encodeNone then $writer.writeNull(${ fieldName })
           }
-        // F-01 for `Map[String, Float]` values and `Float` collection elements. Same decision as the Float case of writeOptionField
-        // (see there), taken once per field write, at the first element, instead of once per element: a provider sweep of the driver's
-        // default registry costs hundreds of nanoseconds (TASK-008, R-B). Nothing is remembered between writes. An empty map or
-        // collection looks nothing up, and a failing lookup fails at the first element, both as in v1.0.1.
+        // F-01 for `Map[String, Float]` values and `Float` collection elements; see writeFloatMapField.
         case '[Map[String, t]] if TypeRepr.of[t] =:= TypeRepr.of[Float] =>
-          '{
-            $writer.writeStartDocument(${ fieldName })
-            val entries = $fieldValueExpr.asInstanceOf[Map[String, Float]].iterator
-            var resolved = false
-            var floatCodec: org.bson.codecs.Codec[Float] = null
-            while entries.hasNext do
-              val (key, element) = entries.next()
-              $writer.writeName(key)
-              try
-                if !resolved then
-                  if $registry.get(classOf[Float], $registry) != null then floatCodec = $registry.get(classOf[Float])
-                  resolved = true
-                if floatCodec == null then $writer.writeDouble(element.toDouble)
-                else floatCodec.encode($writer, element, $encoderContext)
-              catch
-                case e: org.bson.codecs.configuration.CodecConfigurationException =>
-                  throw new IllegalArgumentException(s"No codec found for type: " + classOf[Float].getName, e)
-              end try
-            end while
-            $writer.writeEndDocument()
-          }
+          writeFloatMapField(fieldName, fieldValueExpr, writer, encoderContext, registry)
         case '[Iterable[t]] if TypeRepr.of[t] =:= TypeRepr.of[Float] =>
-          '{
-            $writer.writeStartArray(${ fieldName })
-            val items = $fieldValueExpr.asInstanceOf[Iterable[Float]].iterator
-            var resolved = false
-            var floatCodec: org.bson.codecs.Codec[Float] = null
-            while items.hasNext do
-              val element = items.next()
-              try
-                if !resolved then
-                  if $registry.get(classOf[Float], $registry) != null then floatCodec = $registry.get(classOf[Float])
-                  resolved = true
-                if floatCodec == null then $writer.writeDouble(element.toDouble)
-                else floatCodec.encode($writer, element, $encoderContext)
-              catch
-                case e: org.bson.codecs.configuration.CodecConfigurationException =>
-                  throw new IllegalArgumentException(s"No codec found for type: " + classOf[Float].getName, e)
-              end try
-            end while
-            $writer.writeEndArray()
-          }
+          writeFloatIterableField(fieldName, fieldValueExpr, writer, encoderContext, registry)
         case '[Map[String, t]] =>
           '{
             $writer.writeStartDocument(${ fieldName })
@@ -196,6 +154,71 @@ object CaseClassBsonWriter:
 
     Expr.block(fieldWrites.toList, '{ () })
   end writeCaseClassDataImpl
+
+  // F-01 for `Map[String, Float]` values and `Float` collection elements. Same decision as the Float case of writeOptionField (see
+  // there), taken once per field write, at the first element, instead of once per element: a provider sweep of the driver's default
+  // registry costs hundreds of nanoseconds (TASK-008, R-B). Nothing is remembered between writes. An empty map or collection looks
+  // nothing up, and a failing lookup fails at the first element, both as in v1.0.1.
+  //
+  // These two helpers run at macro expansion time only and return the same quoted code that writeCaseClassDataImpl used to build
+  // inline (TASK-011): they exist to keep writeCaseClassDataImpl below the coverage instrumenter's method size limit. Generated code
+  // does not call them.
+  private def writeFloatMapField(
+      fieldName: Expr[String],
+      fieldValueExpr: Expr[Any],
+      writer: Expr[BsonWriter],
+      encoderContext: Expr[EncoderContext],
+      registry: Expr[CodecRegistry]
+  )(using Quotes): Expr[Unit] =
+    '{
+      $writer.writeStartDocument(${ fieldName })
+      val entries = $fieldValueExpr.asInstanceOf[Map[String, Float]].iterator
+      var resolved = false
+      var floatCodec: org.bson.codecs.Codec[Float] = null
+      while entries.hasNext do
+        val (key, element) = entries.next()
+        $writer.writeName(key)
+        try
+          if !resolved then
+            if $registry.get(classOf[Float], $registry) != null then floatCodec = $registry.get(classOf[Float])
+            resolved = true
+          if floatCodec == null then $writer.writeDouble(element.toDouble)
+          else floatCodec.encode($writer, element, $encoderContext)
+        catch
+          case e: org.bson.codecs.configuration.CodecConfigurationException =>
+            throw new IllegalArgumentException(s"No codec found for type: " + classOf[Float].getName, e)
+        end try
+      end while
+      $writer.writeEndDocument()
+    }
+
+  private def writeFloatIterableField(
+      fieldName: Expr[String],
+      fieldValueExpr: Expr[Any],
+      writer: Expr[BsonWriter],
+      encoderContext: Expr[EncoderContext],
+      registry: Expr[CodecRegistry]
+  )(using Quotes): Expr[Unit] =
+    '{
+      $writer.writeStartArray(${ fieldName })
+      val items = $fieldValueExpr.asInstanceOf[Iterable[Float]].iterator
+      var resolved = false
+      var floatCodec: org.bson.codecs.Codec[Float] = null
+      while items.hasNext do
+        val element = items.next()
+        try
+          if !resolved then
+            if $registry.get(classOf[Float], $registry) != null then floatCodec = $registry.get(classOf[Float])
+            resolved = true
+          if floatCodec == null then $writer.writeDouble(element.toDouble)
+          else floatCodec.encode($writer, element, $encoderContext)
+        catch
+          case e: org.bson.codecs.configuration.CodecConfigurationException =>
+            throw new IllegalArgumentException(s"No codec found for type: " + classOf[Float].getName, e)
+        end try
+      end while
+      $writer.writeEndArray()
+    }
 
   def writeOptionField[T: Type](
       @unused fieldType: Type[T],

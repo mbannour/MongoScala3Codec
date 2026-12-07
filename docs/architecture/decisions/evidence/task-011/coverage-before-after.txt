@@ -1,0 +1,34 @@
+# TASK-011: Code Coverage CI failure, reproduced and corrected. JDK 21.0.13 (eclipse-temurin:21 container), Scala 3.3.9.
+# Command, as in .github/workflows/test.yml job "Code Coverage":  CI=true sbt clean coverage test coverageReport
+# CI=true adds -Werror to Compile/scalacOptions (build.sbt); coverage thresholds unchanged: coverageMinimumStmtTotal := 50,
+# coverageFailOnMinimum := true. No coverage exclusion exists or was added.
+
+## Before (HEAD 04c7d4c, the PR #95 head that failed in CI run 47790673399)
+[error] -- Error: src/main/scala/io/github/mbannour/bson/macros/CaseClassBsonWriter.scala:23:24
+[error]  23 |  private[mbannour] def writeCaseClassDataImpl[T: Type](
+[error]     |Skipping coverage instrumentation for large method body `writeCaseClassDataImpl` (3170 tree nodes exceeds threshold 3000); compilation will continue but no coverage data will be recorded for it.
+[error] one error found
+[error] (Compile / compileIncremental) Compilation failed
+# Same diagnostic and node count as the GitHub job log. v1.0.1 passed this job; TASK-008 added the two Float container branches
+# (66 lines) inside writeCaseClassDataImpl, which pushed it over the instrumenter's limit; -Werror turns the warning into an error.
+
+## After (Float container branches extracted into two private macro-time helpers)
+"Skipping coverage instrumentation" diagnostics: 0
+[info] Total number of tests run: 962
+[info] Tests: succeeded 962, failed 0, canceled 0, ignored 0, pending 49
+[info] All tests passed.
+[info] Written Cobertura report [target/scala-3.3.9/coverage-report/cobertura.xml]
+[info] Written XML coverage report [target/scala-3.3.9/scoverage-report/scoverage.xml]
+[info] Written HTML coverage report [target/scala-3.3.9/scoverage-report/index.html]
+[info] Statement coverage.: 84.87%
+[info] Branch coverage....: 80.04%
+
+## Instrumented statements recorded in scoverage.xml for CaseClassBsonWriter.scala (by method)
+  312 $anonfun                    (lambdas of writeCaseClassDataImpl / writeOptionField, incl. the per-field write)
+   16 writeCaseClassDataImpl
+    2 writeFloatMapField
+    2 writeFloatIterableField
+   57 writeOptionField
+    8 getClassForType
+# Class io.github.mbannour.bson.macros.CaseClassBsonWriter: statement rate 96.73 %, branch rate 97.47 %.
+# The compiler reports a node count only for methods above the threshold, so no post-change count is available.

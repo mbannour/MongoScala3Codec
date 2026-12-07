@@ -141,6 +141,12 @@ release decision and publication runbook: [RELEASE_READINESS_1.0.2.md](RELEASE_R
 *TASK-009 (2026-12-07, uncommitted):* release automation prepared — manual `Release` workflow
 (`.github/workflows/release.yml`), Scala 3.3.9 only, no `sbt ci-release`, upload held for manual
 publication in the Central Portal; see [§ Release mechanism](RELEASE_READINESS_1.0.2.md#release-mechanism-task-009).
+*TASK-011 (2026-12-07):* the F-01 container branches pushed `writeCaseClassDataImpl` past the
+coverage instrumenter's method size limit (CI `Code Coverage` failed under `-Werror`). They now
+live in two private macro-time helpers; generated code and quality gates are unchanged; see
+[§ Coverage instrumentation](RELEASE_READINESS_1.0.2.md#coverage-instrumentation-regression-task-011).
+The sbt-sonatype upload retries are accepted for 1.0.2, with Central Portal inspection before any
+retry.
 
 * **R-A — resolved.** Reproduced: on the TASK-006 tree a provider throwing
   `CodecConfigurationException` for `float` made `Option`/collection/map positions write a double

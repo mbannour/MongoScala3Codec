@@ -1,9 +1,10 @@
-# MongoScala3Codec 1.0.2 — release readiness (TASK-008, TASK-009, TASK-010)
+# MongoScala3Codec 1.0.2 — release readiness (TASK-008 to TASK-011)
 
 > Maintainer material, 2026-12-07, JDK 21 only. TASK-008 reviewed the code on top of `v1.0.1`
 > (`43aeb95`). TASK-001–008 are six commits on branch `release/1.0.2`; TASK-009 added the release
 > workflow (`5fb341d`) and its documentation (`086fc05`); TASK-010 finalized the CHANGELOG heading
-> and this runbook. The branch is pushed and proposed to `main` in a pull request. Nothing has been
+> and this runbook (PR #95); TASK-011 fixed the Code Coverage CI failure that PR #95 exposed
+> ([§ Coverage instrumentation](#coverage-instrumentation-regression-task-011)). Nothing has been
 > tagged or published.
 
 ## Decision
@@ -17,7 +18,8 @@ Publication additionally depends on the conditions in [§ Conditions](#condition
 | R-B — negative-result cache | **Resolved by removal**; lookup scoped to one field write | [float-probe-benchmark.txt](decisions/evidence/task-008/float-probe-benchmark.txt) |
 | Historical BSON | Unchanged for every representation that encoded in 1.0.1 | [consumer-matrix-output.txt](decisions/evidence/task-008/consumer-matrix-output.txt); `compatibility` specs |
 | Binary / macro compatibility | MiMa clean vs 1.0.0; generated code references no new library symbol | § Compatibility |
-| Release mechanism | **Prepared** (TASK-009, reviewed in TASK-010): manual `Release` workflow, Scala 3.3.9 only, upload held for manual publication. One open point: sbt-sonatype retries a failed upload request internally ([§ Upload retries](#upload-retries-inside-sbt-sonatype)) | [§ Release mechanism](#release-mechanism-task-009) |
+| Release mechanism | **Prepared** (TASK-009, reviewed in TASK-010): manual `Release` workflow, Scala 3.3.9 only, upload held for manual publication. sbt-sonatype's internal upload retries are **accepted for 1.0.2** (maintainer decision, TASK-011) with manual Central Portal inspection ([§ Upload retries](#upload-retries-inside-sbt-sonatype)) | [§ Release mechanism](#release-mechanism-task-009) |
+| Coverage instrumentation (CI `Code Coverage`) | **Resolved** (TASK-011): the macro method that grew past the instrumenter's limit was split at macro-expansion level; generated code unchanged; gates untouched | [§ Coverage instrumentation](#coverage-instrumentation-regression-task-011) |
 
 ## R-A — registry lookup failures
 
@@ -151,9 +153,48 @@ published frontmatter rules passed).
    GitHub creates it on first use without reviewers, branch restriction or secrets, and the run
    then fails at key import with nothing uploaded. The workflow has never run; its first real run is
    the 1.0.2 release.
-4. **Decide on the upload retries** inside sbt-sonatype
-   ([§ Upload retries](#upload-retries-inside-sbt-sonatype)).
+4. **Upload retries inside sbt-sonatype: accepted for 1.0.2** (maintainer decision, TASK-011),
+   on condition that every Central Portal deployment is inspected before a failed upload is
+   retried ([§ Upload retries](#upload-retries-inside-sbt-sonatype)).
 5. All seven ADRs stay PROPOSED; nothing in 1.0.2 depends on them.
+
+## Coverage instrumentation regression (TASK-011)
+
+**Failure.** The first CI run of PR #95 (head `04c7d4c`, run 47790673399) passed 38 jobs and
+failed `Code Coverage` (and therefore `All Tests Passed`). Reproduced locally under JDK 21 with the
+job's command, `CI=true sbt clean coverage test coverageReport`:
+
+```
+CaseClassBsonWriter.scala:23:24  Skipping coverage instrumentation for large method body
+`writeCaseClassDataImpl` (3170 tree nodes exceeds threshold 3000); compilation will continue but
+no coverage data will be recorded for it.
+```
+
+`CI=true` adds `-Werror`, so the warning fails compilation. v1.0.1 passed this job: TASK-008 added
+the `Map[String, Float]` and `Iterable[Float]` branches (F-01) inside `writeCaseClassDataImpl`, and
+the coverage job had not been run locally (it was listed under "Not executed locally").
+
+**Correction.** Those two branches, which TASK-008 added and which form one responsibility (the
+F-01 per-field-write `Float` container encoding), were moved unchanged into two private
+macro-expansion-time helpers, `writeFloatMapField` and `writeFloatIterableField`, in the same
+object. `writeCaseClassDataImpl` now calls them where the quotes used to be. The quoted code is
+textually identical apart from indentation; the helpers run inside the compiler during expansion
+and generated code never calls them. No setting changed: `-Werror`, the coverage thresholds
+(`coverageMinimumStmtTotal := 50`, `coverageFailOnMinimum := true`), the absence of coverage
+exclusions and the CI jobs are as before.
+
+**Evidence** ([task-011](decisions/evidence/task-011/)):
+
+| Check | Result |
+|---|---|
+| CI coverage command after the change | 0 "Skipping coverage" diagnostics; 962 passed, 0 failed, 49 pending; statement 84.87 %, branch 80.04 %; reports written. `writeCaseClassDataImpl`, its lambdas and both helpers carry instrumented statements in `scoverage.xml` (the compiler reports a node count only above the limit, so none is recorded) |
+| Generated code: whole build disassembled (`javap -c -p`), before vs after, with a before-vs-before control build | Control identical (deterministic build). After: examples and benchmarks identical; in the library only `CaseClassBsonWriter$` differs (two new private methods; public methods unchanged). 11 of 4,074 test classes differ, all by compiler ordering only: 4 by the choice between two equivalent `CanEqual` givens in test assertions, 7 sealed-trait codecs by a permutation of their subtype list (built with `children.toSet`; it feeds a map keyed by discriminator, so encoding and decoding are unchanged). No class with code generated by `CaseClassBsonWriter` differs |
+| Two-module consumer probe (TASK-008 sources), compiled against published 1.0.1 / pre-change / post-change, run on 1.0.1 and post-change | Post-change output identical to the pre-change candidate and to the TASK-008 record; 1.0.1-compiled code keeps 1.0.1 behavior on the new jar; code compiled against the new jar runs on 1.0.1 (no new runtime linkage) |
+| Full JDK 21 baseline | see [verification-summary.txt](decisions/evidence/task-011/verification-summary.txt): unit 962 / 49 pending on Scala 3.3.9, 3.3.1, 3.8.0 and driver 5.7.0; integration 143 / 1 pending on drivers 5.15.0 and 5.7.0; MiMa vs 1.0.0 clean; `-Werror` clean; Scaladoc; formatting; examples and `QuickStartExample`; JMH compile; `llms-full.txt` up to date |
+
+**Performance.** No runtime change: the generated runtime code is identical (above), so no
+benchmark was rerun and no performance claim is made. The extra cost is two method calls inside
+the compiler per `Float` container field, during macro expansion.
 
 ## Remaining known defects (unchanged in 1.0.2)
 
@@ -272,13 +313,13 @@ for the workflow, not for the plugin.
 Consequence: if the Portal accepts an upload but the response is lost, a retry creates a **second
 deployment of the same bundle**. Both stay held (`USER_MANAGED`) and carry identical files, so no
 wrong or unapproved artifact can reach Maven Central; the maintainer must drop the extras and
-publish one. Options, a maintainer decision before the first run:
+publish one.
 
-* **Accept** with the inspection in runbook step 12 (publish exactly one deployment, drop the
-  others); no change.
-* **Replace** the upload step with a single `curl` POST to the Central Portal API
-  (`/api/v1/publisher/upload?publishingType=USER_MANAGED`) of the zipped bundle, without retry, in
-  a reviewed commit that then passes CI before tagging.
+**Decision (maintainer, TASK-011): accepted for 1.0.2.** The publication mechanism stays
+`sonatypeCentralUpload`; no custom uploader. Condition: before any failed or interrupted release
+run is retried, every Central Portal deployment of the version is inspected and accounted for
+([Failed or partial runs](#the-workflow-githubworkflowsreleaseyml)), and at publication exactly one
+deployment is published (runbook step 12).
 
 **Not verifiable without publishing:** gpg import and signing with the real key, Central Portal
 authentication, and the upload and validation itself. The workflow has never run. The first run is
@@ -329,14 +370,14 @@ CI run, and nothing is changed between that run and the tag. A change found afte
 documentation, goes in a new commit that must pass CI again (on the PR, then on `main`) before it
 can be tagged. Only stable installation docs (step 17) change after publication.
 
-Steps 1–5 were completed in TASK-009/TASK-010.
+Steps 1–5 were completed in TASK-009/TASK-010; TASK-011 returned to step 6 with a new commit.
 
 1. **Review** — `git log --oneline v1.0.1..origin/release/1.0.2` (TASK-001–008 in six commits,
    then the TASK-009 and TASK-010 commits) and `git diff v1.0.1..origin/release/1.0.2 --stat`.
    Read this file and `RELEASE_NOTES_1.0.2_DRAFT.md`.
 2. **Approve the release automation** **[APPROVAL]** — `.github/workflows/release.yml` and
-   `scripts/check-release-artifacts.sh`, and decide on
-   [§ Upload retries](#upload-retries-inside-sbt-sonatype).
+   `scripts/check-release-artifacts.sh`. The upload retries were accepted in TASK-011
+   ([§ Upload retries](#upload-retries-inside-sbt-sonatype)).
 3. **Finalize the release content on `release/1.0.2`** — `CHANGELOG.md` heading `## [1.0.2]`
    (no date: the publication date is not known when CI runs; Maven Central and the GitHub release
    record it), `scripts/generate-llms-full.sh` run. README badge, install snippets, `llms.txt`
