@@ -69,7 +69,6 @@ class IndexedSeqDecodingSpec extends AnyFlatSpec with Matchers:
       assertVector(back.v)
     }
   end for
-
   // ----------------------------------------------------------------------------------------------------------------------------------
   // B. Declared forms: each decodes to a Vector, an instance of the declared class.
   // ----------------------------------------------------------------------------------------------------------------------------------
