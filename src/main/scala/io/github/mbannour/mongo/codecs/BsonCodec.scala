@@ -51,7 +51,13 @@ object BsonCodec:
 
     override def encoderClass: Class[T] = codec.getEncoderClass
 
-  /** Create a BsonCodec using inline macro derivation for case classes */
+  /** Derives a BsonCodec for a case class without a registry.
+    *
+    * '''Scope:''' the derived codec resolves nothing from a `CodecRegistry`. It handles case classes whose fields the derivation writes
+    * itself: primitives, `String`, `UUID`, and `Option`, collections and `Map[String, V]` of those. A field of any other type, such as
+    * `ObjectId`, `java.time.Instant`, an enum or another case class, compiles but fails on the first encode with `No codec found for type:
+    * …`. For such models use `RegistryBuilder`, which derives codecs against a registry.
+    */
   inline def derived[T](using ct: ClassTag[T], cfg: CodecConfig): BsonCodec[T] =
     ${ derivedImpl[T]('ct, 'cfg) }
 
