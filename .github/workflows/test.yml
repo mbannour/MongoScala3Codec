@@ -206,6 +206,39 @@ jobs:
       - name: Compile benchmarks
         run: sbt "benchmarks / Jmh / compile"
 
+  # ── Documentation quality gates ────────────────────────────────────
+  # Runs once, on JDK 21, outside the compatibility matrices: the generated
+  # llms-full.txt must match its sources, and the quick-start example must
+  # compile and pass its own BSON assertions (it needs no MongoDB server).
+  docs-check:
+    runs-on: ubuntu-latest
+    name: Documentation Checks
+    needs: [ format ]
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: sbt
+
+      - name: Setup sbt
+        uses: sbt/setup-sbt@v1
+
+      - name: Check llms-full.txt is up to date
+        run: scripts/generate-llms-full.sh --check
+
+      - name: Resolve dependencies (retried)
+        run: scripts/ci-resolve.sh examples/update
+
+      - name: Compile examples and run the quick start
+        run: sbt examples/compile "examples/runMain io.github.mbannour.examples.QuickStartExample"
+
   # ── Binary compatibility ───────────────────────────────────────────
   # MiMa compares the current build against the published baseline pinned in
   # build.sbt (binaryCompatibilityBaseline). Runs on the default Scala version
@@ -287,7 +320,7 @@ jobs:
     runs-on: ubuntu-latest
     name: All Tests Passed
     if: always()
-    needs: [ test, integration-test, driver-compatibility, benchmark-compile, coverage, binary-compatibility ]
+    needs: [ test, integration-test, driver-compatibility, benchmark-compile, coverage, binary-compatibility, docs-check ]
 
     steps:
       - name: Check results
@@ -299,6 +332,7 @@ jobs:
             "${{ needs.benchmark-compile.result }}"
             "${{ needs.coverage.result }}"
             "${{ needs.binary-compatibility.result }}"
+            "${{ needs.docs-check.result }}"
           )
           for r in "${results[@]}"; do
             if [[ "$r" != "success" ]]; then
