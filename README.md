@@ -308,7 +308,10 @@ decoding into a `Vector`; in 1.0.2 their decoding fails. Other kinds (`ArraySeq`
 encode, but decoding fails with `Error casting field …`.
 `mutable.Map`, `Array[T]` with `T` other than `Byte`, and `java.util.List` fail on encode. An
 `Option` *element* (`List[Option[T]]`, `Map[String, Option[T]]`) fails on encode with
-`No codec found for sealed trait: scala.Option`. Nested collections (`List[List[T]]`,
+`No codec found for sealed trait: scala.Option`. *Unreleased (1.1.0), reader only:* such fields
+decode stored documents correctly (`[1, null]` → `List(Some(1), None)`, a `null` map value →
+`key -> None`); in 1.0.2 they decode into raw, ill-typed elements. Encoding them stays unsupported
+until a later release. Nested collections (`List[List[T]]`,
 `Map[String, List[T]]`, `Option[List[T]]`) are written by the driver's collection codecs.
 
 ⁴ **Map values next to a same-named field.** In 1.0.1, a map value whose key equals the name of

@@ -31,7 +31,7 @@ in the repository yet.
 |---|---|---|---|
 | F-01 | `Float` inside `Option` / collections / map values fails on encode — **fixed (TASK-004; custom-codec regression repaired in TASK-006; uncommitted)** | probe | High |
 | F-02 | `UUID` representation depends on position; `Option[UUID]`/`List[UUID]` fail on encode with the default registry | probe | High |
-| F-03 | `List[Option[T]]` and `Map[String, Option[T]]` fail on encode | probe | Medium |
+| F-03 | `List[Option[T]]` and `Map[String, Option[T]]` fail on encode — **partially resolved: reader milestone done for 1.1.0** (ADR-003, TASK-017); writer pending | probe | Medium |
 | F-04 | Map entries are decoded with the type of a sibling field that shares the key name — **fixed (TASK-003, uncommitted)** | probe | High |
 | F-05 | `Byte`/`Short`/`Char` silently truncate out-of-range Int32 on decode — **fixed for 1.1.0** (ADR-002, TASK-013) | probe | Medium |
 | F-06 | A nested type with the same simple name as the root breaks decoding | probe | Medium |
@@ -164,7 +164,10 @@ in the repository yet.
 
 ### F-03 — `Option` as a collection element or map value fails on encode (Medium)
 
-* **Decision record (TASK-005):** [ADR-003](decisions/ADR-003-optional-collection-elements.md), PROPOSED, not approved.
+* **Status: partially resolved (TASK-017).** [ADR-003](decisions/ADR-003-optional-collection-elements.md) accepted
+  on 2026-12-07. Reader milestone done for 1.1.0: `null` elements decode to `None`, values to
+  `Some`, null-valued map keys stay present. **Writer milestone pending** (later release): encoding
+  still fails as described below.
 
 * **Where:** `writeOptionField` has no `Option` case; `Option` is a sealed type, so it reaches
   `registry.get(classOf[Option])` (`CaseClassBsonWriter.scala:189-205`).

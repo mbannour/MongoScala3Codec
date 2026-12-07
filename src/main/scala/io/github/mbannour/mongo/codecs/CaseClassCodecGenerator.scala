@@ -311,48 +311,68 @@ object CaseClassCodecGenerator:
             clazz: Class[V],
             typeArgs: List[Class[?]]
         ): V =
-          reader.getCurrentBsonType match
-            case BsonType.DOCUMENT =>
-              readDocument(reader, decoderContext, clazz, typeArgs)
-            case BsonType.ARRAY =>
-              readArray(reader, decoderContext, clazz, typeArgs)
-            case BsonType.NULL =>
-              reader.readNull()
-              null.asInstanceOf[V]
+          if clazz eq classOf[Option[?]] then readOptionalElement(reader, decoderContext, typeArgs).asInstanceOf[V]
+          else
+            reader.getCurrentBsonType match
+              case BsonType.DOCUMENT =>
+                readDocument(reader, decoderContext, clazz, typeArgs)
+              case BsonType.ARRAY =>
+                readArray(reader, decoderContext, clazz, typeArgs)
+              case BsonType.NULL =>
+                reader.readNull()
+                null.asInstanceOf[V]
 
-            // Specialized fast paths for primitives (avoid boxing and codec lookup)
-            case BsonType.INT32 if clazz == classOf[Int] || clazz == classOf[java.lang.Integer] =>
-              readInt(reader).asInstanceOf[V]
-            case BsonType.INT64 if clazz == classOf[Long] || clazz == classOf[java.lang.Long] =>
-              readLong(reader).asInstanceOf[V]
-            case BsonType.DOUBLE if clazz == classOf[Double] || clazz == classOf[java.lang.Double] =>
-              readDouble(reader).asInstanceOf[V]
-            case BsonType.BOOLEAN if clazz == classOf[Boolean] || clazz == classOf[java.lang.Boolean] =>
-              readBoolean(reader).asInstanceOf[V]
-            case BsonType.STRING if clazz == classOf[String] =>
-              readString(reader).asInstanceOf[V]
-            case BsonType.INT32 if clazz == classOf[Byte] || clazz == classOf[java.lang.Byte] =>
-              readByte(reader).asInstanceOf[V]
-            case BsonType.INT32 if clazz == classOf[Short] || clazz == classOf[java.lang.Short] =>
-              readShort(reader).asInstanceOf[V]
-            case BsonType.INT32 if clazz == classOf[Char] || clazz == classOf[java.lang.Character] =>
-              readChar(reader).asInstanceOf[V]
-            case BsonType.DOUBLE if clazz == classOf[Float] || clazz == classOf[java.lang.Float] =>
-              readFloat(reader).asInstanceOf[V]
+              // Specialized fast paths for primitives (avoid boxing and codec lookup)
+              case BsonType.INT32 if clazz == classOf[Int] || clazz == classOf[java.lang.Integer] =>
+                readInt(reader).asInstanceOf[V]
+              case BsonType.INT64 if clazz == classOf[Long] || clazz == classOf[java.lang.Long] =>
+                readLong(reader).asInstanceOf[V]
+              case BsonType.DOUBLE if clazz == classOf[Double] || clazz == classOf[java.lang.Double] =>
+                readDouble(reader).asInstanceOf[V]
+              case BsonType.BOOLEAN if clazz == classOf[Boolean] || clazz == classOf[java.lang.Boolean] =>
+                readBoolean(reader).asInstanceOf[V]
+              case BsonType.STRING if clazz == classOf[String] =>
+                readString(reader).asInstanceOf[V]
+              case BsonType.INT32 if clazz == classOf[Byte] || clazz == classOf[java.lang.Byte] =>
+                readByte(reader).asInstanceOf[V]
+              case BsonType.INT32 if clazz == classOf[Short] || clazz == classOf[java.lang.Short] =>
+                readShort(reader).asInstanceOf[V]
+              case BsonType.INT32 if clazz == classOf[Char] || clazz == classOf[java.lang.Character] =>
+                readChar(reader).asInstanceOf[V]
+              case BsonType.DOUBLE if clazz == classOf[Float] || clazz == classOf[java.lang.Float] =>
+                readFloat(reader).asInstanceOf[V]
 
-            // UUID handling
-            case BsonType.STRING if clazz == classOf[UUID] =>
-              val stringValue = readString(reader)
-              try UUID.fromString(stringValue).asInstanceOf[V]
-              catch
-                case _: IllegalArgumentException =>
-                  throw new IllegalArgumentException(s"Invalid UUID string format: $stringValue")
+              // UUID handling
+              case BsonType.STRING if clazz == classOf[UUID] =>
+                val stringValue = readString(reader)
+                try UUID.fromString(stringValue).asInstanceOf[V]
+                catch
+                  case _: IllegalArgumentException =>
+                    throw new IllegalArgumentException(s"Invalid UUID string format: $stringValue")
 
-            // Fallback to codec lookup for complex types
-            case _ =>
-              val effectiveClass = primitiveToBoxed.getOrElse(clazz, clazz).asInstanceOf[Class[V]]
-              val codec = getCodec(effectiveClass)
-              codec.decode(reader, decoderContext)
+              // Fallback to codec lookup for complex types
+              case _ =>
+                val effectiveClass = primitiveToBoxed.getOrElse(clazz, clazz).asInstanceOf[Class[V]]
+                val codec = getCodec(effectiveClass)
+                codec.decode(reader, decoderContext)
+
+        /** F-03 (ADR-003, reader milestone): an `Option` element or map value. BSON `null` is `None` and never reaches a codec; any other
+          * value is decoded as the inner type by the usual path and wrapped. `Option(...)`, not `Some(...)`: a custom codec that returns
+          * JVM null gives `None`, as it does for a product-level `Option` field. Errors of the inner decoder propagate; nothing becomes
+          * `None` by catching. `Option[Option[T]]` cannot be told apart from `Option[T]` in BSON, so a non-null value is rejected (N-1).
+          */
+        private def readOptionalElement(reader: BsonReader, decoderContext: DecoderContext, typeArgs: List[Class[?]]): Option[Any] =
+          if reader.getCurrentBsonType == BsonType.NULL then
+            reader.readNull()
+            None
+          else if typeArgs.isEmpty then
+            throw new BsonInvalidOperationException("Invalid BSON format for an Option element: no element type information available.")
+          else if typeArgs.head eq classOf[Option[?]] then
+            throw new BsonInvalidOperationException(
+              "Option[Option[T]] is not supported as a collection element or map value: BSON null cannot distinguish None from Some(None), " +
+                "so only null can be decoded. Found: " + reader.getCurrentBsonType
+            )
+          else Option(readValue(reader, decoderContext, typeArgs.head, typeArgs.tail))
 
         /** Reads an array from the BSON reader and converts it to the proper collection type. */
         private def readArray[V](
