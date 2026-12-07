@@ -27,7 +27,7 @@
 
 ## Releases
 
-- [CHANGELOG](https://raw.githubusercontent.com/mbannour/MongoScala3Codec/main/CHANGELOG.md): release notes; `[Unreleased]` lists changes on `main` not yet published
+- [CHANGELOG](https://raw.githubusercontent.com/mbannour/MongoScala3Codec/main/CHANGELOG.md): release notes; a version newer than the latest release on Maven Central (currently `[1.0.2]`) lists changes on `main` not yet published
 - [README as released in 1.0.1](https://raw.githubusercontent.com/mbannour/MongoScala3Codec/v1.0.1/README.md): the documentation text of the latest release
 - [Maven Central versions](https://repo1.maven.org/maven2/io/github/mbannour/mongoscala3codec_3/maven-metadata.xml): published versions
 

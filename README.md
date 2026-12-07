@@ -11,7 +11,7 @@ keep using `MongoClient`, `MongoCollection`, `Filters` and the rest exactly as y
 | | |
 |---|---|
 | Artifact | `"io.github.mbannour" %% "mongoscala3codec" % "1.0.1"` (Maven Central, `io.github.mbannour:mongoscala3codec_3`) |
-| Latest release | **1.0.1**. Changes on `main` that are not released yet are listed under `[Unreleased]` in [CHANGELOG.md](CHANGELOG.md) and marked *unreleased* below |
+| Latest release | **1.0.1**. 1.0.2 is prepared but not published yet: its changes are listed under `[1.0.2]` in [CHANGELOG.md](CHANGELOG.md) and marked *unreleased* below |
 | Models | case classes (nested, recursive through `Option`), sealed traits and classes, Scala 3 enums |
 | Works with | the official MongoDB Scala / Java driver 5.x (tested 5.7.0 – 5.15.0), Scala 3.3.1 or later |
 | Runtime dependency | `org.mongodb.scala:mongo-scala-bson` only |

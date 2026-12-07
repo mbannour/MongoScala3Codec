@@ -73,10 +73,12 @@ absolutize() {
   '
 }
 
-# CHANGELOG: only [Unreleased] and the latest release; older entries are history, not guidance.
+# CHANGELOG: everything down to and including the latest release: [Unreleased] and any version
+# prepared but not yet published (for example [1.0.2] while the badge says 1.0.1). Older entries
+# are history, not guidance.
 changelog_excerpt() {
   awk -v rel="$release" '
-    /^## \[/ { keep = ($0 ~ /^## \[Unreleased\]/ || index($0, "## [" rel "]") == 1) }
+    /^## \[/ { keep = !past; if (index($0, "## [" rel "]") == 1) past = 1 }
     /^# / || keep { print }
   '
 }
