@@ -1,9 +1,10 @@
-# MongoScala3Codec 1.0.2 — release readiness (TASK-008, TASK-009)
+# MongoScala3Codec 1.0.2 — release readiness (TASK-008, TASK-009, TASK-010)
 
 > Maintainer material, 2026-12-07, JDK 21 only. TASK-008 reviewed the code on top of `v1.0.1`
-> (`43aeb95`); that work is committed on branch `release/1.0.2` (pushed, no PR yet). TASK-009 added
-> the release workflow (uncommitted). Nothing has been tagged or published, and GitHub CI has not
-> run on this content.
+> (`43aeb95`). TASK-001–008 are six commits on branch `release/1.0.2`; TASK-009 added the release
+> workflow (`5fb341d`) and its documentation (`086fc05`); TASK-010 finalized the CHANGELOG heading
+> and this runbook. The branch is pushed and proposed to `main` in a pull request. Nothing has been
+> tagged or published.
 
 ## Decision
 
@@ -16,7 +17,7 @@ Publication additionally depends on the conditions in [§ Conditions](#condition
 | R-B — negative-result cache | **Resolved by removal**; lookup scoped to one field write | [float-probe-benchmark.txt](decisions/evidence/task-008/float-probe-benchmark.txt) |
 | Historical BSON | Unchanged for every representation that encoded in 1.0.1 | [consumer-matrix-output.txt](decisions/evidence/task-008/consumer-matrix-output.txt); `compatibility` specs |
 | Binary / macro compatibility | MiMa clean vs 1.0.0; generated code references no new library symbol | § Compatibility |
-| Release mechanism | **Prepared** (TASK-009): manual `Release` workflow, Scala 3.3.9 only, upload held for manual publication | [§ Release mechanism](#release-mechanism-task-009) |
+| Release mechanism | **Prepared** (TASK-009, reviewed in TASK-010): manual `Release` workflow, Scala 3.3.9 only, upload held for manual publication. One open point: sbt-sonatype retries a failed upload request internally ([§ Upload retries](#upload-retries-inside-sbt-sonatype)) | [§ Release mechanism](#release-mechanism-task-009) |
 
 ## R-A — registry lookup failures
 
@@ -139,13 +140,20 @@ published frontmatter rules passed).
 1. **Maintainer review and approval** of the cumulative diff and of the R-A/R-B conclusions
    (production code in `CaseClassBsonWriter` and `CaseClassCodecGenerator` is generated into every
    user's code).
-2. **GitHub CI green** on the pushed commit, including the new `Documentation Checks` job and the
-   full JDK × Scala and driver matrices.
+2. **GitHub CI green on the exact commit that will be tagged**, including the `Documentation
+   Checks` job and the full JDK × Scala and driver matrices: the PR head first, then the `push` run
+   of the merge commit on `main`. Any later commit, documentation included, needs its own green run
+   before it can be tagged.
 3. **Release workflow approved and its environment prepared.** Review
    `.github/workflows/release.yml` ([§ Release mechanism](#release-mechanism-task-009)). Before its
    first run, create the `maven-central` environment with required reviewers and the four secrets.
-   The workflow has never run; its first real run is the 1.0.2 release.
-4. All seven ADRs stay PROPOSED; nothing in 1.0.2 depends on them.
+   **This is a manual prerequisite the workflow cannot check**: if the environment does not exist,
+   GitHub creates it on first use without reviewers, branch restriction or secrets, and the run
+   then fails at key import with nothing uploaded. The workflow has never run; its first real run is
+   the 1.0.2 release.
+4. **Decide on the upload retries** inside sbt-sonatype
+   ([§ Upload retries](#upload-retries-inside-sbt-sonatype)).
+5. All seven ADRs stay PROPOSED; nothing in 1.0.2 depends on them.
 
 ## Remaining known defects (unchanged in 1.0.2)
 
@@ -162,14 +170,12 @@ their finding IDs through `KnownDefects.knownDefect`.
 
 * No credentials, tokens, personal e-mail addresses or absolute local paths in the changes (scanned);
   no build output among the untracked files.
-* Evidence folders total about 490 KB. Measured in TASK-009: `evidence/task-006/out-v101.txt` is
-  identical to `out-published101.txt` apart from its header line (0 differing lines), so it is the
-  only redundant file (62 KB); removing it in a later commit needs authorization (it is already in
-  commit `75d5c06`; no history rewrite). `out-pre004.txt` and `out-task004.txt` differ from the
-  others (62 and 152 lines) and back the "18 cells" comparison in `TECHNICAL_AUDIT.md`: keep them.
-  Context7 already excludes `docs/architecture`.
-* `AGENTS.md` and `CLAUDE.md` are committed (`f9f9066`) as the last commit, so they can be dropped
-  before merge if unwanted.
+* Evidence folders total about 430 KB. `evidence/task-006/out-v101.txt` was byte-identical to
+  `out-published101.txt` (reconfirmed with `cmp` in TASK-010) and was removed in TASK-010 by a
+  normal commit; it stays in history at `75d5c06`. `out-pre004.txt` and `out-task004.txt` differ
+  from the others (62 and 152 lines) and back the "18 cells" comparison in `TECHNICAL_AUDIT.md`:
+  kept. Context7 already excludes `docs/architecture`.
+* `AGENTS.md` and `CLAUDE.md` are committed in `f9f9066`.
 
 ## Release mechanism (TASK-009)
 
@@ -226,7 +232,7 @@ explicitly.
 | JVM 11 target | unchanged build (`-Xtarget:11` for Scala < 3.8); the bundle check requires class major version 55 only |
 | Modules | only `root` publishes (`integrationTests`, `examples`, `benchmarks` have `publish / skip := true`; root aggregates nothing); the bundle check rejects any other module |
 | Sources / docs | `-sources.jar` and `-javadoc.jar` required, every artifact signed (`.asc`) |
-| Duplicates | refuses a version whose POM is already on `repo1.maven.org`; `concurrency` group `release-maven-central`, never cancelled; the upload step is not retried |
+| Duplicates | refuses a version whose POM is already on `repo1.maven.org` (it cannot see deployments pending in the Central Portal: checked by hand, runbook step 9); `concurrency` group `release-maven-central`, never cancelled; the workflow never re-runs the upload step, but sbt-sonatype retries a failed upload request internally ([§ Upload retries](#upload-retries-inside-sbt-sonatype)) |
 | Signing | existing sbt-pgp key `BFB521DFD5035C54`; the key is imported from `PGP_SECRET` the same way sbt-ci-release does it; the passphrase is read from `PGP_PASSPHRASE` by sbt-pgp |
 | Upload | existing sbt-sonatype 3.12.2 with `sonatypeCentralHost`: `sonatypeCentralUpload` |
 | Permissions | `contents: read`, `actions: read` |
@@ -245,11 +251,34 @@ explicitly.
 token (HTTP 403), so their presence is unverified.
 
 **Failed or partial runs.** Before the upload step nothing has left the runner: fix the cause and
-dispatch again. If the upload step started, do not re-run. Open
-https://central.sonatype.com/publishing/deployments: a deployment in FAILED or VALIDATED state that
-you do not want can be dropped there. Re-dispatch only when no deployment for the version remains.
+dispatch again. If the upload step started, whatever the outcome (failed, cancelled or timed out),
+do not re-run or re-dispatch before inspecting
+https://central.sonatype.com/publishing/deployments. Every deployment of the version must be
+accounted for: wait for one in PENDING, VALIDATING or PUBLISHING to settle; drop one in FAILED, or
+one in VALIDATED that you do not want. Re-dispatch only when no deployment for the version remains.
 A version published to Maven Central is permanent. Fix it with a new patch version, never by
 re-uploading.
+
+### Upload retries inside sbt-sonatype
+
+Read from the sbt-sonatype 3.12.2 sources (TASK-010). `sonatypeCentralUpload` uploads with
+publishing type `USER_MANAGED` (confirmed: nothing is published without the Portal's **Publish**
+button) and reads the token from `SONATYPE_USERNAME`/`SONATYPE_PASSWORD`. But
+`SonatypeCentralClient.uploadBundle` wraps the upload POST in `retryRequest(…, 60)`: any failure
+other than HTTP 400, 401 or 403 (a 5xx, a connection reset or a read timeout) is retried up to 60
+times with a back-off capped at 30 s. The requirement "no automatic upload retries" therefore holds
+for the workflow, not for the plugin.
+
+Consequence: if the Portal accepts an upload but the response is lost, a retry creates a **second
+deployment of the same bundle**. Both stay held (`USER_MANAGED`) and carry identical files, so no
+wrong or unapproved artifact can reach Maven Central; the maintainer must drop the extras and
+publish one. Options, a maintainer decision before the first run:
+
+* **Accept** with the inspection in runbook step 12 (publish exactly one deployment, drop the
+  others); no change.
+* **Replace** the upload step with a single `curl` POST to the Central Portal API
+  (`/api/v1/publisher/upload?publishingType=USER_MANAGED`) of the zipped bundle, without retry, in
+  a reviewed commit that then passes CI before tagging.
 
 **Not verifiable without publishing:** gpg import and signing with the real key, Central Portal
 authentication, and the upload and validation itself. The workflow has never run. The first run is
@@ -271,41 +300,74 @@ Not run on purpose: `publish`, `publishSigned`, `publishLocal`, `ci-release`, an
 command. No production source, test or build setting changed in TASK-009, so the TASK-008 test
 baseline stands.
 
+### TASK-010 review and verification (JDK 21.0.13 Temurin, in a container; no publishing command run)
+
+No production source, test or build setting changed, so the TASK-008 test baseline stands.
+
+| Check | Result |
+|---|---|
+| `release.yml` read against the TASK-010 list | `workflow_dispatch` only, job gated on `refs/heads/main`; tag input validated before use and passed to shell only through `env`; annotated tag, on `main`, clean tree, successful `push` run of `test.yml` for the exact SHA; sbt version must equal the tag (a SNAPSHOT fails); Scala 3.3.9; `publishSigned` without `+`; one module; JVM 11 bytecode; `permissions: contents: read, actions: read`; secrets only in `env` of the steps that need them, nothing echoes them; environment `maven-central`; `USER_MANAGED` upload. Open point: [§ Upload retries](#upload-retries-inside-sbt-sonatype) |
+| sbt-sonatype 3.12.2 sources | `sonatypeCentralUpload` = `USER_MANAGED`; credentials from `SONATYPE_USERNAME`/`SONATYPE_PASSWORD`; upload request retried up to 60 times on non-4xx failures |
+| `actionlint` 1.7.7 (with shellcheck) on `release.yml` and `test.yml` | 0 findings |
+| `shellcheck` 0.10.0 on `scripts/check-release-artifacts.sh` | 0 findings |
+| `sbt "print version" "print scalaVersion" "print ThisBuild/cireleasePublishCommand"` on a dirty copy | `1.0.1+8-…-SNAPSHOT`, `3.3.9`, `+publishSigned` (why `ci-release` is not used) |
+| `set ThisBuild / version := "1.0.2"`, `print root/publishTo`, `package packageSrc packageDoc makePom` | `sonatype-local-bundle` → `target/sonatype-staging/1.0.2`; four artifacts of `mongoscala3codec_3` only |
+| `check-release-artifacts.sh` on the candidate, plain and as a signed bundle | `OK: … Apache-2.0, Scala 3.3.9, class major version 55, 75 classes` |
+| `check-release-artifacts.sh` negative cases | exit 1 for each: unsigned jar, extra module, stray file, second version, SNAPSHOT version, POM `scala3-library_3` 3.8.0, non-Apache licence, missing javadoc jar, a class of major version 61 |
+| `scripts/generate-llms-full.sh --check` | up to date (the generator now keeps a prepared, unpublished version such as `[1.0.2]`) |
+| relative links and anchors in the changed Markdown files | 0 broken |
+| `git diff --check` | clean |
+
 ## Publication runbook
 
 Each **[APPROVAL]** step needs an explicit maintainer decision. Never paste secrets into commands,
 issues or logs.
 
-1. **Review** — `git log --oneline v1.0.1..release/1.0.2` (6 TASK-001–008 commits) and
-   `git diff v1.0.1..release/1.0.2 --stat`, plus the uncommitted TASK-009 changes (`git status`,
-   `git diff`). Read this file and `RELEASE_NOTES_1.0.2_DRAFT.md`.
-2. **Approve the release automation** **[APPROVAL]** — review `.github/workflows/release.yml` and
-   `scripts/check-release-artifacts.sh`.
-3. **Commit** **[APPROVAL]** — on `release/1.0.2`, the TASK-009 changes as the commits planned in
-   the TASK-009 report (release workflow; release documentation).
+**Ordering rule.** The tag must point at a commit whose own CI run passed. Therefore everything
+that belongs in the release, the final CHANGELOG heading included, is committed **before** the last
+CI run, and nothing is changed between that run and the tag. A change found after CI, even in
+documentation, goes in a new commit that must pass CI again (on the PR, then on `main`) before it
+can be tagged. Only stable installation docs (step 17) change after publication.
+
+Steps 1–5 were completed in TASK-009/TASK-010.
+
+1. **Review** — `git log --oneline v1.0.1..origin/release/1.0.2` (TASK-001–008 in six commits,
+   then the TASK-009 and TASK-010 commits) and `git diff v1.0.1..origin/release/1.0.2 --stat`.
+   Read this file and `RELEASE_NOTES_1.0.2_DRAFT.md`.
+2. **Approve the release automation** **[APPROVAL]** — `.github/workflows/release.yml` and
+   `scripts/check-release-artifacts.sh`, and decide on
+   [§ Upload retries](#upload-retries-inside-sbt-sonatype).
+3. **Finalize the release content on `release/1.0.2`** — `CHANGELOG.md` heading `## [1.0.2]`
+   (no date: the publication date is not known when CI runs; Maven Central and the GitHub release
+   record it), `scripts/generate-llms-full.sh` run. README badge, install snippets, `llms.txt`
+   coordinates and the Agent Skill stay at 1.0.1.
 4. **Push** **[APPROVAL]** — `git push origin release/1.0.2`.
-5. **Open the PR** **[APPROVAL]** — `gh pr create --base main --head release/1.0.2`. CI (`Test Scala
-   Library`) runs only on pull requests and pushes to `main`.
-6. **CI green** — `gh pr checks <PR>`: every job, including `All Tests Passed` and `Documentation
-   Checks`. Do not rely on a green aggregate alone if a job was skipped.
-7. **Merge** **[APPROVAL]** — merge the PR into `main`. Wait for the `Test Scala Library` **push**
-   run on the merge commit to succeed: the release workflow requires it for the tagged SHA.
-8. **Prepare the version** **[APPROVAL]** — the version is the tag (sbt-dynver); no version file.
-   In a commit on `main`, through a PR like steps 5–7: rename `## [Unreleased]` to
-   `## [1.0.2] - <date>` in `CHANGELOG.md` and run `scripts/generate-llms-full.sh`. Keep README
-   badges and install snippets at 1.0.1. The tag goes on this commit, after its push run passes.
-9. **Prepare the environment, once** **[APPROVAL]** — Settings → Environments → `maven-central`:
-   required reviewer(s), deployment branches limited to `main`, and the four secrets above. Check
-   that no Central Portal deployment for 1.0.2 exists.
-10. **Tag** **[APPROVAL]** — `git switch main && git pull`, then
-    `git tag -a v1.0.2 -m "Release 1.0.2"` on the commit from step 8, `git push origin v1.0.2`.
-    Pushing the tag publishes nothing.
+5. **Pull request** **[APPROVAL]** — `release/1.0.2` → `main`. CI (`Test Scala Library`) runs on
+   pull requests and on pushes to `main`.
+6. **CI green on the PR head** — every job, including `All Tests Passed` and `Documentation
+   Checks`; do not rely on a green aggregate alone if a job was skipped. Any fix is a new commit on
+   the branch and this step repeats.
+7. **Merge** **[APPROVAL]** — merge the PR into `main` without editing files in the merge. Wait for
+   the `Test Scala Library` **push** run on the resulting commit of `main` to succeed: the release
+   workflow refuses a tag whose commit lacks it. Note that SHA:
+   `git fetch origin && git rev-parse origin/main` right after the merge, and confirm it under
+   Actions → Test Scala Library (event `push`, status success).
+8. **No changes after CI** — if anything still has to change, return to step 3 with a new PR; the
+   tag goes on the commit of that PR's merge once its own push run passes.
+9. **Prepare the environment, once** **[APPROVAL]** — see
+   [§ Manual prerequisites](#manual-prerequisites-maven-central-environment). Check in
+   https://central.sonatype.com/publishing/deployments that no deployment for 1.0.2 exists.
+10. **Tag** **[APPROVAL]** — `git fetch origin`, then
+    `git tag -a v1.0.2 -m "Release 1.0.2" <SHA from step 7>` and `git push origin v1.0.2`. Tag
+    that SHA even if `main` has moved on since. Pushing the tag publishes nothing.
 11. **Run the workflow** **[APPROVAL]** — Actions → Release → Run workflow → branch `main`, tag
     `v1.0.2` (or `gh workflow run release.yml --ref main -f tag=v1.0.2`). Approve the
     `maven-central` environment when asked. The run ends with the deployment uploaded and
-    validated, **not published**.
+    validated, **not published**. If it fails after the upload step started, follow
+    [Failed or partial runs](#the-workflow-githubworkflowsreleaseyml) before anything else.
 12. **Publish** **[APPROVAL]** — in https://central.sonatype.com/publishing/deployments, check that
-    deployment `io.github.mbannour.MongoScala3Codec-1.0.2` lists exactly
+    exactly one deployment for 1.0.2 exists (drop any duplicate first), that
+    `io.github.mbannour.MongoScala3Codec-1.0.2` lists exactly
     `mongoscala3codec_3-1.0.2{.jar,-sources.jar,-javadoc.jar,.pom}` with signatures, then press
     **Publish**. This is irreversible.
 13. **Confirm availability** — wait until
@@ -330,3 +392,25 @@ issues or logs.
     `public_key` to `context7.json` in a reviewed commit). Refresh after step 17. Validate by
     querying the library in Context7 and checking that no `docs/architecture` page appears. Until
     then, call it "configured, not indexed".
+
+## Manual prerequisites: `maven-central` environment
+
+Done by a repository admin in the GitHub web UI; the workflow cannot create, check or repair any
+of it. Never paste a secret value into an issue, PR, commit, log or chat.
+
+1. **Settings → Environments → New environment** → name exactly `maven-central`.
+2. **Required reviewers**: enable and add at least one maintainer (available for public
+   repositories on every plan; private repositories need a paid plan). Optionally enable
+   *Prevent self-review*.
+3. **Deployment branches and tags** → *Selected branches and tags* → add the branch rule `main`
+   (the workflow runs from `main`; the tag is only an input).
+4. **Environment secrets** → *Add secret*, one per name:
+   * `PGP_SECRET` — output of `gpg --armor --export-secret-keys BFB521DFD5035C54 | base64 -w0`,
+     run on the maintainer's machine and pasted directly into the form.
+   * `PGP_PASSPHRASE` — that key's passphrase.
+   * `SONATYPE_USERNAME`, `SONATYPE_PASSWORD` — a Central Portal user token
+     (https://central.sonatype.com → *View Account* → *Generate User Token*), not the account
+     login.
+5. Do not also define these four as repository secrets, so that only the protected environment
+   can read them.
+6. Verify in the UI that the environment lists the reviewers, the `main` rule and four secrets.
