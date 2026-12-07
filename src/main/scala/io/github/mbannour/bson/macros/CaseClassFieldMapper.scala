@@ -57,7 +57,16 @@ object CaseClassFieldMapper:
         case None =>
           "MongoScala3Codec cannot derive a codec: unsupported type"
 
+    /** The decoder's runtime type list for a field: the field type and its type arguments, depth first (a map's key type left out).
+      *
+      * A leading `Option` (the product-level `Option` field, handled by the factory) is dropped, as before. An `Option` below a collection
+      * or a map is kept, so that the decoder knows an element or map value is optional (F-03, ADR-003): `List[Option[Int]]` gives `[List,
+      * Option, Int]`, while `Option[List[Int]]` and `Option[Option[Int]]` keep their previous lists `[List, Int]` and `[Int]`.
+      */
     def flattenTypeArgs(tpe: TypeRepr, fieldContext: Option[(String, String)] = None): List[TypeRepr] =
+      flattenAllTypeArgs(tpe, fieldContext).dropWhile(isOption).map(t => primitiveTypesMap.getOrElse(t, t))
+
+    def flattenAllTypeArgs(tpe: TypeRepr, fieldContext: Option[(String, String)]): List[TypeRepr] =
       val dealiased = tpe.dealias
       val typeArgs = dealiased match
         case AppliedType(_, args) if isMap(dealiased) && !(args.head =:= TypeRepr.of[String]) =>
@@ -73,7 +82,7 @@ object CaseClassFieldMapper:
         case AppliedType(_, args)                          => args
         case _                                             => List.empty
 
-      val allTypes = dealiased :: typeArgs.flatMap(t => flattenTypeArgs(t, fieldContext))
+      val allTypes = dealiased :: typeArgs.flatMap(t => flattenAllTypeArgs(t, fieldContext))
       if allTypes.exists(isTuple) then
         val tupleType = allTypes.find(isTuple).get.show(using Printer.TypeReprShortCode)
         report.errorAndAbort(
@@ -84,8 +93,8 @@ object CaseClassFieldMapper:
             "\n  • For a pair keyed by a string, Map[String, V] is encoded as an embedded document"
         )
       end if
-      allTypes.filterNot(isOption).map(t => primitiveTypesMap.getOrElse(t, t))
-    end flattenTypeArgs
+      allTypes
+    end flattenAllTypeArgs
 
     /** Returns true if the given type is an Option. */
     def isOption(tpe: TypeRepr): Boolean = tpe <:< TypeRepr.of[Option[?]]

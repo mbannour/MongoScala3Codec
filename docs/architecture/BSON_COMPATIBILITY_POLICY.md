@@ -134,7 +134,8 @@ See also the per-decision "Proposed release classification" sections.
    behavior change beyond F-04/F-01. Declaring a behavior *frozen* (D-05) needs ADR-005 accepted
    first.
 2. **Reader milestone, minor N (for example 1.1.0), read-side correctness:** D-02 range checks
-   (ADR-002), D-03 decoding (ADR-003), D-04 `IndexedSeq` and precise diagnostics (ADR-004). These
+   (ADR-002), D-03 decoding (ADR-003), D-04 `IndexedSeq` and precise diagnostics (ADR-004). D-02,
+   D-03 decoding and D-04 `IndexedSeq` are implemented for 1.1.0 (the D-04 diagnostic is deferred). These
    change no write. Shipping readers first means that, in a rolling upgrade, every instance can
    read whatever the next step writes.
 3. **Writer milestone, a later minor N+1 or after (for example 1.2.0), write-side additions:** D-03

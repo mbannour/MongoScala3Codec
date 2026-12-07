@@ -1,0 +1,43 @@
+# TASK-017 (F-03 reader milestone, ADR-003): the same tests on the unfixed implementation and on the fix.
+# JDK 21.0.13 (eclipse-temurin:21 container), Scala 3.3.9. Tests: regression/OptionElementDecodingSpec (new, hand-written BSON only),
+# regression/FindingRegressionSpec (the two F-03 decode markers converted to [FIXED] assertions; the four round-trip markers kept).
+# 'Before' = new test files with production code unchanged (main + IndexedSeq, 462b8e9 tree).
+
+## Before (decoder drops Option from the element type)
+[info] Total number of tests run: 84
+[info] Tests: succeeded 49, failed 35, canceled 0, ignored 0, pending 19
+35 failures, every one an Option-element or Option-map-value decode. What the decoder returned (raw elements, not Options):
+  4x   List(null, null) was not equal to List(None, None)
+  4x   List(1, 2) was not equal to List(Some(1), Some(2))
+  4x   List(3, null, 1, null) was not equal to List(Some(3), None, Some(1), None)
+  4x   List(7, 7, null, null, 7) was not equal to List(Some(7), Some(7), None, None, Some(7))
+  2x   List(null) was not equal to List(None)
+  1x   Set(null) was not equal to Set(None)
+  1x   Map("a" -> 1, "b" -> null, "c" -> 1) was not equal to Map("a" -> Some(1), "b" -> None, "c" -> Some(1))
+  1x   Map("x" -> "s", "y" -> null) was not equal to Map("x" -> Some("s"), "y" -> None)
+  1x   OeMapSibling("x", Map("count" -> 2, "n" -> null)) was not equal to OeMapSibling("x", Map("count" -> Some(2), "n" -> None))
+  1x   List("a", null) was not equal to List(Some("a"), None)
+  1x   List(-128, null, 127) was not equal to List(Some(-128), None, Some(127))
+  1x   Vector(OeItem(1, "x"), null) was not equal to Vector(Some(OeItem(1, "x")), None)
+  1x   List(OeCircle(2), null, OeSquare(3)) was not equal to List(Some(OeCircle(2)), None, Some(OeSquare(3)))
+  1x   Some(List(1, null)) was not equal to Some(List(Some(1), None))
+  1x   List(List(1, null), List(), List(null)) was not equal to List(List(Some(1), None), List(), List(None))
+  1x   Map("a" -> List(null, 2)) was not equal to Map("a" -> List(None, Some(2)))
+  1x   List(Map("k" -> null), Map("k" -> 4)) was not equal to List(Map("k" -> None), Map("k" -> Some(4)))
+  1x   Some(Map("j" -> 1, "k" -> null)) was not equal to Some(Map("k" -> None, "j" -> Some(1)))
+  1x   List(1, null) was not equal to List(Some(1), None)
+  1x   List(OeMoney(1234), null) was not equal to List(Some(OeMoney(1234)), None)
+  1x   OptionElements(List(1, null)) was not equal to OptionElements(List(Some(1), None))
+  1x   OptionValues(Map("a" -> 1, "b" -> null)) was not equal to OptionValues(Map("a" -> Some(1), "b" -> None))
+
+Passed before as well (contracts that must not change): empty collections and maps, absent keys, out-of-range rejection,
+product-field Option and ignoreNone, malformed values failing, custom-codec errors propagating, and the writer still failing.
+
+## After
+[info] Total number of tests run: 84
+[info] Tests: succeeded 84, failed 0, canceled 0, ignored 0, pending 19
+Pending 19 = the four F-03 round-trip markers (writer milestone) and unrelated findings.
+
+## Integration (MongoDB 6.0.19, OptionElementIntegrationSpec), raw document inserted, read through the derived codec
+Before: OptionalScores(…, List(3, null, 3, null), Map("a" -> "x", "b" -> null), Set(null, 1)) — raw, ill-typed.
+After:  OptionalScores(…, List(Some(3), None, Some(3), None), Map("a" -> Some("x"), "b" -> None), Set(None, Some(1))) — passes.

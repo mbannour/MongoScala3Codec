@@ -95,13 +95,14 @@ class FindingRegressionSpec extends AnyFlatSpec with Matchers with KnownDefects:
   }
 
   // ----------------------------------------------------------------------------------------------------------------------------------
-  // F-03 — Option as a collection element or map value. None/Some tested separately; the representation of None is undecided.
+  // F-03 — Option as a collection element or map value (ADR-003 accepted: null <-> None). Reader milestone done; the writer is deferred,
+  // so the round trips below stay pending on the encode failure.
   // ----------------------------------------------------------------------------------------------------------------------------------
 
   private lazy val optionContainersRegistry = RegistryBuilder.from(base).registerAll[(OptionElements, OptionValues)].build
   private val noOptionCodec = failsWith[IllegalArgumentException]("No codec found for sealed trait: scala.Option")
 
-  "F-03 [DECISION_REQUIRED]" should "round-trip a List[Option[Int]] holding only Some values" in {
+  "F-03 [KNOWN_FAILURE]" should "round-trip a List[Option[Int]] holding only Some values" in {
     knownDefect("F-03", noOptionCodec) {
       val k = kit(optionContainersRegistry, classOf[OptionElements])
       val value = OptionElements(List(Some(1), Some(2)))
@@ -133,20 +134,18 @@ class FindingRegressionSpec extends AnyFlatSpec with Matchers with KnownDefects:
     }
   }
 
-  it should "decode [1, null] as List(Some(1), None) (candidate: null element means None)" in {
-    knownDefect("F-03", failsWith[TestFailedException]("List(1, null)")) {
-      kit(optionContainersRegistry, classOf[OptionElements]).decode(
-        doc("""{"v": [1, null]}""")
-      ) shouldBe OptionElements(List(Some(1), None))
-    }
+  // Reader milestone (ADR-003 accepted, TASK-017): decoding is fixed. Up to 1.0.x these decoded ill-typed, as List(1, null) and
+  // Map("a" -> 1, "b" -> null). The four round trips above stay pending until the writer milestone; more in OptionElementDecodingSpec.
+  "F-03 [FIXED]" should "decode [1, null] as List(Some(1), None)" in {
+    val decoded = kit(optionContainersRegistry, classOf[OptionElements]).decode(doc("""{"v": [1, null]}"""))
+    decoded shouldBe OptionElements(List(Some(1), None))
+    decoded.v.forall(_.isInstanceOf[Option[?]]) shouldBe true
   }
 
-  it should "decode {a: 1, b: null} as Map(a -> Some(1), b -> None) (candidate: null value means None)" in {
-    knownDefect("F-03", failsWith[TestFailedException]("""Map("a" -> 1, "b" -> null)""")) {
-      kit(optionContainersRegistry, classOf[OptionValues]).decode(
-        doc("""{"v": {"a": 1, "b": null}}""")
-      ) shouldBe OptionValues(Map("a" -> Some(1), "b" -> None))
-    }
+  it should "decode {a: 1, b: null} as Map(a -> Some(1), b -> None), keeping the null-valued key" in {
+    val decoded = kit(optionContainersRegistry, classOf[OptionValues]).decode(doc("""{"v": {"a": 1, "b": null}}"""))
+    decoded shouldBe OptionValues(Map("a" -> Some(1), "b" -> None))
+    decoded.v.values.forall(_.isInstanceOf[Option[?]]) shouldBe true
   }
 
   // ----------------------------------------------------------------------------------------------------------------------------------

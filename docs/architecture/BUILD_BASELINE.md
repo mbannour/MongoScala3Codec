@@ -345,3 +345,15 @@ examples, `QuickStartExample`, JMH compile and `llms-full.txt --check` pass; sca
 formatting the two new test files. One further contract test was added afterwards (1252 unit tests).
 Before/after: the new and converted tests fail in 22 cases on the unfixed code and pass on the fix.
 Details: [evidence/task-016](decisions/evidence/task-016/verification-summary.txt).
+
+## TASK-017 verification (F-03 reader milestone, for 1.1.0)
+
+2026-12-07, JDK 21.0.13 Temurin in an `eclipse-temurin:21` container, on `main` `82405c4` (TASK-015
+docs and TASK-016 `IndexedSeq` merged; combined baseline 1255 unit / 31 pending, 143 integration /
+1 pending) plus the change. The CI coverage command passes with no instrumentation skipped (1303
+passed / 29 pending, statement 84.88 %, branch 80.04 %); unit 1303 / 29 pending on Scala 3.3.9,
+3.3.1, 3.8.0 and driver 5.7.0; integration 144 / 1 pending on drivers 5.15.0 and 5.7.0; MiMa vs
+1.0.0, `-Werror`, Scaladoc, scalafmt (checked from clean), examples, `QuickStartExample`, JMH
+compile and `llms-full.txt --check` pass. Before/after: 35 reader cases fail on the unfixed code
+and pass on the fix; the integration test reads raw values before and Options after. Details:
+[evidence/task-017](decisions/evidence/task-017/verification-summary.txt).

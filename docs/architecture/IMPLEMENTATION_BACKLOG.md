@@ -36,7 +36,7 @@ follows D-03's encode part because both add cases to `writeOptionField`.
 | 1 | **done (TASK-013):** MSC-P1-02 numeric range checks | ADR-002 (accepted) | minor (1.1.0) | smallest, independent, one function, read-only path |
 | 2 | MSC-P1-04 freeze `Option` defaults; MSC-P1-03 (1) enum docs; MSC-P0-09 (1) `derived` docs; MSC-P1-01 step 1 UUID docs + diagnostic | ADR-005/006/007/001 | patch | no behavior change; removes misleading documentation early |
 | 3 | **`IndexedSeq` done (TASK-016)**; collection diagnostic split out as MSC-P0-08b | ADR-004 (accepted) | patch-eligible | prerequisite for step 4 (`readArray`) |
-| 4 | MSC-P0-07(a) `Option` element decoding | ADR-003 | minor N (reader milestone) | readers before writers |
+| 4 | **done (TASK-017):** MSC-P0-07(a) `Option` element decoding | ADR-003 (accepted) | minor N = 1.1.0 (reader milestone) | readers before writers |
 | 5 | MSC-P0-07(b) `Option` element encoding | ADR-003 | minor N+1 or later (writer milestone) | a separate, later release than step 4, after step 4 is deployed everywhere; never the same release (corrected in TASK-006, policy §5) |
 | 6 | MSC-P1-01 step 2 UUID container fallback | ADR-001 | minor | same writer function as step 5 |
 | 7 | MSC-P0-09 (2) `derivedWith`; MSC-P1-03 (2) `@BsonEnum` deprecation | ADR-007/006 | minor | additive API / deprecation, independent |
@@ -178,7 +178,7 @@ retry.
 | MSC-P0-04 | Key field tables unambiguously; stop generating unused tables (F-06, A-08) | P0 | S | P0-01 |
 | MSC-P0-05 | Single persisted-name resolver (A-01, F-08, F-09) | P0 | M | — |
 | MSC-P0-06 | Contract decisions record for undefined semantics | P0 | S | — |
-| MSC-P0-07 | `Option` as collection element / map value (F-03, ADR-003) | P0 | M | P0-01, P0-06, P0-08 |
+| MSC-P0-07 | `Option` as collection element / map value (F-03, ADR-003) — **(a) reader done, TASK-017; (b) writer pending** | P0 | M | P0-01, P0-06, P0-08 |
 | MSC-P0-08 | Collection kinds on decode (F-11, ADR-004) — **`IndexedSeq` done, TASK-016** | P0 | S | P0-01, P0-06 |
 | MSC-P0-08b | Unsupported collection kind diagnostic (ADR-004, deferred by the maintainer) | P0 | S | P0-08 |
 | MSC-P0-09 | `BsonCodec.derived` registry (F-10, ADR-007) | P0 | S | P0-06 |
@@ -359,6 +359,12 @@ retry.
   acceptance criterion is not met until then.
 
 ### MSC-P0-07 — `Option` as collection element / map value (F-03, ADR-003)
+
+**(a) Reader done in TASK-017 (2026-12-07), for 1.1.0.** ADR-003 accepted (O-1, M-A, N-1, reader
+first). `flattenTypeArgs` keeps nested `Option` markers; `readValue` → `readOptionalElement`. The two
+F-03 decode markers are `[FIXED]`; the four round-trip markers stay `[KNOWN_FAILURE]` until **(b)**,
+the writer, ships in a later release. Details:
+[ADR-003 § Implementation](decisions/ADR-003-optional-collection-elements.md#implementation-task-017).
 
 * **Problem:** `List[Option[T]]`, `Map[String, Option[T]]` compile, fail on encode, and decode to raw
   elements in an `Option`-typed collection.

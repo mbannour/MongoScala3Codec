@@ -210,6 +210,11 @@ An `Option` *element*: `List[Option[T]]` or `Map[String, Option[T]]`. Not suppor
 Model the absence differently, for example by filtering out `None` values or by using a wrapper
 case class with an `Option` field.
 
+Reading is a separate matter. In 1.0.2, a stored `[1, null]` decodes into raw elements that fail on
+first use (`ClassCastException`). *Unreleased (1.1.0):* it decodes to `List(Some(1), None)`, and a
+`null` map value to `key -> None` (reader only; encoding still fails). Once a later release can
+write these shapes, upgrade and recompile every reader to 1.1.0 or later first.
+
 ### `No codec found for type: float` (1.0.1)
 
 `Float` inside `Option`, a collection or a `Map` value fails on encode in 1.0.1. Fixed in 1.0.2

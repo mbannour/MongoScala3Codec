@@ -1,7 +1,9 @@
 # ADR-003 — `Option` as a collection element or map value
 
 * **Identifier:** ADR-003 (decision D-03, finding F-03)
-* **Status:** PROPOSED — not approved; only the maintainer can approve.
+* **Status:** ACCEPTED — O-1, M-A and N-1, approved by the maintainer on 2026-12-07 (TASK-017) with a
+  staged, reader-first rollout: the **reader** is implemented for 1.1.0; the **writer** follows in
+  1.2.0 or a separately approved later release. See [§ Implementation (TASK-017)](#implementation-task-017).
 * **Date:** 2026-12-06 (TASK-005)
 * **Policy principles applied:** 3, 5, 6, 9 of [BSON_COMPATIBILITY_POLICY.md](../BSON_COMPATIBILITY_POLICY.md)
 
@@ -179,3 +181,49 @@ Decode side: **minor** (it changes the result of reads that "succeeded" ill-type
 the decode side, never in the same one (corrected in TASK-006; see
 [policy §5](../BSON_COMPATIBILITY_POLICY.md#5-release-strategy-proposed)). Compile-time rejection
 of `Option[Option[T]]`: **major**.
+
+## Implementation (TASK-017)
+
+Reader milestone (1.1.0). The writer milestone is pending.
+
+**Accepted policy.** Collection elements: BSON `null` → `None`; any other supported value →
+`Some(decoded)`; ordered collections keep order, length and multiplicity; `Set` keeps its own
+semantics (duplicates collapse). Map values: a present key holding `null` → `key -> None` (the key
+is kept); a present non-null value → `key -> Some(decoded)`; an absent key stays absent.
+Independent of `NoneHandling`; product-field `Option` behavior and constructor defaults (D-05)
+unchanged. Invalid values never become `None`. Rollout: readers in 1.1.0, writers in a later
+release; every reader must be upgraded and recompiled before any instance writes these shapes.
+
+**Root cause (confirmed).** `CaseClassFieldMapper.flattenTypeArgs` dropped every `Option` from the
+decoder's type list, so `List[Option[Int]]` reached the decoder as `[List, Int]`: elements were read
+as raw `Int`/`null`, and erasure let `List(1, null)` pass as a `List[Option[Int]]`.
+
+**Change.**
+
+* `flattenTypeArgs` now drops only the **leading** `Option` (the product-level field, handled by the
+  factory as before) and keeps `Option` below a collection or map as a marker:
+  `List[Option[Int]]` → `[List, Option, Int]`; `Option[List[Int]]` → `[List, Int]` and
+  `Option[Option[Int]]` → `[Int]` exactly as before. The writer does not use this list.
+* `readValue`, when the declared class is `Option`, calls `readOptionalElement`: BSON `null` →
+  `None` without reaching any codec; otherwise the inner type is decoded by the existing path and
+  wrapped with `Option(...)`. This one entry point serves array elements (`readArray`), map values
+  (`readDocument`) and every nesting depth, because both read their elements through `readValue`.
+* `Option(...)`, not `Some(...)`: a custom codec that returns JVM `null` for a non-null value
+  gives `None`, exactly as it already does for a product-level `Option` field
+  (`CaseClassFactory`: `Some(null) => None`, `Option(value)`). This keeps one meaning for
+  `Option[T]` across positions; the information-loss limit above applies.
+* `Option[Option[T]]` as an element (N-1): `null` → `None`; a non-null value fails with
+  `BsonInvalidOperationException("Option[Option[T]] is not supported as a collection element or map
+  value …")`. A product-level `Option[Option[T]]` field is unchanged (its type list is `[T]`).
+* Writer unchanged: encoding a `Some`/`None` element still fails with `No codec found for sealed
+  trait: scala.Option`.
+
+**Supported reader shapes (tested):** `List`, `Vector`, `Seq`, `IndexedSeq` and `Set` of
+`Option[T]`, `Map[String, Option[T]]`, for `T` = `Int`, `String`, `Boolean`, `Float`, `Byte`,
+`Short`, `Char`, case classes, sealed hierarchies and custom-codec types; nested
+`Option[List[Option[T]]]`, `List[List[Option[T]]]`, `Map[String, List[Option[T]]]`,
+`List[Map[String, Option[T]]]`, `Option[Map[String, Option[T]]]`. Other element types (UUID, enums)
+follow the inner type's existing reader and its existing limits.
+
+The change is in macro-generated code: it applies after a clean recompilation against 1.1.0.
+Evidence: [task-017](evidence/task-017/).

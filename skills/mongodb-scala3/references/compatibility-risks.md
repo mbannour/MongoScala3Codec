@@ -48,7 +48,8 @@ describe changes released in 1.0.2. Do not rely on them with 1.0.1.
   (unreleased 1.1.0 decodes `IndexedSeq` into a `Vector`).
 - Fail on encode: `mutable.Map`, `Array[T]` except `Array[Byte]`, `java.util.List`, and `Option`
   elements (`List[Option[T]]`, `Map[String, Option[T]]`: `No codec found for sealed trait:
-  scala.Option`).
+  scala.Option`). Reading them: 1.0.2 yields raw, ill-typed elements; unreleased 1.1.0 decodes
+  `null` → `None` and values → `Some` (reader only, still no encode).
 - `Map` keys must be `String` (compile error otherwise).
 - 1.0.1: a map value whose key equals a sibling field's name is decoded with that field's type
   (`readString can only be called when CurrentBSONType is STRING, …`). Fixed in 1.0.2.

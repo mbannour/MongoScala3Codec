@@ -329,7 +329,10 @@ decoding into a `Vector`; in 1.0.2 their decoding fails. Other kinds (`ArraySeq`
 encode, but decoding fails with `Error casting field …`.
 `mutable.Map`, `Array[T]` with `T` other than `Byte`, and `java.util.List` fail on encode. An
 `Option` *element* (`List[Option[T]]`, `Map[String, Option[T]]`) fails on encode with
-`No codec found for sealed trait: scala.Option`. Nested collections (`List[List[T]]`,
+`No codec found for sealed trait: scala.Option`. *Unreleased (1.1.0), reader only:* such fields
+decode stored documents correctly (`[1, null]` → `List(Some(1), None)`, a `null` map value →
+`key -> None`); in 1.0.2 they decode into raw, ill-typed elements. Encoding them stays unsupported
+until a later release. Nested collections (`List[List[T]]`,
 `Map[String, List[T]]`, `Option[List[T]]`) are written by the driver's collection codecs.
 
 ⁴ **Map values next to a same-named field.** In 1.0.1, a map value whose key equals the name of
@@ -1278,7 +1281,7 @@ Only the kinds in the first row below round-trip. Every other collection kind co
 | `IndexedSeq`, `collection.IndexedSeq` | array | 1.0.2: fails: `Error casting field …`. *Unreleased (1.1.0):* ok, decoded as a `Vector` |
 | `ArraySeq`, `LazyList`, `Queue`, `ListSet`, `TreeSet`, `SortedSet`, `HashSet`, `ArrayBuffer`, `mutable.Set`, `mutable.IndexedSeq` | array | fails: `Error casting field …` |
 | `mutable.Map[String, V]`, `Array[T]` (`T` ≠ `Byte`), `java.util.List[T]` | fails | fails |
-| `List[Option[T]]`, `Map[String, Option[T]]` | fails: `No codec found for sealed trait: scala.Option` | — |
+| `List[Option[T]]`, `Map[String, Option[T]]` | fails: `No codec found for sealed trait: scala.Option` | 1.0.2: raw, ill-typed elements (`List(1, null)`). *Unreleased (1.1.0):* `null` → `None`, value → `Some`, null-valued keys kept |
 
 A `Float` element is a BSON double since 1.0.2; in 1.0.1 a `Float` element fails on
 encode unless the registry holds a codec for the primitive `float` class. See the footnotes in
@@ -1649,6 +1652,11 @@ An `Option` *element*: `List[Option[T]]` or `Map[String, Option[T]]`. Not suppor
 Model the absence differently, for example by filtering out `None` values or by using a wrapper
 case class with an `Option` field.
 
+Reading is a separate matter. In 1.0.2, a stored `[1, null]` decodes into raw elements that fail on
+first use (`ClassCastException`). *Unreleased (1.1.0):* it decodes to `List(Some(1), None)`, and a
+`null` map value to `key -> None` (reader only; encoding still fails). Once a later release can
+write these shapes, upgrade and recompile every reader to 1.1.0 or later first.
+
 ### `No codec found for type: float` (1.0.1)
 
 `Float` inside `Option`, a collection or a `Map` value fails on encode in 1.0.1. Fixed in 1.0.2
@@ -1833,6 +1841,21 @@ use `RegistryBuilder`.
   - Still unsupported, unchanged: `ArraySeq`, `LazyList`, `Queue`, sorted and other `Set` kinds,
     `TreeMap`/`ListMap`/`SortedMap`, mutable collections (including `mutable.IndexedSeq`),
     `Array[T]` for `T` other than `Byte`, and `java.util.List`.
+
+- **`Option` elements and map values decode as `Option`s** (F-03, ADR-003, reader milestone).
+  Reading `[1, null]` into a `List[Option[Int]]` (or `Vector`, `Seq`, `IndexedSeq`, `Set`) used to
+  "succeed" with raw elements, `List(1, null)`, that failed on first use. It now gives
+  `List(Some(1), None)`, keeping order and length (a `Set` collapses duplicates as usual). A
+  `Map[String, Option[T]]` keeps a key that holds `null` as `key -> None`. Nested shapes such as
+  `Option[List[Option[T]]]` and `List[Map[String, Option[T]]]` are covered. An out-of-range or
+  wrongly typed value still fails; it never becomes `None`. A custom codec that returns `null` for
+  a value gives `None`, as it does for an `Option` field. `Option[Option[T]]` as an element decodes
+  `null` to `None` and rejects any other value. Field-level `Option` behavior and `ignoreNone` are
+  unchanged.
+  - **Reader only.** Encoding `Some`/`None` elements still fails (`No codec found for sealed trait:
+    scala.Option`); the writer comes in a later release. When it does, upgrade and recompile every
+    reader first, because versions before 1.1.0 read these documents ill-typed.
+  - In macro-generated code: applies after a clean recompilation.
 
 ## [1.0.2] - 2026-12-07
 

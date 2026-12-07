@@ -137,7 +137,7 @@ Only the kinds in the first row below round-trip. Every other collection kind co
 | `IndexedSeq`, `collection.IndexedSeq` | array | 1.0.2: fails: `Error casting field …`. *Unreleased (1.1.0):* ok, decoded as a `Vector` |
 | `ArraySeq`, `LazyList`, `Queue`, `ListSet`, `TreeSet`, `SortedSet`, `HashSet`, `ArrayBuffer`, `mutable.Set`, `mutable.IndexedSeq` | array | fails: `Error casting field …` |
 | `mutable.Map[String, V]`, `Array[T]` (`T` ≠ `Byte`), `java.util.List[T]` | fails | fails |
-| `List[Option[T]]`, `Map[String, Option[T]]` | fails: `No codec found for sealed trait: scala.Option` | — |
+| `List[Option[T]]`, `Map[String, Option[T]]` | fails: `No codec found for sealed trait: scala.Option` | 1.0.2: raw, ill-typed elements (`List(1, null)`). *Unreleased (1.1.0):* `null` → `None`, value → `Some`, null-valued keys kept |
 
 A `Float` element is a BSON double since 1.0.2; in 1.0.1 a `Float` element fails on
 encode unless the registry holds a codec for the primitive `float` class. See the footnotes in

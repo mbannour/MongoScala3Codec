@@ -42,7 +42,7 @@ Test path prefix `compat/` = `src/test/scala/io/github/mbannour/mongo/codecs/com
 | O-6 | Non-`Option` field absent, default exists | Default | DOC+TEST | `compat/ConstructorDefaultCompatibilitySpec`, `ModelEvolutionCompatibilitySpec` |
 | O-7 | Non-`Option` field absent, no default | Failure naming the field (`RuntimeException("Missing field: x")`) | DOC+TEST | `compat/SchemaEvolutionCompatibilitySpec` |
 | O-8 | `null` reference value on encode | `String`: driver `IllegalArgumentException`; others: codec-dependent | IMPLICIT (probe) | F-13 |
-| O-9 | `Option` inside a collection or map value | Encode fails | UNDEFINED | F-03 |
+| O-9 | `Option` inside a collection or map value | Encode fails (writer pending). Decode: up to 1.0.x raw elements, ill-typed; since 1.1.0 `null` → `None`, value → `Some`, null-valued keys kept | TEST (decode, 1.1.0); UNDEFINED (encode) | F-03, D-03; `regression/OptionElementDecodingSpec` |
 
 ### Numbers
 

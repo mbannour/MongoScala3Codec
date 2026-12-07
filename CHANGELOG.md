@@ -45,6 +45,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     `TreeMap`/`ListMap`/`SortedMap`, mutable collections (including `mutable.IndexedSeq`),
     `Array[T]` for `T` other than `Byte`, and `java.util.List`.
 
+- **`Option` elements and map values decode as `Option`s** (F-03, ADR-003, reader milestone).
+  Reading `[1, null]` into a `List[Option[Int]]` (or `Vector`, `Seq`, `IndexedSeq`, `Set`) used to
+  "succeed" with raw elements, `List(1, null)`, that failed on first use. It now gives
+  `List(Some(1), None)`, keeping order and length (a `Set` collapses duplicates as usual). A
+  `Map[String, Option[T]]` keeps a key that holds `null` as `key -> None`. Nested shapes such as
+  `Option[List[Option[T]]]` and `List[Map[String, Option[T]]]` are covered. An out-of-range or
+  wrongly typed value still fails; it never becomes `None`. A custom codec that returns `null` for
+  a value gives `None`, as it does for an `Option` field. `Option[Option[T]]` as an element decodes
+  `null` to `None` and rejects any other value. Field-level `Option` behavior and `ignoreNone` are
+  unchanged.
+  - **Reader only.** Encoding `Some`/`None` elements still fails (`No codec found for sealed trait:
+    scala.Option`); the writer comes in a later release. When it does, upgrade and recompile every
+    reader first, because versions before 1.1.0 read these documents ill-typed.
+  - In macro-generated code: applies after a clean recompilation.
+
 ## [1.0.2] - 2026-12-07
 
 > **Upgrading: do a clean recompilation.** The fixes below are in the codec code that the
