@@ -403,7 +403,18 @@ class FindingRegressionSpec extends AnyFlatSpec with Matchers with KnownDefects:
     }
   }
 
-  it should "encode a nested case class through BsonCodec.derived (candidate)" in {
+  "F-10 [REFERENCE]" should "write a direct UUID field as a string through BsonCodec.derived (documented scope)" in {
+    val codec: Codec[DerivedUuid] = BsonCodec.derived[DerivedUuid].toCodec
+    CodecTestKit(codec).encode(DerivedUuid(uuid)) shouldBe BsonDocument("u", BsonString(uuid.toString))
+  }
+
+  it should "fail on a UUID inside an Option through BsonCodec.derived, which has no registry (documented scope)" in {
+    val codec: Codec[DerivedOptionUuid] = BsonCodec.derived[DerivedOptionUuid].toCodec
+    val e = the[IllegalArgumentException] thrownBy CodecTestKit(codec).encode(DerivedOptionUuid(Some(uuid)))
+    e.getMessage shouldBe "No codec found for type: java.util.UUID"
+  }
+
+  "F-10 [DECISION_REQUIRED]" should "encode a nested case class through BsonCodec.derived (candidate)" in {
     knownDefect("F-10", failsWith[IllegalArgumentException]("No codec found for type: ", "DerivedInner")) {
       val codec: Codec[DerivedOuter] = BsonCodec.derived[DerivedOuter].toCodec
       CodecTestKit(codec).encode(DerivedOuter(DerivedInner(1))) shouldBe BsonDocument("inner", BsonDocument("x", BsonInt32(1)))
@@ -423,6 +434,13 @@ class FindingRegressionSpec extends AnyFlatSpec with Matchers with KnownDefects:
 
   it should "decode an explicit null in an Option field with a Some default as None" in {
     kit(defaultsRegistry, classOf[OptionWithDefault]).decode(BsonDocument("o", BsonNull.VALUE)) shouldBe OptionWithDefault(None)
+  }
+
+  it should "round-trip None as None under ignoreNone, never as the Some(5) default" in {
+    val ignoring = RegistryBuilder.from(base).ignoreNone.register[OptionWithDefault].build
+    val k = kit(ignoring, classOf[OptionWithDefault])
+    k.encode(OptionWithDefault(None)) shouldBe doc("{}")
+    k.decode(k.encode(OptionWithDefault(None))) shouldBe OptionWithDefault(None)
   }
 
   "F-12 [DECISION_REQUIRED]" should "apply the Some(5) default of an absent Option field (candidate; observed: None)" in {

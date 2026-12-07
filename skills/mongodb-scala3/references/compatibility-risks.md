@@ -69,8 +69,8 @@ describe changes released in 1.0.2. Do not rely on them with 1.0.1.
 - A sealed-trait field needs `registerSealed[Trait]`; `register[Trait]` is a compile error.
 - `withCodec` is shadowed by a codec the base registry already has for the same class; put the
   codec in front of the base.
-- `BsonCodec.derived` resolves nothing from a registry (`ObjectId`, `Instant`, enums and nested
-  classes fail). Use `RegistryBuilder`.
+- `BsonCodec.derived` resolves nothing from a registry (`ObjectId`, `Instant`, enums, nested
+  classes and a `UUID` inside `Option`/collections/maps fail). Use `RegistryBuilder`.
 
 ## Other limits
 

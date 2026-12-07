@@ -242,7 +242,8 @@ like.
 **An `Option` field's constructor default is not applied on read.** A missing field or a stored
 `null` decodes to `None` even if the field is declared `= Some(x)`. A non-`Option` field with a
 default gets the default when the field is *absent*, but not when it holds `null` (see
-[Schema evolution](#schema-evolution)). This describes current behavior. Whether to change it is an
+[Schema evolution](#schema-evolution)). Under `ignoreNone`, a `None` is omitted and reads back as
+`None`, never as the `Some(x)` default, so the round trip is exact. This describes current behavior. Whether to change it is an
 open proposal, not a decision.
 
 > A `given CodecConfig` in scope configures `RegistryBuilder.from` and `newBuilder` (since 1.0.0;
@@ -778,7 +779,7 @@ executable test, not advice.
 | Change to your model | Status | What happens |
 |---|---|---|
 | Add a field with a constructor default | **compatible** | historical documents read; the default fills in |
-| Add an `Option` field (with or without `= None`) | **compatible** | historical documents read as `None` |
+| Add an `Option` field (any default, even `= Some(x)`) | **compatible** | historical documents read as `None`; a `Some(x)` default is not applied |
 | Add a collection field with a default | **compatible** | reads as the default, not as null |
 | Add a required field with no default | **breaking** | historical documents fail to decode, naming the field |
 | Add a defaulted field to a *nested* model | **compatible** | reads at every level, recursive models included |
@@ -921,8 +922,9 @@ Known and deliberate, rather than hypothetical:
 - **A `null` `String` field fails on encode** with `value can not be null`, without naming the
   field.
 - **`BsonCodec.derived[T]` resolves nothing from a registry.** It handles case classes whose fields
-  derivation writes itself (primitives, `String`, `UUID`, and `Option`/collections/maps of those).
-  A field of type `ObjectId`, `Instant`, an enum or another case class fails on first encode with
+  derivation writes itself (primitives, `String`, a direct `UUID` field, and `Option`/collections/
+  maps of primitives and `String`). A `UUID` inside an `Option`, collection or map, and a field of
+  type `ObjectId`, `Instant`, an enum or another case class, fail on first encode with
   `No codec found for type: …`. Use `RegistryBuilder` for those models; a registry-aware variant
   is a proposal, not an API.
 - **`MongoFieldMapper` ignores `@BsonId`** and caches by simple class name. Use `MongoPath` for
