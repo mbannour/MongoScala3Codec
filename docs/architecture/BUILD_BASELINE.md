@@ -9,7 +9,7 @@
 |---|---|
 | OS | Linux 6.18 (WSL2) |
 | JDK | Amazon Corretto 21.0.11 |
-| sbt | launcher from `/usr/bin/sbt`, project `sbt.version=1.12.15` |
+| sbt | launcher from `/usr/bin/sbt`, project `sbt.version=1.13.2` |
 | Docker | 29.5.0 (used by Testcontainers) |
 | MongoDB server (integration) | `mongo:6.0.19`, pinned in the integration specs |
 | Git | `core.autocrlf=true` in this checkout (see note on formatting) |
