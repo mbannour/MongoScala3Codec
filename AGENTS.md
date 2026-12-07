@@ -56,6 +56,20 @@ mandatory for every task.
   for them (`++<scala>`, `-Dmongodb.version=…`) under JDK 21 when a task requires them.
 * Report every verification result as tested under JDK 21.
 
+### sbt JVM memory (`.jvmopts`)
+
+The repository root holds `.jvmopts` with `-Xmx3g -Xss4m`. The sbt launcher (locally and on CI via
+`sbt/setup-sbt`) appends it to `JAVA_OPTS`; once `-Xmx` is given there, the launcher's own default
+(`-Xms1024m -Xmx1024m -Xss4M`) is no longer added, so `-Xss4m` keeps the stack size sbt already used.
+The heap was raised because compiling the macro-heavy test suite on Scala 3.3.1–3.6.3 exhausted the
+1 GB default (TASK-017A). This is build-machine memory only: it does not change the bytecode
+target (JVM 11), the published artifact, or what consumers need at runtime.
+
+* Local verification must use the repository's effective settings: do not override them with
+  `SBT_OPTS`/`JAVA_OPTS` memory flags or `-mem`, which would hide memory problems CI would hit.
+* Do not add unrelated JVM flags to `.jvmopts`. Forked JVMs (integration tests, examples `run`)
+  are not affected by it.
+
 ## Commands
 
 | Purpose | Command |
