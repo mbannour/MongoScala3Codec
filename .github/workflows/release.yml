@@ -167,11 +167,21 @@ jobs:
         run: bash scripts/check-release-artifacts.sh "target/sonatype-staging/$VERSION" "$VERSION" --bundle
 
       # Not retried, on purpose: the Central Portal may already hold the deployment.
+      # build.sbt adds Credentials(~/.sbt/sonatype_credentials) unconditionally, and sbt's Credentials.forHost
+      # throws when that file is missing, before sbt-sonatype would fall back to SONATYPE_USERNAME/PASSWORD.
+      # So the file is written here from the secrets (owner-only permissions; the runner is discarded after the job).
       - name: Upload to the Central Portal (held until a maintainer publishes it)
         env:
           SONATYPE_USERNAME: ${{ secrets.SONATYPE_USERNAME }}
           SONATYPE_PASSWORD: ${{ secrets.SONATYPE_PASSWORD }}
-        run: sbt -batch sonatypeCentralUpload
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir -p "$HOME/.sbt"
+          printf 'realm=Sonatype Nexus Repository Manager\nhost=central.sonatype.com\nuser=%s\npassword=%s\n' \
+            "$SONATYPE_USERNAME" "$SONATYPE_PASSWORD" > "$HOME/.sbt/sonatype_credentials"
+          trap 'rm -f "$HOME/.sbt/sonatype_credentials"' EXIT
+          sbt -batch sonatypeCentralUpload
 
       - name: Next step
         env:
