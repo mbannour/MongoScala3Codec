@@ -61,7 +61,7 @@ No test failed. No baseline failure was fixed.
 
 To check suspected defects without touching the repository, a throwaway sbt project was built in
 a scratch directory outside the repository. It compiled the **unchanged** `src/main/scala` of the
-audited revision (Scala 3.3.9, `-Yretain-trees -Xcheck-macros`, `mongo-scala-bson` 5.15.0) and ran
+audited revision (Scala 3.3.9, `-Yretain-trees -Xcheck-macros`, `mongo-scala-bson` 5.17.0) and ran
 small programs against `org.mongodb.scala.MongoClient.DEFAULT_CODEC_REGISTRY` (driver 5.15.0),
 using the library's own `RegistryBuilder` and `CodecTestKit`. The probe code is not committed;
 each probe should become a regression test in the task that fixes it (see

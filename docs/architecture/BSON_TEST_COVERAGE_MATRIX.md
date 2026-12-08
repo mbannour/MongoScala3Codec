@@ -5,7 +5,7 @@ below comes from a test that ran (commands and totals in [§ Verification](#veri
 that no test executes are marked `NOT_TESTED` and are not counted as covered.
 
 Measured on revision `43aeb95` (v1.0.1) plus the uncommitted test code, Scala 3.3.9,
-`mongo-scala-bson` / driver 5.15.0, JDK 21.
+`mongo-scala-bson` / driver 5.17.0, JDK 21.
 
 **Updated by TASK-003 (MSC-P0-02):** F-04 is fixed in production code (uncommitted). Its four
 former `KNOWN_FAILURE` tests are now ordinary passing tests marked `[FIXED]`, and
