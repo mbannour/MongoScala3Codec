@@ -148,7 +148,7 @@ Dependency maintenance release. No API changes; binary compatible with 1.0.0 (Mi
 against the 1.0.0 baseline).
 
 ### Changed
-- Compiled and published against the native Scala 3 `mongo-scala-bson_3` **5.15.0** (was 5.12.0).
+- Compiled and published against the native Scala 3 `mongo-scala-bson_3` **5.17.0** (was 5.12.0).
   The integration suite uses `mongo-scala-driver_3` 5.15.0. 5.12.0 joins the CI driver matrix;
   the minimum stays 5.7.0.
 - Built with Scala **3.3.9** (3.3 LTS); the artifact still works from any Scala 3.3.1 or later.

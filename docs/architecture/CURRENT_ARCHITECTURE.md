@@ -17,7 +17,7 @@
 | Published artifact | `io.github.mbannour:mongoscala3codec_3` | `build.sbt:81-82` (`name := "MongoScala3Codec"` → normalized module name) |
 | Compiler for the published artifact | Scala 3.3.9 (3.3 LTS), `-Xtarget:11` | `build.sbt:11`, `build.sbt:122-125` |
 | CI compiler matrix | 3.3.1, 3.3.9, 3.4.2, 3.6.3, 3.7.1, 3.7.4, 3.8.0 × JDK 11/17/19/21 (3.8.0 not on JDK 11) | `build.sbt:51-59`, `.github/workflows/test.yml` `test` job |
-| Only runtime dependency | `org.mongodb.scala %% mongo-scala-bson 5.15.0` (brings `org.mongodb:bson`) | `build.sbt:31-33`, `build.sbt:100-105` |
+| Only runtime dependency | `org.mongodb.scala %% mongo-scala-bson 5.17.0` (brings `org.mongodb:bson`) | `build.sbt:31-33`, `build.sbt:100-105` |
 | Driver matrix (CI) | 5.7.0 (floor), 5.9.2, 5.12.0, 5.15.0 (default) | `.github/workflows/test.yml` `driver-compatibility` job |
 | Binary-compatibility baseline | MiMa against 1.0.0, no filters | `build.sbt:43`, `build.sbt:142-149` |
 | Unpublished modules | `integration` (Testcontainers, `mongo:6.0.19`), `benchmarks` (JMH), `examples` | `build.sbt:152-208` |
