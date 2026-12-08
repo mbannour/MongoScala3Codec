@@ -3,7 +3,7 @@ addSbtPlugin("ch.epfl.scala" % "sbt-scalafix" % "0.14.10")
 addSbtPlugin("org.xerial.sbt" % "sbt-sonatype" % "3.12.2")
 addSbtPlugin("com.github.sbt" % "sbt-ci-release" % "1.12.1")
 addSbtPlugin("com.github.sbt" % "sbt-pgp" % "2.3.2")
-addSbtPlugin("org.scoverage" % "sbt-scoverage" % "2.4.4")
+addSbtPlugin("org.scoverage" % "sbt-scoverage" % "2.4.5")
 addSbtPlugin("com.typesafe" % "sbt-mima-plugin" % "1.2.1")
 // JMH benchmarking plugin - using latest version for better Scala 3 support
 addSbtPlugin("com.github.sbt" % "sbt-jmh" % "0.4.9")
